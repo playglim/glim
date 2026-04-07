@@ -99,6 +99,134 @@
 .ratio-btn { padding: 4px 10px; background: #2d2a3e; border: none; border-radius: 4px; color: #94a3b8; font-size: 11px; cursor: pointer; }
 .ratio-btn.active { background: #6366f1; color: white; }
 
+/* Project Manager */
+.project-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pm-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b5cf6;
+  min-width: 48px;
+  flex-shrink: 0;
+}
+
+.pm-select {
+  flex: 1;
+  min-width: 0;
+  background: #0f0d1a;
+  border: 1px solid #2d2a3e;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2364748b'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 22px;
+}
+
+.pm-select:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.pm-select option {
+  background: #1e1b2e;
+  color: #e2e8f0;
+}
+
+.pm-empty {
+  flex: 1;
+  font-size: 10px;
+  color: #475569;
+  font-style: italic;
+}
+
+.pm-new-btn {
+  background: none;
+  border: 1px solid #2d2a3e;
+  border-radius: 4px;
+  color: #8b5cf6;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.pm-new-btn:hover {
+  background: #2d2a3e;
+  border-color: #8b5cf6;
+}
+
+.pm-inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #0f0d1a;
+  border: 1px solid #2d2a3e;
+  border-radius: 8px;
+}
+
+.pm-input {
+  width: 100%;
+  background: #1e1b2e;
+  border: 1px solid #2d2a3e;
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.pm-input:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+.pm-input::placeholder {
+  color: #475569;
+}
+
+.pm-create-btn {
+  width: 100%;
+  padding: 6px;
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pm-create-btn:hover:not(:disabled) {
+  background: #7c3aed;
+}
+
+.pm-create-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* Layer panel */
 .panel-divider { border: none; border-top: 1px solid #2d2a3e; margin: 16px 0; }
 .layer-panel { margin-top: 8px; }
