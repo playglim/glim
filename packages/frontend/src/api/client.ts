@@ -50,7 +50,7 @@ export const api = {
     request<{ processedPrompt: string }>('/generate/prompt', { method: 'POST', body: JSON.stringify(data) }),
   generateImage: (data: {
     levelId: string; x: number; y: number; width: number; height: number;
-    prompt: string; sketchImage?: string;
+    prompt: string; sketchImage?: string; aspectRatio: string; imageSize: string;
   }) =>
     request<{ tileId: string; imageUrl: string }>('/generate/image', { method: 'POST', body: JSON.stringify(data) }),
 };

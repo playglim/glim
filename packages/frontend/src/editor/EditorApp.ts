@@ -1,7 +1,6 @@
 import { Application, Container, Graphics } from 'pixi.js';
 import { Viewport } from './Viewport.js';
 import { TileLayer } from './TileLayer.js';
-import { SketchLayer } from './SketchLayer.js';
 import { CollisionLayer } from './CollisionLayer.js';
 import { PanTool } from './tools/PanTool.js';
 import { SelectAreaTool } from './tools/SelectAreaTool.js';
@@ -9,21 +8,19 @@ import { SketchBrushTool } from './tools/SketchBrushTool.js';
 import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
 import type { BaseTool } from './tools/BaseTool.js';
 import type { ToolType } from '../stores/editor.store.js';
-import type { CollisionType } from '@embers/shared';
+import type { CollisionType, AspectRatioKey, ImageSizeKey } from '@embers/shared';
 
 export class EditorApp {
   readonly app: Application;
   readonly viewport: Viewport;
 
   readonly tileLayer: Container;
-  readonly sketchLayer: Container;
   readonly collisionLayer: Container;
   readonly uiLayer: Container;
 
   private gridGraphics: Graphics;
 
   tileLayerManager!: TileLayer;
-  sketchLayerManager!: SketchLayer;
   collisionLayerManager!: CollisionLayer;
 
   private tools = new Map<string, BaseTool>();
@@ -35,12 +32,10 @@ export class EditorApp {
 
     this.tileLayer = new Container();
     this.tileLayer.zIndex = 0;
-    this.sketchLayer = new Container();
-    this.sketchLayer.zIndex = 1;
     this.collisionLayer = new Container();
-    this.collisionLayer.zIndex = 2;
+    this.collisionLayer.zIndex = 1;
     this.uiLayer = new Container();
-    this.uiLayer.zIndex = 3;
+    this.uiLayer.zIndex = 2;
 
     this.gridGraphics = new Graphics();
   }
@@ -61,7 +56,6 @@ export class EditorApp {
     container.appendChild(this.app.canvas);
 
     this.viewport.container.addChild(this.tileLayer);
-    this.viewport.container.addChild(this.sketchLayer);
     this.viewport.container.addChild(this.collisionLayer);
     this.viewport.container.addChild(this.uiLayer);
     this.app.stage.addChild(this.viewport.container);
@@ -151,20 +145,27 @@ export class EditorApp {
   onViewportChange?: () => void;
   onCursorMove?: (worldX: number, worldY: number) => void;
 
+  private selectAreaTool!: SelectAreaTool;
+
   initLayers(
     getSketchColor: () => string,
-    getAspectRatio: () => string,
+    getAspectRatio: () => AspectRatioKey,
+    getImageSize: () => ImageSizeKey,
     getCollisionType: () => CollisionType,
     onAreaSelected: (area: { x: number; y: number; width: number; height: number }) => void,
+    onAreaCleared: () => void,
     onPolygonComplete: (type: CollisionType, vertices: [number, number][]) => void,
   ): void {
     this.tileLayerManager = new TileLayer(this.tileLayer);
-    this.sketchLayerManager = new SketchLayer(this.sketchLayer);
     this.collisionLayerManager = new CollisionLayer(this.collisionLayer);
 
+    this.selectAreaTool = new SelectAreaTool(
+      this, this.uiLayer, getAspectRatio, getImageSize, onAreaSelected, onAreaCleared,
+    );
+
     this.tools.set('pan', new PanTool(this));
-    this.tools.set('select-area', new SelectAreaTool(this, this.uiLayer, getAspectRatio, onAreaSelected));
-    this.tools.set('sketch-brush', new SketchBrushTool(this, this.sketchLayerManager, getSketchColor));
+    this.tools.set('select-area', this.selectAreaTool);
+    this.tools.set('sketch-brush', new SketchBrushTool(this, this.selectAreaTool, getSketchColor));
     this.tools.set('collision-polygon', new CollisionPolygonTool(
       this, this.uiLayer, this.collisionLayerManager, getCollisionType, onPolygonComplete,
     ));
@@ -209,6 +210,10 @@ export class EditorApp {
         button: e.button, originalEvent: e,
       });
     });
+  }
+
+  getSelectAreaTool(): SelectAreaTool {
+    return this.selectAreaTool;
   }
 
   setActiveTool(toolId: ToolType): void {

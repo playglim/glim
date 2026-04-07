@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../api/client.js';
+import { useEditorStore } from './editor.store.js';
 
 interface GenerationState {
   userDescription: string;
@@ -41,7 +42,14 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
   generateImage: async (params) => {
     set({ isGeneratingImage: true });
     try {
-      const result = await api.generateImage({ ...params, prompt: get().processedPrompt });
+      const aspectRatio = get().aspectRatio;
+      const imageSize = useEditorStore.getState().imageSize;
+      const result = await api.generateImage({
+        ...params,
+        prompt: get().processedPrompt,
+        aspectRatio,
+        imageSize,
+      });
       return result;
     } finally {
       set({ isGeneratingImage: false });

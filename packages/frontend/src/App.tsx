@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { EditorApp } from './editor/EditorApp.js';
 import { useEditorStore } from './stores/editor.store.js';
 import { useGenerationStore } from './stores/generation.store.js';
@@ -7,6 +7,7 @@ import { api } from './api/client.js';
 import { Toolbar } from './components/Toolbar.js';
 import { LeftToolbar } from './components/LeftToolbar.js';
 import { SidePanel } from './components/SidePanel.js';
+import type { AspectRatioKey, ImageSizeKey } from '@embers/shared';
 import './App.css';
 
 export function App() {
@@ -32,9 +33,11 @@ export function App() {
 
       editor.initLayers(
         () => useEditorStore.getState().activeSketchColor,
-        () => useGenerationStore.getState().aspectRatio,
+        () => useGenerationStore.getState().aspectRatio as AspectRatioKey,
+        () => useEditorStore.getState().imageSize as ImageSizeKey,
         () => useEditorStore.getState().activeCollisionType,
         (area) => useEditorStore.getState().setSelectedArea(area),
+        () => useEditorStore.getState().setSelectedArea(null),
         async (type, vertices) => {
           const level = useProjectStore.getState().currentLevel;
           if (!level) return;
@@ -58,11 +61,18 @@ export function App() {
     };
   }, []);
 
+  const handleClearSketch = useCallback(() => {
+    const editor = editorRef.current;
+    if (editor) {
+      editor.getSelectAreaTool()?.clearSketch();
+    }
+  }, []);
+
   return (
     <div className="editor-layout">
       <Toolbar />
       <div className="editor-body">
-        <LeftToolbar />
+        <LeftToolbar onClearSketch={handleClearSketch} />
         <div className="canvas-container" ref={canvasRef} />
         <SidePanel />
       </div>

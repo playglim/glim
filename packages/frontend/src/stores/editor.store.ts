@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ImageSizeKey } from '@embers/shared';
 
 export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon';
 
@@ -13,6 +14,7 @@ interface EditorState {
   activeSketchColor: string;
   activeCollisionType: 'WALL' | 'HAZARD' | 'WATER';
   layerVisibility: Record<string, boolean>;
+  imageSize: ImageSizeKey;
 
   setTool: (tool: ToolType) => void;
   setZoom: (zoom: number) => void;
@@ -22,6 +24,7 @@ interface EditorState {
   setActiveSketchColor: (color: string) => void;
   setActiveCollisionType: (type: 'WALL' | 'HAZARD' | 'WATER') => void;
   toggleLayerVisibility: (layer: string) => void;
+  setImageSize: (size: ImageSizeKey) => void;
 }
 
 export const useEditorStore = create<EditorState>()((set) => ({
@@ -32,10 +35,8 @@ export const useEditorStore = create<EditorState>()((set) => ({
   selectedArea: null,
   activeSketchColor: '#22c55e',
   activeCollisionType: 'WALL',
-  layerVisibility: {
-    tiles: true, sketch: true,
-    'collision-wall': true, 'collision-hazard': true, 'collision-water': true,
-  },
+  layerVisibility: { tiles: true, collision: true },
+  imageSize: '1K' as ImageSizeKey,
 
   setTool: (tool) => set({ activeTool: tool }),
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(5, zoom)) }),
@@ -48,4 +49,5 @@ export const useEditorStore = create<EditorState>()((set) => ({
     set((state) => ({
       layerVisibility: { ...state.layerVisibility, [layer]: !state.layerVisibility[layer] },
     })),
+  setImageSize: (imageSize) => set({ imageSize }),
 }));

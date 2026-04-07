@@ -2,10 +2,10 @@ import { useEditorStore, type ToolType } from '../stores/editor.store.js';
 import { SKETCH_COLORS } from '@embers/shared';
 
 const TOOLS: { id: ToolType; icon: string; label: string }[] = [
-  { id: 'pan', icon: '✋', label: 'Pan' },
-  { id: 'select-area', icon: '⬒', label: 'Select Area' },
-  { id: 'sketch-brush', icon: '🖌️', label: 'Sketch Brush' },
-  { id: 'collision-polygon', icon: '📐', label: 'Collision Polygon' },
+  { id: 'pan', icon: '\u270B', label: 'Pan' },
+  { id: 'select-area', icon: '\u2B12', label: 'Select Area' },
+  { id: 'sketch-brush', icon: '\uD83D\uDD8C\uFE0F', label: 'Sketch Brush' },
+  { id: 'collision-polygon', icon: '\uD83D\uDCD0', label: 'Collision Polygon' },
 ];
 
 const COLLISION_TYPES = [
@@ -14,7 +14,11 @@ const COLLISION_TYPES = [
   { id: 'WATER' as const, color: '#3b82f6', label: 'Water' },
 ];
 
-export function LeftToolbar() {
+interface LeftToolbarProps {
+  onClearSketch?: () => void;
+}
+
+export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const activeTool = useEditorStore((s) => s.activeTool);
   const setTool = useEditorStore((s) => s.setTool);
   const activeSketchColor = useEditorStore((s) => s.activeSketchColor);
@@ -38,6 +42,10 @@ export function LeftToolbar() {
             <button key={c.hex} className={`color-swatch ${activeSketchColor === c.hex ? 'active' : ''}`}
               style={{ background: c.hex }} onClick={() => setActiveSketchColor(c.hex)} title={c.label} />
           ))}
+          <div className="tool-divider" />
+          <button className="tool-btn" onClick={onClearSketch} title="Clear Sketch">
+            {'\uD83D\uDDD1\uFE0F'}
+          </button>
         </>
       )}
 
