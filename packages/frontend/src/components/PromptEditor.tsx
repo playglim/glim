@@ -39,6 +39,7 @@ export function PromptEditor() {
       levelId: currentLevel.id,
       x: selectedArea.x, y: selectedArea.y,
       width: Math.round(selectedArea.width), height: Math.round(selectedArea.height),
+      stylePrompt: currentLevel.stylePrompt ?? '',
     });
   };
 
@@ -74,7 +75,7 @@ export function PromptEditor() {
       )}
 
       <button className="prompt-btn generate-btn" onClick={handleGenerate}
-        disabled={!processedPrompt || !selectedArea || isGeneratingImage || !currentLevel}>
+        disabled={(!processedPrompt && !userDescription) || !selectedArea || isGeneratingImage || !currentLevel}>
         {isGeneratingImage ? 'Generating...' : '🚀 Generate Image'}
       </button>
 

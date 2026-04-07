@@ -39,14 +39,25 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
     }
   },
 
-  generateImage: async (params) => {
+  generateImage: async (params: {
+    levelId: string; x: number; y: number; width: number; height: number;
+    sketchImage?: string; stylePrompt: string;
+  }) => {
     set({ isGeneratingImage: true });
     try {
-      const aspectRatio = get().aspectRatio;
+      const { processedPrompt, userDescription, aspectRatio } = get();
       const imageSize = useEditorStore.getState().imageSize;
+      // If user ran "Process Prompt", use the AI-refined version.
+      // Otherwise, concatenate style prompt + user description directly.
+      const prompt = processedPrompt
+        ? processedPrompt
+        : [params.stylePrompt, userDescription].filter(Boolean).join('\n\n');
       const result = await api.generateImage({
-        ...params,
-        prompt: get().processedPrompt,
+        levelId: params.levelId,
+        x: params.x, y: params.y,
+        width: params.width, height: params.height,
+        sketchImage: params.sketchImage,
+        prompt,
         aspectRatio,
         imageSize,
       });
