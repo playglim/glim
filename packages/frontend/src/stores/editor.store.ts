@@ -1,0 +1,51 @@
+import { create } from 'zustand';
+
+export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon';
+
+interface EditorState {
+  activeTool: ToolType;
+  zoom: number;
+  cameraX: number;
+  cameraY: number;
+  cursorWorldX: number;
+  cursorWorldY: number;
+  selectedArea: { x: number; y: number; width: number; height: number } | null;
+  activeSketchColor: string;
+  activeCollisionType: 'WALL' | 'HAZARD' | 'WATER';
+  layerVisibility: Record<string, boolean>;
+
+  setTool: (tool: ToolType) => void;
+  setZoom: (zoom: number) => void;
+  setCamera: (x: number, y: number) => void;
+  setCursorWorld: (x: number, y: number) => void;
+  setSelectedArea: (area: EditorState['selectedArea']) => void;
+  setActiveSketchColor: (color: string) => void;
+  setActiveCollisionType: (type: 'WALL' | 'HAZARD' | 'WATER') => void;
+  toggleLayerVisibility: (layer: string) => void;
+}
+
+export const useEditorStore = create<EditorState>()((set) => ({
+  activeTool: 'pan',
+  zoom: 1,
+  cameraX: 0, cameraY: 0,
+  cursorWorldX: 0, cursorWorldY: 0,
+  selectedArea: null,
+  activeSketchColor: '#22c55e',
+  activeCollisionType: 'WALL',
+  layerVisibility: {
+    tiles: true, sketch: true,
+    'collision-wall': true, 'collision-hazard': true, 'collision-water': true,
+  },
+
+  setTool: (tool) => set({ activeTool: tool }),
+  setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(5, zoom)) }),
+  setCamera: (cameraX, cameraY) => set({ cameraX, cameraY }),
+  setCursorWorld: (cursorWorldX, cursorWorldY) => set({ cursorWorldX, cursorWorldY }),
+  setSelectedArea: (selectedArea) => set({ selectedArea }),
+  setActiveSketchColor: (activeSketchColor) => set({ activeSketchColor }),
+  setActiveCollisionType: (activeCollisionType) => set({ activeCollisionType }),
+  toggleLayerVisibility: (layer) =>
+    set((state) => ({
+      layerVisibility: { ...state.layerVisibility, [layer]: !state.layerVisibility[layer] },
+    })),
+}));
