@@ -10,6 +10,7 @@ interface ProjectState {
   loadProjects: () => Promise<void>;
   selectProject: (project: any) => Promise<void>;
   createProject: (name: string, stylePrompt: string) => Promise<void>;
+  updateCurrentProject: (data: Partial<any>) => void;
   selectLevel: (level: any) => void;
   createLevel: (name: string) => Promise<void>;
 }
@@ -29,6 +30,11 @@ export const useProjectStore = create<ProjectState>()((set, get) => ({
   createProject: async (name, stylePrompt) => {
     const project = await api.createProject({ name, stylePrompt });
     set((state) => ({ projects: [project, ...state.projects], currentProject: project, levels: [] }));
+  },
+  updateCurrentProject: (data) => {
+    set((state) => ({
+      currentProject: state.currentProject ? { ...state.currentProject, ...data } : null,
+    }));
   },
   selectLevel: (level) => set({ currentLevel: level }),
   createLevel: async (name) => {

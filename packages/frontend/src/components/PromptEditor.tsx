@@ -1,10 +1,13 @@
+import { useRef } from 'react';
 import { useGenerationStore } from '../stores/generation.store.js';
 import { useProjectStore } from '../stores/project.store.js';
 import { useEditorStore } from '../stores/editor.store.js';
+import { api } from '../api/client.js';
 
 export function PromptEditor() {
   const currentProject = useProjectStore((s) => s.currentProject);
   const currentLevel = useProjectStore((s) => s.currentLevel);
+  const updateCurrentProject = useProjectStore((s) => s.updateCurrentProject);
   const userDescription = useGenerationStore((s) => s.userDescription);
   const setUserDescription = useGenerationStore((s) => s.setUserDescription);
   const processedPrompt = useGenerationStore((s) => s.processedPrompt);
@@ -14,6 +17,17 @@ export function PromptEditor() {
   const processPrompt = useGenerationStore((s) => s.processPrompt);
   const generateImage = useGenerationStore((s) => s.generateImage);
   const selectedArea = useEditorStore((s) => s.selectedArea);
+
+  const styleDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleStyleChange = (value: string) => {
+    if (!currentProject) return;
+    updateCurrentProject({ stylePrompt: value });
+    if (styleDebounceRef.current) clearTimeout(styleDebounceRef.current);
+    styleDebounceRef.current = setTimeout(() => {
+      api.updateProject(currentProject.id, { stylePrompt: value });
+    }, 1000);
+  };
 
   const handleProcessPrompt = async () => {
     if (!currentProject) return;
@@ -29,11 +43,15 @@ export function PromptEditor() {
     });
   };
 
+  if (!currentProject) return null;
+
   return (
     <div className="prompt-editor">
       <div className="prompt-section">
-        <label className="prompt-label" style={{ color: '#8b5cf6' }}>Style (fixed)</label>
-        <div className="prompt-readonly">{currentProject?.stylePrompt ?? 'No project selected'}</div>
+        <label className="prompt-label" style={{ color: '#8b5cf6' }}>Style Prompt</label>
+        <textarea className="prompt-textarea" value={currentProject.stylePrompt ?? ''}
+          onChange={(e) => handleStyleChange(e.target.value)}
+          placeholder="Describe the visual style..." rows={3} />
       </div>
 
       <div className="prompt-section">
