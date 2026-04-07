@@ -172,6 +172,11 @@ export class EditorApp {
 
     const canvas = this.app.canvas;
 
+    /** Whether fallback-panning is active (click outside region in select-area mode) */
+    let fallbackPanning = false;
+    let fallbackLastX = 0;
+    let fallbackLastY = 0;
+
     canvas.addEventListener('pointerdown', (e) => {
       if (this.isPanning) return;
       if (e.button === 1) return;
@@ -179,15 +184,36 @@ export class EditorApp {
       const screenX = e.clientX - rect.left;
       const screenY = e.clientY - rect.top;
       const world = this.viewport.screenToWorld(screenX, screenY);
-      this.activeTool?.onPointerDown?.({
+      const toolEvent = {
         screenX: e.clientX, screenY: e.clientY,
         worldX: world.x, worldY: world.y,
         button: e.button, originalEvent: e,
-      });
+      };
+      this.activeTool?.onPointerDown?.(toolEvent);
+
+      // If select-area tool didn't handle it (click outside region), start panning
+      if (this.activeTool === this.selectAreaTool && !this.selectAreaTool.didHandle()) {
+        fallbackPanning = true;
+        fallbackLastX = e.clientX;
+        fallbackLastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+      }
     });
 
     canvas.addEventListener('pointermove', (e) => {
       if (this.isPanning) return;
+
+      if (fallbackPanning) {
+        const dx = e.clientX - fallbackLastX;
+        const dy = e.clientY - fallbackLastY;
+        this.viewport.pan(dx, dy);
+        fallbackLastX = e.clientX;
+        fallbackLastY = e.clientY;
+        this.onViewportChange?.();
+        return;
+      }
+
       const rect = canvas.getBoundingClientRect();
       const screenX = e.clientX - rect.left;
       const screenY = e.clientY - rect.top;
@@ -200,6 +226,12 @@ export class EditorApp {
     });
 
     canvas.addEventListener('pointerup', (e) => {
+      if (fallbackPanning) {
+        fallbackPanning = false;
+        canvas.style.cursor = 'crosshair';
+        return;
+      }
+
       const rect = canvas.getBoundingClientRect();
       const screenX = e.clientX - rect.left;
       const screenY = e.clientY - rect.top;

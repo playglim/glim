@@ -94,12 +94,17 @@ export class SelectAreaTool extends BaseTool {
 
   // ---- pointer events ----
 
+  /** Whether the last pointerDown was handled by this tool (vs passed through for panning) */
+  private handled = false;
+
   onPointerDown(e: ToolEvent): void {
     if (e.button !== 0) return;
+    this.handled = false;
 
     // Check if clicking the close button
     if (this.regionContainer && this.isOverCloseButton(e.worldX, e.worldY)) {
       this.removeRegion();
+      this.handled = true;
       return;
     }
 
@@ -109,14 +114,16 @@ export class SelectAreaTool extends BaseTool {
       this.dragOffsetX = e.worldX - this.regionX;
       this.dragOffsetY = e.worldY - this.regionY;
       this.editor.app.canvas.style.cursor = 'grabbing';
+      this.handled = true;
       return;
     }
 
-    // Otherwise: place a new region (remove old one first)
-    if (this.regionContainer) {
-      this.removeRegion();
-    }
-    this.placeRegion(e.worldX, e.worldY);
+    // Click outside region — don't handle, let canvas pan instead
+  }
+
+  /** Returns true if the tool consumed the last pointerDown event */
+  didHandle(): boolean {
+    return this.handled;
   }
 
   onPointerMove(e: ToolEvent): void {
