@@ -49,7 +49,6 @@ export const AnyNull = runtime.objectEnumValues.instances.AnyNull
 
 
 export const ModelName = {
-  Project: 'Project',
   Level: 'Level',
   Tile: 'Tile',
   CollisionShape: 'CollisionShape'
@@ -71,20 +70,10 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
-export const ProjectScalarFieldEnum = {
+export const LevelScalarFieldEnum = {
   id: 'id',
   name: 'name',
   stylePrompt: 'stylePrompt',
-  createdAt: 'createdAt'
-} as const
-
-export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
-
-
-export const LevelScalarFieldEnum = {
-  id: 'id',
-  projectId: 'projectId',
-  name: 'name',
   createdAt: 'createdAt'
 } as const
 

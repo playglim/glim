@@ -89,9 +89,9 @@ export async function generateRoutes(app: FastifyInstance) {
 
     // 4. Get stylePrompt
     const level = await prisma.level.findUnique({
-      where: { id: levelId }, include: { project: true },
+      where: { id: levelId },
     });
-    const stylePrompt = level?.project?.stylePrompt ?? '';
+    const stylePrompt = level?.stylePrompt ?? '';
 
     // 5. Augment prompt
     let finalPrompt = prompt;

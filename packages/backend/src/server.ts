@@ -2,7 +2,6 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { PrismaClient } from './generated/prisma/client.js';
 import { config } from './config.js';
-import { projectRoutes } from './routes/projects.js';
 import { levelRoutes } from './routes/levels.js';
 import { tileRoutes } from './routes/tiles.js';
 import { collisionRoutes } from './routes/collisions.js';
@@ -32,7 +31,6 @@ app.decorate('ai', ai);
 const imageComposer = new ImageComposerService();
 app.decorate('imageComposer', imageComposer);
 
-await app.register(projectRoutes);
 await app.register(levelRoutes);
 await app.register(tileRoutes);
 await app.register(collisionRoutes);

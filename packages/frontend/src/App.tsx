@@ -2,7 +2,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { EditorApp } from './editor/EditorApp.js';
 import { useEditorStore } from './stores/editor.store.js';
 import { useGenerationStore } from './stores/generation.store.js';
-import { useProjectStore } from './stores/project.store.js';
+import { useLevelStore } from './stores/level.store.js';
 import { api } from './api/client.js';
 import { Toolbar } from './components/Toolbar.js';
 import { LeftToolbar } from './components/LeftToolbar.js';
@@ -16,6 +16,7 @@ export function App() {
   const setZoom = useEditorStore((s) => s.setZoom);
   const setCamera = useEditorStore((s) => s.setCamera);
   const setCursorWorld = useEditorStore((s) => s.setCursorWorld);
+  const currentLevel = useLevelStore((s) => s.currentLevel);
 
   useEffect(() => {
     if (!canvasRef.current || editorRef.current) return;
@@ -39,7 +40,7 @@ export function App() {
         (area) => useEditorStore.getState().setSelectedArea(area),
         () => useEditorStore.getState().setSelectedArea(null),
         async (type, vertices) => {
-          const level = useProjectStore.getState().currentLevel;
+          const level = useLevelStore.getState().currentLevel;
           if (!level) return;
           const shape = await api.createCollision(level.id, { type, vertices });
           editor.collisionLayerManager.addShape(shape);
@@ -73,7 +74,18 @@ export function App() {
       <Toolbar />
       <div className="editor-body">
         <LeftToolbar onClearSketch={handleClearSketch} />
-        <div className="canvas-container" ref={canvasRef} />
+        <div className="canvas-container" ref={canvasRef}>
+          {!currentLevel && (
+            <div style={{
+              position: 'absolute', inset: 0,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'rgba(0,0,0,0.5)', zIndex: 10,
+              color: '#ccc', fontSize: '1.25rem', pointerEvents: 'all',
+            }}>
+              Create or select a level to start
+            </div>
+          )}
+        </div>
         <SidePanel />
       </div>
     </div>

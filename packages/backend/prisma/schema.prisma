@@ -8,20 +8,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Project {
-  id          String   @id @default(uuid())
-  name        String
-  stylePrompt String   @db.Text
-  createdAt   DateTime @default(now())
-  levels      Level[]
-}
-
 model Level {
   id              String           @id @default(uuid())
-  projectId       String
   name            String
+  stylePrompt     String           @db.Text @default("")
   createdAt       DateTime         @default(now())
-  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   tiles           Tile[]
   collisionShapes CollisionShape[]
 }

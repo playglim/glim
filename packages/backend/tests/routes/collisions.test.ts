@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import Fastify from 'fastify';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
-import { projectRoutes } from '../../src/routes/projects.js';
 import { levelRoutes } from '../../src/routes/levels.js';
 import { collisionRoutes } from '../../src/routes/collisions.js';
 
@@ -10,7 +9,6 @@ const prisma = new PrismaClient();
 describe('Collision routes', () => {
   const app = Fastify();
   app.decorate('prisma', prisma);
-  app.register(projectRoutes);
   app.register(levelRoutes);
   app.register(collisionRoutes);
 
@@ -20,21 +18,15 @@ describe('Collision routes', () => {
   beforeAll(async () => {
     await app.ready();
 
-    const projectRes = await app.inject({
-      method: 'POST', url: '/api/projects',
-      payload: { name: 'Collision Test Project', stylePrompt: 'test style' },
-    });
-    const projectId = projectRes.json().id;
-
     const levelRes = await app.inject({
-      method: 'POST', url: `/api/projects/${projectId}/levels`,
-      payload: { name: 'Collision Test Level' },
+      method: 'POST', url: '/api/levels',
+      payload: { name: 'Collision Test Level', stylePrompt: 'test style' },
     });
     levelId = levelRes.json().id;
   });
 
   afterAll(async () => {
-    await prisma.project.deleteMany();
+    await prisma.level.deleteMany();
     await prisma.$disconnect();
     await app.close();
   });

@@ -1,4 +1,4 @@
-import { ProjectManager } from './ProjectManager.js';
+import { LevelManager } from './LevelManager.js';
 import { PromptEditor } from './PromptEditor.js';
 import { AspectRatioSelector } from './AspectRatioSelector.js';
 import { LayerPanel } from './LayerPanel.js';
@@ -6,7 +6,7 @@ import { LayerPanel } from './LayerPanel.js';
 export function SidePanel() {
   return (
     <aside className="side-panel">
-      <ProjectManager />
+      <LevelManager />
       <hr className="panel-divider" />
       <PromptEditor />
       <AspectRatioSelector />

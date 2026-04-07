@@ -8,7 +8,6 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/Project'
 export type * from './models/Level'
 export type * from './models/Tile'
 export type * from './models/CollisionShape'

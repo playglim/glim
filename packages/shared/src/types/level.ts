@@ -1,6 +1,6 @@
 export interface Level {
   id: string;
-  projectId: string;
   name: string;
+  stylePrompt: string;
   createdAt: Date;
 }

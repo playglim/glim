@@ -3,26 +3,39 @@ import type { FastifyInstance } from 'fastify';
 export async function levelRoutes(app: FastifyInstance) {
   const prisma = app.prisma;
 
-  app.get('/api/projects/:projectId/levels', async (request) => {
-    const { projectId } = request.params as { projectId: string };
-    return prisma.level.findMany({
-      where: { projectId },
-      orderBy: { createdAt: 'desc' },
-    });
+  app.get('/api/levels', async () => {
+    return prisma.level.findMany({ orderBy: { createdAt: 'desc' } });
   });
 
-  app.post('/api/projects/:projectId/levels', {
+  app.post('/api/levels', {
     schema: {
       body: {
         type: 'object',
         required: ['name'],
-        properties: { name: { type: 'string' } },
+        properties: {
+          name: { type: 'string' },
+          stylePrompt: { type: 'string' },
+        },
       },
     },
   }, async (request, reply) => {
-    const { projectId } = request.params as { projectId: string };
-    const { name } = request.body as { name: string };
-    const level = await prisma.level.create({ data: { name, projectId } });
+    const { name, stylePrompt } = request.body as { name: string; stylePrompt?: string };
+    const level = await prisma.level.create({
+      data: { name, stylePrompt: stylePrompt ?? '' },
+    });
     return reply.status(201).send(level);
+  });
+
+  app.patch('/api/levels/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const data = request.body as { name?: string; stylePrompt?: string };
+    const level = await prisma.level.update({ where: { id }, data });
+    return level;
+  });
+
+  app.delete('/api/levels/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    await prisma.level.delete({ where: { id } });
+    return reply.status(204).send();
   });
 }

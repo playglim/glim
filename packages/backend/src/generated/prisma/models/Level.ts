@@ -26,22 +26,22 @@ export type AggregateLevel = {
 
 export type LevelMinAggregateOutputType = {
   id: string | null
-  projectId: string | null
   name: string | null
+  stylePrompt: string | null
   createdAt: Date | null
 }
 
 export type LevelMaxAggregateOutputType = {
   id: string | null
-  projectId: string | null
   name: string | null
+  stylePrompt: string | null
   createdAt: Date | null
 }
 
 export type LevelCountAggregateOutputType = {
   id: number
-  projectId: number
   name: number
+  stylePrompt: number
   createdAt: number
   _all: number
 }
@@ -49,22 +49,22 @@ export type LevelCountAggregateOutputType = {
 
 export type LevelMinAggregateInputType = {
   id?: true
-  projectId?: true
   name?: true
+  stylePrompt?: true
   createdAt?: true
 }
 
 export type LevelMaxAggregateInputType = {
   id?: true
-  projectId?: true
   name?: true
+  stylePrompt?: true
   createdAt?: true
 }
 
 export type LevelCountAggregateInputType = {
   id?: true
-  projectId?: true
   name?: true
+  stylePrompt?: true
   createdAt?: true
   _all?: true
 }
@@ -143,8 +143,8 @@ export type LevelGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type LevelGroupByOutputType = {
   id: string
-  projectId: string
   name: string
+  stylePrompt: string
   createdAt: Date
   _count: LevelCountAggregateOutputType | null
   _min: LevelMinAggregateOutputType | null
@@ -171,20 +171,18 @@ export type LevelWhereInput = {
   OR?: Prisma.LevelWhereInput[]
   NOT?: Prisma.LevelWhereInput | Prisma.LevelWhereInput[]
   id?: Prisma.StringFilter<"Level"> | string
-  projectId?: Prisma.StringFilter<"Level"> | string
   name?: Prisma.StringFilter<"Level"> | string
+  stylePrompt?: Prisma.StringFilter<"Level"> | string
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
-  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   tiles?: Prisma.TileListRelationFilter
   collisionShapes?: Prisma.CollisionShapeListRelationFilter
 }
 
 export type LevelOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  stylePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  project?: Prisma.ProjectOrderByWithRelationInput
   tiles?: Prisma.TileOrderByRelationAggregateInput
   collisionShapes?: Prisma.CollisionShapeOrderByRelationAggregateInput
 }
@@ -194,18 +192,17 @@ export type LevelWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.LevelWhereInput | Prisma.LevelWhereInput[]
   OR?: Prisma.LevelWhereInput[]
   NOT?: Prisma.LevelWhereInput | Prisma.LevelWhereInput[]
-  projectId?: Prisma.StringFilter<"Level"> | string
   name?: Prisma.StringFilter<"Level"> | string
+  stylePrompt?: Prisma.StringFilter<"Level"> | string
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
-  project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
   tiles?: Prisma.TileListRelationFilter
   collisionShapes?: Prisma.CollisionShapeListRelationFilter
 }, "id">
 
 export type LevelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  stylePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LevelCountOrderByAggregateInput
   _max?: Prisma.LevelMaxOrderByAggregateInput
@@ -217,24 +214,24 @@ export type LevelScalarWhereWithAggregatesInput = {
   OR?: Prisma.LevelScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LevelScalarWhereWithAggregatesInput | Prisma.LevelScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Level"> | string
-  projectId?: Prisma.StringWithAggregatesFilter<"Level"> | string
   name?: Prisma.StringWithAggregatesFilter<"Level"> | string
+  stylePrompt?: Prisma.StringWithAggregatesFilter<"Level"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Level"> | Date | string
 }
 
 export type LevelCreateInput = {
   id?: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
-  project: Prisma.ProjectCreateNestedOneWithoutLevelsInput
   tiles?: Prisma.TileCreateNestedManyWithoutLevelInput
   collisionShapes?: Prisma.CollisionShapeCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateInput = {
   id?: string
-  projectId: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
   tiles?: Prisma.TileUncheckedCreateNestedManyWithoutLevelInput
   collisionShapes?: Prisma.CollisionShapeUncheckedCreateNestedManyWithoutLevelInput
@@ -243,16 +240,16 @@ export type LevelUncheckedCreateInput = {
 export type LevelUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  project?: Prisma.ProjectUpdateOneRequiredWithoutLevelsNestedInput
   tiles?: Prisma.TileUpdateManyWithoutLevelNestedInput
   collisionShapes?: Prisma.CollisionShapeUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tiles?: Prisma.TileUncheckedUpdateManyWithoutLevelNestedInput
   collisionShapes?: Prisma.CollisionShapeUncheckedUpdateManyWithoutLevelNestedInput
@@ -260,52 +257,43 @@ export type LevelUncheckedUpdateInput = {
 
 export type LevelCreateManyInput = {
   id?: string
-  projectId: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
 }
 
 export type LevelUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type LevelUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type LevelListRelationFilter = {
-  every?: Prisma.LevelWhereInput
-  some?: Prisma.LevelWhereInput
-  none?: Prisma.LevelWhereInput
-}
-
-export type LevelOrderByRelationAggregateInput = {
-  _count?: Prisma.SortOrder
 }
 
 export type LevelCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  stylePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LevelMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  stylePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type LevelMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  projectId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  stylePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -314,46 +302,12 @@ export type LevelScalarRelationFilter = {
   isNot?: Prisma.LevelWhereInput
 }
 
-export type LevelCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.LevelCreateWithoutProjectInput, Prisma.LevelUncheckedCreateWithoutProjectInput> | Prisma.LevelCreateWithoutProjectInput[] | Prisma.LevelUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutProjectInput | Prisma.LevelCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.LevelCreateManyProjectInputEnvelope
-  connect?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
+export type StringFieldUpdateOperationsInput = {
+  set?: string
 }
 
-export type LevelUncheckedCreateNestedManyWithoutProjectInput = {
-  create?: Prisma.XOR<Prisma.LevelCreateWithoutProjectInput, Prisma.LevelUncheckedCreateWithoutProjectInput> | Prisma.LevelCreateWithoutProjectInput[] | Prisma.LevelUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutProjectInput | Prisma.LevelCreateOrConnectWithoutProjectInput[]
-  createMany?: Prisma.LevelCreateManyProjectInputEnvelope
-  connect?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-}
-
-export type LevelUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.LevelCreateWithoutProjectInput, Prisma.LevelUncheckedCreateWithoutProjectInput> | Prisma.LevelCreateWithoutProjectInput[] | Prisma.LevelUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutProjectInput | Prisma.LevelCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.LevelUpsertWithWhereUniqueWithoutProjectInput | Prisma.LevelUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.LevelCreateManyProjectInputEnvelope
-  set?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  disconnect?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  delete?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  connect?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  update?: Prisma.LevelUpdateWithWhereUniqueWithoutProjectInput | Prisma.LevelUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.LevelUpdateManyWithWhereWithoutProjectInput | Prisma.LevelUpdateManyWithWhereWithoutProjectInput[]
-  deleteMany?: Prisma.LevelScalarWhereInput | Prisma.LevelScalarWhereInput[]
-}
-
-export type LevelUncheckedUpdateManyWithoutProjectNestedInput = {
-  create?: Prisma.XOR<Prisma.LevelCreateWithoutProjectInput, Prisma.LevelUncheckedCreateWithoutProjectInput> | Prisma.LevelCreateWithoutProjectInput[] | Prisma.LevelUncheckedCreateWithoutProjectInput[]
-  connectOrCreate?: Prisma.LevelCreateOrConnectWithoutProjectInput | Prisma.LevelCreateOrConnectWithoutProjectInput[]
-  upsert?: Prisma.LevelUpsertWithWhereUniqueWithoutProjectInput | Prisma.LevelUpsertWithWhereUniqueWithoutProjectInput[]
-  createMany?: Prisma.LevelCreateManyProjectInputEnvelope
-  set?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  disconnect?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  delete?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  connect?: Prisma.LevelWhereUniqueInput | Prisma.LevelWhereUniqueInput[]
-  update?: Prisma.LevelUpdateWithWhereUniqueWithoutProjectInput | Prisma.LevelUpdateWithWhereUniqueWithoutProjectInput[]
-  updateMany?: Prisma.LevelUpdateManyWithWhereWithoutProjectInput | Prisma.LevelUpdateManyWithWhereWithoutProjectInput[]
-  deleteMany?: Prisma.LevelScalarWhereInput | Prisma.LevelScalarWhereInput[]
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
 }
 
 export type LevelCreateNestedOneWithoutTilesInput = {
@@ -384,70 +338,18 @@ export type LevelUpdateOneRequiredWithoutCollisionShapesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LevelUpdateToOneWithWhereWithoutCollisionShapesInput, Prisma.LevelUpdateWithoutCollisionShapesInput>, Prisma.LevelUncheckedUpdateWithoutCollisionShapesInput>
 }
 
-export type LevelCreateWithoutProjectInput = {
-  id?: string
-  name: string
-  createdAt?: Date | string
-  tiles?: Prisma.TileCreateNestedManyWithoutLevelInput
-  collisionShapes?: Prisma.CollisionShapeCreateNestedManyWithoutLevelInput
-}
-
-export type LevelUncheckedCreateWithoutProjectInput = {
-  id?: string
-  name: string
-  createdAt?: Date | string
-  tiles?: Prisma.TileUncheckedCreateNestedManyWithoutLevelInput
-  collisionShapes?: Prisma.CollisionShapeUncheckedCreateNestedManyWithoutLevelInput
-}
-
-export type LevelCreateOrConnectWithoutProjectInput = {
-  where: Prisma.LevelWhereUniqueInput
-  create: Prisma.XOR<Prisma.LevelCreateWithoutProjectInput, Prisma.LevelUncheckedCreateWithoutProjectInput>
-}
-
-export type LevelCreateManyProjectInputEnvelope = {
-  data: Prisma.LevelCreateManyProjectInput | Prisma.LevelCreateManyProjectInput[]
-  skipDuplicates?: boolean
-}
-
-export type LevelUpsertWithWhereUniqueWithoutProjectInput = {
-  where: Prisma.LevelWhereUniqueInput
-  update: Prisma.XOR<Prisma.LevelUpdateWithoutProjectInput, Prisma.LevelUncheckedUpdateWithoutProjectInput>
-  create: Prisma.XOR<Prisma.LevelCreateWithoutProjectInput, Prisma.LevelUncheckedCreateWithoutProjectInput>
-}
-
-export type LevelUpdateWithWhereUniqueWithoutProjectInput = {
-  where: Prisma.LevelWhereUniqueInput
-  data: Prisma.XOR<Prisma.LevelUpdateWithoutProjectInput, Prisma.LevelUncheckedUpdateWithoutProjectInput>
-}
-
-export type LevelUpdateManyWithWhereWithoutProjectInput = {
-  where: Prisma.LevelScalarWhereInput
-  data: Prisma.XOR<Prisma.LevelUpdateManyMutationInput, Prisma.LevelUncheckedUpdateManyWithoutProjectInput>
-}
-
-export type LevelScalarWhereInput = {
-  AND?: Prisma.LevelScalarWhereInput | Prisma.LevelScalarWhereInput[]
-  OR?: Prisma.LevelScalarWhereInput[]
-  NOT?: Prisma.LevelScalarWhereInput | Prisma.LevelScalarWhereInput[]
-  id?: Prisma.StringFilter<"Level"> | string
-  projectId?: Prisma.StringFilter<"Level"> | string
-  name?: Prisma.StringFilter<"Level"> | string
-  createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
-}
-
 export type LevelCreateWithoutTilesInput = {
   id?: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
-  project: Prisma.ProjectCreateNestedOneWithoutLevelsInput
   collisionShapes?: Prisma.CollisionShapeCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateWithoutTilesInput = {
   id?: string
-  projectId: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
   collisionShapes?: Prisma.CollisionShapeUncheckedCreateNestedManyWithoutLevelInput
 }
@@ -471,15 +373,15 @@ export type LevelUpdateToOneWithWhereWithoutTilesInput = {
 export type LevelUpdateWithoutTilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  project?: Prisma.ProjectUpdateOneRequiredWithoutLevelsNestedInput
   collisionShapes?: Prisma.CollisionShapeUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateWithoutTilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collisionShapes?: Prisma.CollisionShapeUncheckedUpdateManyWithoutLevelNestedInput
 }
@@ -487,15 +389,15 @@ export type LevelUncheckedUpdateWithoutTilesInput = {
 export type LevelCreateWithoutCollisionShapesInput = {
   id?: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
-  project: Prisma.ProjectCreateNestedOneWithoutLevelsInput
   tiles?: Prisma.TileCreateNestedManyWithoutLevelInput
 }
 
 export type LevelUncheckedCreateWithoutCollisionShapesInput = {
   id?: string
-  projectId: string
   name: string
+  stylePrompt?: string
   createdAt?: Date | string
   tiles?: Prisma.TileUncheckedCreateNestedManyWithoutLevelInput
 }
@@ -519,45 +421,17 @@ export type LevelUpdateToOneWithWhereWithoutCollisionShapesInput = {
 export type LevelUpdateWithoutCollisionShapesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  project?: Prisma.ProjectUpdateOneRequiredWithoutLevelsNestedInput
   tiles?: Prisma.TileUpdateManyWithoutLevelNestedInput
 }
 
 export type LevelUncheckedUpdateWithoutCollisionShapesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  projectId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tiles?: Prisma.TileUncheckedUpdateManyWithoutLevelNestedInput
-}
-
-export type LevelCreateManyProjectInput = {
-  id?: string
-  name: string
-  createdAt?: Date | string
-}
-
-export type LevelUpdateWithoutProjectInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tiles?: Prisma.TileUpdateManyWithoutLevelNestedInput
-  collisionShapes?: Prisma.CollisionShapeUpdateManyWithoutLevelNestedInput
-}
-
-export type LevelUncheckedUpdateWithoutProjectInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tiles?: Prisma.TileUncheckedUpdateManyWithoutLevelNestedInput
-  collisionShapes?: Prisma.CollisionShapeUncheckedUpdateManyWithoutLevelNestedInput
-}
-
-export type LevelUncheckedUpdateManyWithoutProjectInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  name?: Prisma.StringFieldUpdateOperationsInput | string
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -602,10 +476,9 @@ export type LevelCountOutputTypeCountCollisionShapesArgs<ExtArgs extends runtime
 
 export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  projectId?: boolean
   name?: boolean
+  stylePrompt?: boolean
   createdAt?: boolean
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   tiles?: boolean | Prisma.Level$tilesArgs<ExtArgs>
   collisionShapes?: boolean | Prisma.Level$collisionShapesArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
@@ -613,52 +486,44 @@ export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 
 export type LevelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  projectId?: boolean
   name?: boolean
+  stylePrompt?: boolean
   createdAt?: boolean
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["level"]>
 
 export type LevelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  projectId?: boolean
   name?: boolean
+  stylePrompt?: boolean
   createdAt?: boolean
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["level"]>
 
 export type LevelSelectScalar = {
   id?: boolean
-  projectId?: boolean
   name?: boolean
+  stylePrompt?: boolean
   createdAt?: boolean
 }
 
-export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "name" | "createdAt", ExtArgs["result"]["level"]>
+export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "stylePrompt" | "createdAt", ExtArgs["result"]["level"]>
 export type LevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
   tiles?: boolean | Prisma.Level$tilesArgs<ExtArgs>
   collisionShapes?: boolean | Prisma.Level$collisionShapesArgs<ExtArgs>
   _count?: boolean | Prisma.LevelCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type LevelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-}
-export type LevelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
-}
+export type LevelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type LevelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $LevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Level"
   objects: {
-    project: Prisma.$ProjectPayload<ExtArgs>
     tiles: Prisma.$TilePayload<ExtArgs>[]
     collisionShapes: Prisma.$CollisionShapePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    projectId: string
     name: string
+    stylePrompt: string
     createdAt: Date
   }, ExtArgs["result"]["level"]>
   composites: {}
@@ -1054,7 +919,6 @@ readonly fields: LevelFieldRefs;
  */
 export interface Prisma__LevelClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  project<T extends Prisma.ProjectDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProjectDefaultArgs<ExtArgs>>): Prisma.Prisma__ProjectClient<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   tiles<T extends Prisma.Level$tilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Level$tilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   collisionShapes<T extends Prisma.Level$collisionShapesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Level$collisionShapesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CollisionShapePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1087,8 +951,8 @@ export interface Prisma__LevelClient<T, Null = never, ExtArgs extends runtime.Ty
  */
 export interface LevelFieldRefs {
   readonly id: Prisma.FieldRef<"Level", 'String'>
-  readonly projectId: Prisma.FieldRef<"Level", 'String'>
   readonly name: Prisma.FieldRef<"Level", 'String'>
+  readonly stylePrompt: Prisma.FieldRef<"Level", 'String'>
   readonly createdAt: Prisma.FieldRef<"Level", 'DateTime'>
 }
     
@@ -1339,10 +1203,6 @@ export type LevelCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extension
    */
   data: Prisma.LevelCreateManyInput | Prisma.LevelCreateManyInput[]
   skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.LevelIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1413,10 +1273,6 @@ export type LevelUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many Levels to update.
    */
   limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.LevelIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

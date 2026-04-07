@@ -1,13 +1,12 @@
 import { useRef } from 'react';
 import { useGenerationStore } from '../stores/generation.store.js';
-import { useProjectStore } from '../stores/project.store.js';
+import { useLevelStore } from '../stores/level.store.js';
 import { useEditorStore } from '../stores/editor.store.js';
 import { api } from '../api/client.js';
 
 export function PromptEditor() {
-  const currentProject = useProjectStore((s) => s.currentProject);
-  const currentLevel = useProjectStore((s) => s.currentLevel);
-  const updateCurrentProject = useProjectStore((s) => s.updateCurrentProject);
+  const currentLevel = useLevelStore((s) => s.currentLevel);
+  const updateCurrentLevel = useLevelStore((s) => s.updateCurrentLevel);
   const userDescription = useGenerationStore((s) => s.userDescription);
   const setUserDescription = useGenerationStore((s) => s.setUserDescription);
   const processedPrompt = useGenerationStore((s) => s.processedPrompt);
@@ -21,17 +20,17 @@ export function PromptEditor() {
   const styleDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleStyleChange = (value: string) => {
-    if (!currentProject) return;
-    updateCurrentProject({ stylePrompt: value });
+    if (!currentLevel) return;
+    updateCurrentLevel({ stylePrompt: value });
     if (styleDebounceRef.current) clearTimeout(styleDebounceRef.current);
     styleDebounceRef.current = setTimeout(() => {
-      api.updateProject(currentProject.id, { stylePrompt: value });
+      api.updateLevel(currentLevel.id, { stylePrompt: value });
     }, 1000);
   };
 
   const handleProcessPrompt = async () => {
-    if (!currentProject) return;
-    await processPrompt(currentProject.stylePrompt, {});
+    if (!currentLevel) return;
+    await processPrompt(currentLevel.stylePrompt, {});
   };
 
   const handleGenerate = async () => {
@@ -43,13 +42,13 @@ export function PromptEditor() {
     });
   };
 
-  if (!currentProject) return null;
+  if (!currentLevel) return null;
 
   return (
     <div className="prompt-editor">
       <div className="prompt-section">
         <label className="prompt-label" style={{ color: '#3b7ddd' }}>Style Prompt</label>
-        <textarea className="prompt-textarea" value={currentProject.stylePrompt ?? ''}
+        <textarea className="prompt-textarea" value={currentLevel.stylePrompt ?? ''}
           onChange={(e) => handleStyleChange(e.target.value)}
           placeholder="Describe the visual style..." rows={3} />
       </div>

@@ -14,17 +14,13 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  // Projects
-  listProjects: () => request<any[]>('/projects'),
-  createProject: (data: { name: string; stylePrompt: string }) =>
-    request<any>('/projects', { method: 'POST', body: JSON.stringify(data) }),
-  updateProject: (id: string, data: { name?: string; stylePrompt?: string }) =>
-    request<any>(`/projects/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
-
   // Levels
-  listLevels: (projectId: string) => request<any[]>(`/projects/${projectId}/levels`),
-  createLevel: (projectId: string, data: { name: string }) =>
-    request<any>(`/projects/${projectId}/levels`, { method: 'POST', body: JSON.stringify(data) }),
+  listLevels: () => request<any[]>('/levels'),
+  createLevel: (data: { name: string; stylePrompt?: string }) =>
+    request<any>('/levels', { method: 'POST', body: JSON.stringify(data) }),
+  updateLevel: (id: string, data: { name?: string; stylePrompt?: string }) =>
+    request<any>(`/levels/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  deleteLevel: (id: string) => request<void>(`/levels/${id}`, { method: 'DELETE' }),
 
   // Tiles
   listTiles: (levelId: string, viewport?: { x1: number; y1: number; x2: number; y2: number }) => {
