@@ -1,0 +1,67 @@
+import type { FastifyInstance } from 'fastify';
+
+export async function collisionRoutes(app: FastifyInstance) {
+  const prisma = app.prisma;
+
+  app.get('/api/levels/:levelId/collisions', async (request) => {
+    const { levelId } = request.params as { levelId: string };
+    const { viewport } = request.query as { viewport?: string };
+
+    if (viewport) {
+      const [x1, y1, x2, y2] = viewport.split(',').map(Number);
+      const shapes = await prisma.collisionShape.findMany({ where: { levelId } });
+      return shapes.filter((shape) => {
+        const verts = shape.vertices as [number, number][];
+        const xs = verts.map((v) => v[0]);
+        const ys = verts.map((v) => v[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        return maxX > x1 && minX < x2 && maxY > y1 && minY < y2;
+      });
+    }
+
+    return prisma.collisionShape.findMany({ where: { levelId } });
+  });
+
+  app.post('/api/levels/:levelId/collisions', {
+    schema: {
+      body: {
+        type: 'object',
+        required: ['type', 'vertices'],
+        properties: {
+          type: { type: 'string', enum: ['WALL', 'HAZARD', 'WATER'] },
+          vertices: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
+          metadata: { type: 'object' },
+        },
+      },
+    },
+  }, async (request, reply) => {
+    const { levelId } = request.params as { levelId: string };
+    const { type, vertices, metadata } = request.body as {
+      type: 'WALL' | 'HAZARD' | 'WATER';
+      vertices: [number, number][];
+      metadata?: Record<string, unknown>;
+    };
+    const shape = await prisma.collisionShape.create({
+      data: { levelId, type, vertices, metadata: metadata ?? {} },
+    });
+    return reply.status(201).send(shape);
+  });
+
+  app.patch('/api/collisions/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const data = request.body as {
+      type?: 'WALL' | 'HAZARD' | 'WATER';
+      vertices?: [number, number][];
+      metadata?: Record<string, unknown>;
+    };
+    const shape = await prisma.collisionShape.update({ where: { id }, data });
+    return shape;
+  });
+
+  app.delete('/api/collisions/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    await prisma.collisionShape.delete({ where: { id } });
+    return reply.status(204).send();
+  });
+}

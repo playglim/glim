@@ -4,6 +4,8 @@ import { PrismaClient } from './generated/prisma/client.js';
 import { config } from './config.js';
 import { projectRoutes } from './routes/projects.js';
 import { levelRoutes } from './routes/levels.js';
+import { tileRoutes } from './routes/tiles.js';
+import { collisionRoutes } from './routes/collisions.js';
 
 const prisma = new PrismaClient();
 const app = Fastify({ logger: true });
@@ -15,6 +17,8 @@ app.decorate('prisma', prisma);
 
 await app.register(projectRoutes);
 await app.register(levelRoutes);
+await app.register(tileRoutes);
+await app.register(collisionRoutes);
 
 // Health check
 app.get('/api/health', async () => ({ status: 'ok' }));
