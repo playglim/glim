@@ -15,7 +15,7 @@
     "@embers/shared": "*",
     "@fastify/cors": "^11",
     "@prisma/client": "^6",
-    "ai": "^5.0.170",
+    "ai": "^6.0.151",
     "dotenv": "^16",
     "fastify": "^5",
     "minio": "^8",
