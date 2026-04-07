@@ -24,8 +24,8 @@ await storage.ensureBucket();
 app.decorate('storage', storage);
 
 const ai = new AIService({
-  nanobananaApiUrl: config.nanobanana.apiUrl,
-  nanobananaApiKey: config.nanobanana.apiKey,
+  textModel: config.ai.textModel,
+  imageModel: config.ai.imageModel,
 });
 app.decorate('ai', ai);
 

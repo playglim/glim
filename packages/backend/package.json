@@ -10,20 +10,21 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@embers/shared": "*",
-    "@prisma/client": "^6",
-    "fastify": "^5",
-    "@fastify/cors": "^11",
-    "minio": "^8",
-    "ai": "^4",
+    "@ai-sdk/google": "^3.0.59",
     "@ai-sdk/openai": "^1",
-    "sharp": "^0.33",
-    "dotenv": "^16"
+    "@embers/shared": "*",
+    "@fastify/cors": "^11",
+    "@prisma/client": "^6",
+    "ai": "^4",
+    "dotenv": "^16",
+    "fastify": "^5",
+    "minio": "^8",
+    "sharp": "^0.33"
   },
   "devDependencies": {
-    "typescript": "^5.7",
+    "prisma": "^6",
     "tsx": "^4",
-    "vitest": "^3",
-    "prisma": "^6"
+    "typescript": "^5.7",
+    "vitest": "^3"
   }
 }

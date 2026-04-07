@@ -1,10 +1,10 @@
 import { generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
-import { NanoBananaProvider } from '../ai-providers/nanobanana.provider.js';
+import { google } from '@ai-sdk/google';
 
 interface AIServiceConfig {
-  nanobananaApiUrl: string;
-  nanobananaApiKey: string;
+  textModel: string;
+  imageModel: string;
 }
 
 interface ProcessPromptParams {
@@ -21,13 +21,12 @@ interface GenerateImageParams {
 }
 
 export class AIService {
-  private nanobanana: NanoBananaProvider;
+  private textModel: string;
+  private imageModel: string;
 
   constructor(config: AIServiceConfig) {
-    this.nanobanana = new NanoBananaProvider({
-      apiUrl: config.nanobananaApiUrl,
-      apiKey: config.nanobananaApiKey,
-    });
+    this.textModel = config.textModel;
+    this.imageModel = config.imageModel;
   }
 
   async processPrompt(params: ProcessPromptParams): Promise<string> {
@@ -36,7 +35,7 @@ export class AIService {
       .join(', ');
 
     const { text } = await generateText({
-      model: openai('gpt-4o'),
+      model: openai(this.textModel),
       system: `You are a prompt engineer specializing in game level art generation.
 You receive a user's description of what they want in a game level section, along with their art style and color-coded sketch meanings.
 Your job is to produce a detailed, professional image generation prompt that will create beautiful 2D side-scrolling platformer level art.
@@ -53,11 +52,42 @@ Generate an image prompt:`,
   }
 
   async generateImage(params: GenerateImageParams): Promise<Buffer> {
-    return this.nanobanana.generate({
-      prompt: params.prompt,
-      inputImage: params.inputImage,
-      aspectRatio: params.aspectRatio,
-      stylePrompt: params.stylePrompt,
+    const fullPrompt = params.stylePrompt
+      ? `${params.stylePrompt}\n\n${params.prompt}`
+      : params.prompt;
+
+    const messages: Array<{ role: 'user'; content: Array<{ type: string; text?: string; image?: Buffer; mediaType?: string }> }> = [
+      {
+        role: 'user' as const,
+        content: [
+          { type: 'text', text: fullPrompt },
+        ],
+      },
+    ];
+
+    // Attach input image (sketch + overlapping tiles composite) if provided
+    if (params.inputImage) {
+      messages[0].content.push({
+        type: 'image',
+        image: params.inputImage,
+        mediaType: 'image/png',
+      });
+    }
+
+    const result = await generateText({
+      model: google(this.imageModel),
+      providerOptions: {
+        google: { responseModalities: ['IMAGE'] },
+      },
+      messages,
     });
+
+    // Extract generated image from response files
+    const imageFile = result.files?.find((f) => f.mediaType.startsWith('image/'));
+    if (!imageFile) {
+      throw new Error('No image returned from Gemini model');
+    }
+
+    return Buffer.from(imageFile.uint8Array);
   }
 }

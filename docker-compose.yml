@@ -46,8 +46,9 @@ services:
       MINIO_SECRET_KEY: minioadmin
       MINIO_BUCKET: embers-tiles
       OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-placeholder}
-      NANOBANANA_API_URL: ${NANOBANANA_API_URL:-https://api.nanobanana.example/v1}
-      NANOBANANA_API_KEY: ${NANOBANANA_API_KEY:-nb-placeholder}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-placeholder}
+      TEXT_MODEL: ${TEXT_MODEL:-gpt-5.4}
+      IMAGE_MODEL: ${IMAGE_MODEL:-gemini-3.1-flash-image-preview}
       PORT: "3001"
     depends_on:
       postgres:

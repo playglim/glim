@@ -12,11 +12,8 @@ export const config = {
     secretKey: process.env.MINIO_SECRET_KEY ?? 'minioadmin',
     bucket: process.env.MINIO_BUCKET ?? 'embers-tiles',
   },
-  openai: {
-    apiKey: process.env.OPENAI_API_KEY ?? '',
-  },
-  nanobanana: {
-    apiUrl: process.env.NANOBANANA_API_URL ?? '',
-    apiKey: process.env.NANOBANANA_API_KEY ?? '',
+  ai: {
+    textModel: process.env.TEXT_MODEL ?? 'gpt-5.4',
+    imageModel: process.env.IMAGE_MODEL ?? 'gemini-3.1-flash-image-preview',
   },
 };
