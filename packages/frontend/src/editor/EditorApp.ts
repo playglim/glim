@@ -1,5 +1,15 @@
 import { Application, Container, Graphics } from 'pixi.js';
 import { Viewport } from './Viewport.js';
+import { TileLayer } from './TileLayer.js';
+import { SketchLayer } from './SketchLayer.js';
+import { CollisionLayer } from './CollisionLayer.js';
+import { PanTool } from './tools/PanTool.js';
+import { SelectAreaTool } from './tools/SelectAreaTool.js';
+import { SketchBrushTool } from './tools/SketchBrushTool.js';
+import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
+import type { BaseTool } from './tools/BaseTool.js';
+import type { ToolType } from '../stores/editor.store.js';
+import type { CollisionType } from '@embers/shared';
 
 export class EditorApp {
   readonly app: Application;
@@ -11,6 +21,13 @@ export class EditorApp {
   readonly uiLayer: Container;
 
   private gridGraphics: Graphics;
+
+  tileLayerManager!: TileLayer;
+  sketchLayerManager!: SketchLayer;
+  collisionLayerManager!: CollisionLayer;
+
+  private tools = new Map<string, BaseTool>();
+  private activeTool: BaseTool | null = null;
 
   constructor() {
     this.app = new Application();
@@ -66,7 +83,7 @@ export class EditorApp {
     }
   }
 
-  private isPanning = false;
+  isPanning = false;
   private lastPointerX = 0;
   private lastPointerY = 0;
   private spaceDown = false;
@@ -133,6 +150,72 @@ export class EditorApp {
 
   onViewportChange?: () => void;
   onCursorMove?: (worldX: number, worldY: number) => void;
+
+  initLayers(
+    getSketchColor: () => string,
+    getAspectRatio: () => string,
+    getCollisionType: () => CollisionType,
+    onAreaSelected: (area: { x: number; y: number; width: number; height: number }) => void,
+    onPolygonComplete: (type: CollisionType, vertices: [number, number][]) => void,
+  ): void {
+    this.tileLayerManager = new TileLayer(this.tileLayer);
+    this.sketchLayerManager = new SketchLayer(this.sketchLayer);
+    this.collisionLayerManager = new CollisionLayer(this.collisionLayer);
+
+    this.tools.set('pan', new PanTool(this));
+    this.tools.set('select-area', new SelectAreaTool(this, this.uiLayer, getAspectRatio, onAreaSelected));
+    this.tools.set('sketch-brush', new SketchBrushTool(this, this.sketchLayerManager, getSketchColor));
+    this.tools.set('collision-polygon', new CollisionPolygonTool(
+      this, this.uiLayer, this.collisionLayerManager, getCollisionType, onPolygonComplete,
+    ));
+
+    const canvas = this.app.canvas;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (this.isPanning) return;
+      if (e.button === 1) return;
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+      this.activeTool?.onPointerDown?.({
+        screenX: e.clientX, screenY: e.clientY,
+        worldX: world.x, worldY: world.y,
+        button: e.button, originalEvent: e,
+      });
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (this.isPanning) return;
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+      this.activeTool?.onPointerMove?.({
+        screenX: e.clientX, screenY: e.clientY,
+        worldX: world.x, worldY: world.y,
+        button: e.button, originalEvent: e,
+      });
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+      this.activeTool?.onPointerUp?.({
+        screenX: e.clientX, screenY: e.clientY,
+        worldX: world.x, worldY: world.y,
+        button: e.button, originalEvent: e,
+      });
+    });
+  }
+
+  setActiveTool(toolId: ToolType): void {
+    this.activeTool?.onDeactivate?.();
+    this.activeTool = this.tools.get(toolId) ?? null;
+    this.activeTool?.onActivate?.();
+  }
 
   destroy(): void {
     this.app.destroy(true);
