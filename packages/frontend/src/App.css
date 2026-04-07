@@ -65,3 +65,9 @@
   text-align: center;
   padding: 12px;
 }
+
+.toolbar-info {
+  color: #64748b;
+  font-size: 11px;
+  margin-left: 12px;
+}
