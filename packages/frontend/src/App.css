@@ -71,3 +71,38 @@
   font-size: 11px;
   margin-left: 12px;
 }
+
+/* Tool buttons */
+.tool-btn { width: 36px; height: 36px; background: #2d2a3e; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.tool-btn.active { background: #6366f1; }
+.tool-divider { width: 24px; height: 1px; background: #2d2a3e; margin: 4px 0; }
+.color-swatch { width: 24px; height: 24px; border-radius: 4px; border: 2px solid transparent; cursor: pointer; }
+.color-swatch.active { border-color: #fff; }
+.collision-type-btn { width: 36px; height: 28px; background: #2d2a3e; border: 2px solid; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
+.collision-type-btn.active { background: #3d3a4e; }
+
+/* Prompt editor */
+.prompt-editor { display: flex; flex-direction: column; gap: 12px; }
+.prompt-section { display: flex; flex-direction: column; gap: 4px; }
+.prompt-label { font-size: 12px; font-weight: bold; }
+.prompt-readonly { background: #0f0d1a; border: 1px solid #2d2a3e; border-radius: 6px; padding: 8px 10px; color: #94a3b8; font-size: 11px; line-height: 1.5; }
+.prompt-textarea { background: #0f0d1a; border: 1px solid #2d2a3e; border-radius: 6px; padding: 8px 10px; color: #e2e8f0; font-size: 11px; resize: vertical; font-family: inherit; }
+.prompt-btn { width: 100%; padding: 8px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; }
+.prompt-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.process-btn { background: #f59e0b; color: #0f0d1a; }
+.generate-btn { background: #22c55e; color: #0f0d1a; }
+.prompt-hint { color: #64748b; font-size: 11px; text-align: center; }
+
+/* Aspect ratio */
+.aspect-ratio-selector { margin-top: 12px; }
+.ratio-buttons { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.ratio-btn { padding: 4px 10px; background: #2d2a3e; border: none; border-radius: 4px; color: #94a3b8; font-size: 11px; cursor: pointer; }
+.ratio-btn.active { background: #6366f1; color: white; }
+
+/* Layer panel */
+.panel-divider { border: none; border-top: 1px solid #2d2a3e; margin: 16px 0; }
+.layer-panel { margin-top: 8px; }
+.layer-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.layer-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: #2d2a3e; border: none; border-left: 3px solid; border-radius: 4px; color: #94a3b8; font-size: 11px; cursor: pointer; text-align: left; }
+.layer-item.visible { color: #e2e8f0; }
+.layer-item.hidden { opacity: 0.5; }
