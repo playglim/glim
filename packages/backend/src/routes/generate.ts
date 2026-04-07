@@ -40,13 +40,15 @@ export async function generateRoutes(app: FastifyInstance) {
           width: { type: 'number' }, height: { type: 'number' },
           prompt: { type: 'string' },
           sketchImage: { type: 'string' },
+          aspectRatio: { type: 'string' },
+          imageSize: { type: 'string' },
         },
       },
     },
   }, async (request, reply) => {
-    const { levelId, x, y, width, height, prompt, sketchImage } = request.body as {
+    const { levelId, x, y, width, height, prompt, sketchImage, aspectRatio, imageSize } = request.body as {
       levelId: string; x: number; y: number; width: number; height: number;
-      prompt: string; sketchImage?: string;
+      prompt: string; sketchImage?: string; aspectRatio: string; imageSize: string;
     };
 
     // 1. Find overlapping tiles
@@ -98,7 +100,7 @@ export async function generateRoutes(app: FastifyInstance) {
     }
 
     // 6. Generate
-    const generatedImage = await ai.generateImage({ prompt: finalPrompt, inputImage, stylePrompt });
+    const generatedImage = await ai.generateImage({ prompt: finalPrompt, inputImage, stylePrompt, aspectRatio, imageSize });
 
     // 7. Upload
     const imageKey = `tiles/${levelId}/${Date.now()}-${Math.random().toString(36).slice(2)}.png`;

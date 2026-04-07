@@ -16,6 +16,8 @@ export interface GenerateImageDto {
   height: number;
   prompt: string;
   sketchImage?: string; // base64
+  aspectRatio: string;  // e.g. '16:9'
+  imageSize: string;    // '1K' | '2K' | '4K'
 }
 
 export interface GenerateImageResponse {

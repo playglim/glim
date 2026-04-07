@@ -16,7 +16,8 @@ interface ProcessPromptParams {
 interface GenerateImageParams {
   prompt: string;
   inputImage?: Buffer;
-  aspectRatio?: string;
+  aspectRatio: string;
+  imageSize: string;
   stylePrompt?: string;
 }
 
@@ -65,7 +66,6 @@ Generate an image prompt:`,
       },
     ];
 
-    // Attach input image (sketch + overlapping tiles composite) if provided
     if (params.inputImage) {
       messages[0].content.push({
         type: 'image',
@@ -77,12 +77,17 @@ Generate an image prompt:`,
     const result = await generateText({
       model: google(this.imageModel),
       providerOptions: {
-        google: { responseModalities: ['IMAGE'] },
+        google: {
+          responseModalities: ['IMAGE'],
+          imageConfig: {
+            aspectRatio: params.aspectRatio,
+            imageSize: params.imageSize,
+          },
+        },
       },
       messages,
     });
 
-    // Extract generated image from response files
     const imageFile = result.files?.find((f) => f.mediaType.startsWith('image/'));
     if (!imageFile) {
       throw new Error('No image returned from Gemini model');
