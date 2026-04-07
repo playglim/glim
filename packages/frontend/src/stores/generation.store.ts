@@ -14,7 +14,7 @@ interface GenerationState {
   setAspectRatio: (ratio: string) => void;
   processPrompt: (stylePrompt: string, colorMap: Record<string, string>) => Promise<void>;
   generateImage: (params: {
-    levelId: string; x: number; y: number; width: number; height: number; sketchImage?: string;
+    levelId: string; x: number; y: number; width: number; height: number; sketchImage?: string; stylePrompt: string;
   }) => Promise<{ tileId: string; imageUrl: string }>;
 }
 
