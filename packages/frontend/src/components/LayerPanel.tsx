@@ -1,7 +1,7 @@
 import { useEditorStore } from '../stores/editor.store.js';
 
 const LAYERS = [
-  { id: 'tiles', label: 'Tiles (AI)', color: '#06b6d4' },
+  { id: 'tiles', label: 'Main Layer', color: '#3b7ddd' },
   { id: 'collision', label: 'Collision', color: '#22c55e' },
 ];
 
