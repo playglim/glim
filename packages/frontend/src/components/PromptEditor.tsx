@@ -48,7 +48,7 @@ export function PromptEditor() {
   return (
     <div className="prompt-editor">
       <div className="prompt-section">
-        <label className="prompt-label" style={{ color: '#8b5cf6' }}>Style Prompt</label>
+        <label className="prompt-label" style={{ color: '#3b7ddd' }}>Style Prompt</label>
         <textarea className="prompt-textarea" value={currentProject.stylePrompt ?? ''}
           onChange={(e) => handleStyleChange(e.target.value)}
           placeholder="Describe the visual style..." rows={3} />

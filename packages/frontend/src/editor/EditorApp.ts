@@ -42,7 +42,7 @@ export class EditorApp {
 
   async init(container: HTMLElement): Promise<void> {
     await this.app.init({
-      background: '#0f0d1a',
+      background: '#131a23',
       resizeTo: container,
       antialias: true,
       eventFeatures: {
@@ -72,7 +72,7 @@ export class EditorApp {
     const extent = 10000;
     for (let x = -extent; x <= extent; x += gridSize) {
       for (let y = -extent; y <= extent; y += gridSize) {
-        this.gridGraphics.circle(x, y, 1).fill({ color: 0x1e1b2e });
+        this.gridGraphics.circle(x, y, 1).fill({ color: 0x222e3c });
       }
     }
   }
