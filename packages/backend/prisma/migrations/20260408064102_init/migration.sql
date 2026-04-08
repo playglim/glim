@@ -2,20 +2,10 @@
 CREATE TYPE "CollisionType" AS ENUM ('WALL', 'HAZARD', 'WATER');
 
 -- CreateTable
-CREATE TABLE "Project" (
-    "id" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
-    "stylePrompt" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "Project_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "Level" (
     "id" TEXT NOT NULL,
-    "projectId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
+    "stylePrompt" TEXT NOT NULL DEFAULT '',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Level_pkey" PRIMARY KEY ("id")
@@ -47,9 +37,6 @@ CREATE TABLE "CollisionShape" (
 
     CONSTRAINT "CollisionShape_pkey" PRIMARY KEY ("id")
 );
-
--- AddForeignKey
-ALTER TABLE "Level" ADD CONSTRAINT "Level_projectId_fkey" FOREIGN KEY ("projectId") REFERENCES "Project"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Tile" ADD CONSTRAINT "Tile_levelId_fkey" FOREIGN KEY ("levelId") REFERENCES "Level"("id") ON DELETE CASCADE ON UPDATE CASCADE;
