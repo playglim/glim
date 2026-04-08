@@ -2,9 +2,18 @@ import { Container, Graphics } from 'pixi.js';
 import type { CollisionShape, CollisionType } from '@embers/shared';
 import { COLLISION_DISPLAY } from '@embers/shared';
 
+export interface CollisionShapeEntry {
+  graphics: Graphics;
+  closeBtn: Graphics;
+  data: CollisionShape;
+}
+
 export class CollisionLayer {
   readonly container: Container;
-  private shapes = new Map<string, { graphics: Graphics; data: CollisionShape }>();
+  private shapes = new Map<string, CollisionShapeEntry>();
+
+  onShapeDelete?: (id: string) => void;
+  onShapeUpdate?: (id: string, vertices: [number, number][]) => void;
 
   constructor(parentContainer: Container) { this.container = parentContainer; }
 
@@ -13,7 +22,12 @@ export class CollisionLayer {
     const graphics = new Graphics();
     this.drawPolygon(graphics, shape.vertices, display.color);
     this.container.addChild(graphics);
-    this.shapes.set(shape.id, { graphics, data: shape });
+
+    const closeBtn = new Graphics();
+    this.drawCloseButton(closeBtn, shape.vertices);
+    this.container.addChild(closeBtn);
+
+    this.shapes.set(shape.id, { graphics, closeBtn, data: shape });
   }
 
   updateShape(id: string, vertices: [number, number][]): void {
@@ -23,13 +37,17 @@ export class CollisionLayer {
     const display = COLLISION_DISPLAY[entry.data.type];
     entry.graphics.clear();
     this.drawPolygon(entry.graphics, vertices, display.color);
+    entry.closeBtn.clear();
+    this.drawCloseButton(entry.closeBtn, vertices);
   }
 
   removeShape(id: string): void {
     const entry = this.shapes.get(id);
     if (!entry) return;
     this.container.removeChild(entry.graphics);
+    this.container.removeChild(entry.closeBtn);
     entry.graphics.destroy();
+    entry.closeBtn.destroy();
     this.shapes.delete(id);
   }
 
@@ -39,9 +57,66 @@ export class CollisionLayer {
   }
 
   clear(): void {
-    for (const [, entry] of this.shapes) entry.graphics.destroy();
+    for (const [, entry] of this.shapes) {
+      entry.graphics.destroy();
+      entry.closeBtn.destroy();
+    }
     this.shapes.clear();
     this.container.removeChildren();
+  }
+
+  /** Returns the shape entry whose polygon contains the given world point, or undefined. */
+  hitTestShape(worldX: number, worldY: number): CollisionShapeEntry | undefined {
+    for (const [, entry] of this.shapes) {
+      if (this.pointInPolygon(worldX, worldY, entry.data.vertices)) {
+        return entry;
+      }
+    }
+    return undefined;
+  }
+
+  /** Returns the shape entry whose close button contains the given world point, or undefined. */
+  hitTestCloseButton(worldX: number, worldY: number): CollisionShapeEntry | undefined {
+    for (const [, entry] of this.shapes) {
+      const bb = this.getBoundingBox(entry.data.vertices);
+      const btnX = bb.maxX;
+      const btnY = bb.minY;
+      const radius = 10;
+      if (Math.hypot(worldX - btnX, worldY - btnY) <= radius) {
+        return entry;
+      }
+    }
+    return undefined;
+  }
+
+  getShapes(): Map<string, CollisionShapeEntry> {
+    return this.shapes;
+  }
+
+  private getBoundingBox(vertices: [number, number][]): { minX: number; minY: number; maxX: number; maxY: number } {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [x, y] of vertices) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    return { minX, minY, maxX, maxY };
+  }
+
+  private drawCloseButton(g: Graphics, vertices: [number, number][]): void {
+    if (vertices.length < 3) return;
+    const bb = this.getBoundingBox(vertices);
+    const cx = bb.maxX;
+    const cy = bb.minY;
+    const r = 10;
+
+    // Circle background
+    g.circle(cx, cy, r).fill({ color: 0xcc0000, alpha: 0.85 });
+    // X lines
+    const s = 4;
+    g.moveTo(cx - s, cy - s).lineTo(cx + s, cy + s).stroke({ color: 0xffffff, width: 2 });
+    g.moveTo(cx + s, cy - s).lineTo(cx - s, cy + s).stroke({ color: 0xffffff, width: 2 });
   }
 
   private drawPolygon(graphics: Graphics, vertices: [number, number][], color: number): void {
@@ -51,5 +126,18 @@ export class CollisionLayer {
     for (const [vx, vy] of vertices) {
       graphics.circle(vx, vy, 4).fill({ color: 0xffffff, alpha: 0.8 });
     }
+  }
+
+  /** Ray-casting point-in-polygon test. */
+  private pointInPolygon(px: number, py: number, vertices: [number, number][]): boolean {
+    let inside = false;
+    for (let i = 0, j = vertices.length - 1; i < vertices.length; j = i++) {
+      const xi = vertices[i][0], yi = vertices[i][1];
+      const xj = vertices[j][0], yj = vertices[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) {
+        inside = !inside;
+      }
+    }
+    return inside;
   }
 }

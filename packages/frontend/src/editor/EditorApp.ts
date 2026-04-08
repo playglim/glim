@@ -7,7 +7,7 @@ import { SelectAreaTool } from './tools/SelectAreaTool.js';
 import { SketchBrushTool } from './tools/SketchBrushTool.js';
 import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
 import type { BaseTool } from './tools/BaseTool.js';
-import type { ToolType } from '../stores/editor.store.js';
+import type { ToolType, CollisionShapeType } from '../stores/editor.store.js';
 import type { CollisionType, AspectRatioKey, ImageSizeKey } from '@embers/shared';
 
 export class EditorApp {
@@ -152,12 +152,17 @@ export class EditorApp {
     getAspectRatio: () => AspectRatioKey,
     getImageSize: () => ImageSizeKey,
     getCollisionType: () => CollisionType,
+    getCollisionShapeType: () => CollisionShapeType,
     onAreaSelected: (area: { x: number; y: number; width: number; height: number }) => void,
     onAreaCleared: () => void,
     onPolygonComplete: (type: CollisionType, vertices: [number, number][]) => void,
+    onShapeDelete: (id: string) => void,
+    onShapeUpdate: (id: string, vertices: [number, number][]) => void,
   ): void {
     this.tileLayerManager = new TileLayer(this.tileLayer);
     this.collisionLayerManager = new CollisionLayer(this.collisionLayer);
+    this.collisionLayerManager.onShapeDelete = onShapeDelete;
+    this.collisionLayerManager.onShapeUpdate = onShapeUpdate;
 
     this.selectAreaTool = new SelectAreaTool(
       this, this.uiLayer, getAspectRatio, getImageSize, onAreaSelected, onAreaCleared,
@@ -167,7 +172,7 @@ export class EditorApp {
     this.tools.set('select-area', this.selectAreaTool);
     this.tools.set('sketch-brush', new SketchBrushTool(this, this.selectAreaTool, getSketchColor));
     this.tools.set('collision-polygon', new CollisionPolygonTool(
-      this, this.uiLayer, this.collisionLayerManager, getCollisionType, onPolygonComplete,
+      this, this.uiLayer, this.collisionLayerManager, getCollisionType, getCollisionShapeType, onPolygonComplete,
     ));
 
     const canvas = this.app.canvas;

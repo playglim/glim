@@ -37,6 +37,7 @@ export function App() {
         () => useGenerationStore.getState().aspectRatio as AspectRatioKey,
         () => useEditorStore.getState().imageSize as ImageSizeKey,
         () => useEditorStore.getState().activeCollisionType,
+        () => useEditorStore.getState().collisionShapeType,
         (area) => useEditorStore.getState().setSelectedArea(area),
         () => useEditorStore.getState().setSelectedArea(null),
         async (type, vertices) => {
@@ -45,6 +46,12 @@ export function App() {
           const shape = await api.createCollision(level.id, { type, vertices });
           editor.collisionLayerManager.addShape(shape);
         },
+        async (id) => {
+          await api.deleteCollision(id);
+        },
+        async (id, vertices) => {
+          await api.updateCollision(id, { vertices });
+        },
       );
 
       editor.setActiveTool(useEditorStore.getState().activeTool);
@@ -52,6 +59,10 @@ export function App() {
       unsubTool = useEditorStore.subscribe((state, prevState) => {
         if (state.activeTool !== prevState.activeTool) {
           editor.setActiveTool(state.activeTool);
+        }
+        if (state.layerVisibility !== prevState.layerVisibility) {
+          editor.tileLayer.visible = state.layerVisibility.tiles;
+          editor.collisionLayer.visible = state.layerVisibility.collision;
         }
       });
     });

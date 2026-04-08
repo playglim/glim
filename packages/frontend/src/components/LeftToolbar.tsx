@@ -1,4 +1,4 @@
-import { useEditorStore, type ToolType } from '../stores/editor.store.js';
+import { useEditorStore, type ToolType, type CollisionShapeType } from '../stores/editor.store.js';
 import { SKETCH_COLORS } from '@embers/shared';
 
 const TOOLS: { id: ToolType; icon: string; label: string }[] = [
@@ -14,6 +14,12 @@ const COLLISION_TYPES = [
   { id: 'WATER' as const, color: '#3b82f6', label: 'Water' },
 ];
 
+const SHAPE_TYPES: { id: CollisionShapeType; icon: string; label: string }[] = [
+  { id: 'polygon', icon: '\u25B3', label: 'Polygon' },
+  { id: 'rectangle', icon: '\u25A1', label: 'Rectangle' },
+  { id: 'circle', icon: '\u25CB', label: 'Circle' },
+];
+
 interface LeftToolbarProps {
   onClearSketch?: () => void;
 }
@@ -25,6 +31,8 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const setActiveSketchColor = useEditorStore((s) => s.setActiveSketchColor);
   const activeCollisionType = useEditorStore((s) => s.activeCollisionType);
   const setActiveCollisionType = useEditorStore((s) => s.setActiveCollisionType);
+  const collisionShapeType = useEditorStore((s) => s.collisionShapeType);
+  const setCollisionShapeType = useEditorStore((s) => s.setCollisionShapeType);
 
   return (
     <aside className="left-toolbar">
@@ -56,6 +64,13 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
             <button key={ct.id} className={`collision-type-btn ${activeCollisionType === ct.id ? 'active' : ''}`}
               style={{ borderColor: ct.color }} onClick={() => setActiveCollisionType(ct.id)} title={ct.label}>
               <span style={{ color: ct.color }}>{ct.label[0]}</span>
+            </button>
+          ))}
+          <div className="tool-divider" />
+          {SHAPE_TYPES.map((st) => (
+            <button key={st.id} className={`tool-btn ${collisionShapeType === st.id ? 'active' : ''}`}
+              onClick={() => setCollisionShapeType(st.id)} title={st.label}>
+              {st.icon}
             </button>
           ))}
         </>
