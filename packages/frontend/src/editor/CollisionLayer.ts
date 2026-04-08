@@ -78,11 +78,9 @@ export class CollisionLayer {
   /** Returns the shape entry whose close button contains the given world point, or undefined. */
   hitTestCloseButton(worldX: number, worldY: number): CollisionShapeEntry | undefined {
     for (const [, entry] of this.shapes) {
-      const bb = this.getBoundingBox(entry.data.vertices);
-      const btnX = bb.maxX;
-      const btnY = bb.minY;
+      const anchor = this.getTopRightVertex(entry.data.vertices);
       const radius = 10;
-      if (Math.hypot(worldX - btnX, worldY - btnY) <= radius) {
+      if (Math.hypot(worldX - anchor[0], worldY - anchor[1]) <= radius * 1.5) {
         return entry;
       }
     }
@@ -104,11 +102,26 @@ export class CollisionLayer {
     return { minX, minY, maxX, maxY };
   }
 
+  /** Find the vertex closest to the top-right corner of the bounding box. */
+  private getTopRightVertex(vertices: [number, number][]): [number, number] {
+    const bb = this.getBoundingBox(vertices);
+    let best = vertices[0];
+    let bestDist = Infinity;
+    for (const v of vertices) {
+      const dist = Math.hypot(v[0] - bb.maxX, v[1] - bb.minY);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = v;
+      }
+    }
+    return best;
+  }
+
   private drawCloseButton(g: Graphics, vertices: [number, number][]): void {
     if (vertices.length < 3) return;
-    const bb = this.getBoundingBox(vertices);
-    const cx = bb.maxX;
-    const cy = bb.minY;
+    const anchor = this.getTopRightVertex(vertices);
+    const cx = anchor[0];
+    const cy = anchor[1];
     const r = 10;
 
     // Circle background
