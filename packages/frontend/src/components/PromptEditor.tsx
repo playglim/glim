@@ -63,7 +63,7 @@ export function PromptEditor() {
 
       <button className="prompt-btn process-btn" onClick={handleProcessPrompt}
         disabled={isProcessingPrompt || !userDescription}>
-        {isProcessingPrompt ? 'Processing...' : '⚡ Process Prompt (AI)'}
+        {isProcessingPrompt ? 'Processing...' : '⚡ Process prompt'}
       </button>
 
       {processedPrompt && (
@@ -75,8 +75,8 @@ export function PromptEditor() {
       )}
 
       <button className="prompt-btn generate-btn" onClick={handleGenerate}
-        disabled={(!processedPrompt && !userDescription) || !selectedArea || isGeneratingImage || !currentLevel}>
-        {isGeneratingImage ? 'Generating...' : '🚀 Generate Image'}
+        disabled={!userDescription || !selectedArea || isGeneratingImage || !currentLevel}>
+        {isGeneratingImage ? 'Generating...' : '🚀 Generate image'}
       </button>
 
       {!selectedArea && <p className="prompt-hint">Select an area on the canvas first (⬒ tool)</p>}
