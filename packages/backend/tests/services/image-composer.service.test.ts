@@ -24,6 +24,51 @@ describe('blendEdges', () => {
     expect(data[idx + 2]).toBe(0);   // B
     expect(data[idx + 3]).toBe(255); // A
   });
+
+  it('blends the left edge when a neighbor overlaps from the left', async () => {
+    const newImage = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const neighborImage = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: { r: 0, g: 255, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const result = await composer.blendEdges({
+      generatedImage: newImage,
+      newTile: { x: 60, y: 0, width: 100, height: 100 },
+      neighbors: [{
+        image: neighborImage,
+        x: 0, y: 0, width: 100, height: 100,
+        // Neighbor covers x=0..100, new tile covers x=60..160
+        // Overlap: x=60..100, width=40px. Neighbor extends left of new tile.
+      }],
+    });
+
+    const { data, info } = await sharp(result).raw().toBuffer({ resolveWithObject: true });
+    const ch = info.channels;
+    const pixel = (px: number, py: number) => {
+      const i = (py * info.width + px) * ch;
+      return { r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3] };
+    };
+
+    // x=0 (left edge): gradient alpha ≈ 0, neighbor shows through → green
+    const left = pixel(0, 50);
+    expect(left.g).toBeGreaterThan(200);
+    expect(left.r).toBeLessThan(55);
+
+    // x=80 (past blend zone): fully new tile → red
+    const right = pixel(80, 50);
+    expect(right.r).toBeGreaterThan(200);
+    expect(right.g).toBeLessThan(55);
+
+    // x=20 (mid blend): mix of red and green
+    const mid = pixel(20, 50);
+    expect(mid.r).toBeGreaterThan(50);
+    expect(mid.r).toBeLessThan(200);
+    expect(mid.g).toBeGreaterThan(50);
+    expect(mid.g).toBeLessThan(200);
+  });
 });
 
 describe('ImageComposerService', () => {
