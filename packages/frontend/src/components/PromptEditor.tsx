@@ -51,14 +51,14 @@ export function PromptEditor() {
         <label className="prompt-label" style={{ color: '#3b7ddd' }}>Style Prompt</label>
         <textarea className="prompt-textarea" value={currentLevel.stylePrompt ?? ''}
           onChange={(e) => handleStyleChange(e.target.value)}
-          placeholder="Describe the visual style..." rows={3} />
+          placeholder="Describe the visual style..." rows={6} />
       </div>
 
       <div className="prompt-section">
         <label className="prompt-label" style={{ color: '#06b6d4' }}>Your description</label>
         <textarea className="prompt-textarea" value={userDescription}
           onChange={(e) => setUserDescription(e.target.value)}
-          placeholder="Describe what you want to generate..." rows={3} />
+          placeholder="Describe what you want to generate..." rows={6} />
       </div>
 
       <button className="prompt-btn process-btn" onClick={handleProcessPrompt}
