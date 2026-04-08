@@ -62,7 +62,7 @@ export function PromptEditor() {
       </div>
 
       <button className="prompt-btn process-btn" onClick={handleProcessPrompt}
-        disabled={isProcessingPrompt || !userDescription}>
+        disabled={isProcessingPrompt || !userDescription || !selectedArea}>
         {isProcessingPrompt ? 'Processing...' : '⚡ Process prompt'}
       </button>
 
