@@ -15,7 +15,7 @@ interface ComposeParams {
   overlappingTiles: TileOverlap[];
 }
 
-interface BlendNeighbor {
+export interface BlendNeighbor {
   image: Buffer;
   x: number;
   y: number;
@@ -23,7 +23,7 @@ interface BlendNeighbor {
   height: number;
 }
 
-interface BlendEdgesParams {
+export interface BlendEdgesParams {
   generatedImage: Buffer;
   newTile: { x: number; y: number; width: number; height: number };
   neighbors: BlendNeighbor[];
