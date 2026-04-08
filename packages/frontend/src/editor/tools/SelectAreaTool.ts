@@ -118,7 +118,14 @@ export class SelectAreaTool extends BaseTool {
       return;
     }
 
-    // Click outside region — don't handle, let canvas pan instead
+    // No region exists — create one
+    if (!this.regionContainer) {
+      this.placeRegion(e.worldX, e.worldY);
+      this.handled = true;
+      return;
+    }
+
+    // Region exists but click is outside — don't handle, let canvas pan
   }
 
   /** Returns true if the tool consumed the last pointerDown event */
