@@ -2,6 +2,30 @@ import { describe, it, expect } from 'vitest';
 import sharp from 'sharp';
 import { ImageComposerService } from '../../src/services/image-composer.service.js';
 
+describe('blendEdges', () => {
+  const composer = new ImageComposerService();
+
+  it('returns the original image when there are no neighbors', async () => {
+    const redTile = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const result = await composer.blendEdges({
+      generatedImage: redTile,
+      newTile: { x: 0, y: 0, width: 100, height: 100 },
+      neighbors: [],
+    });
+
+    const { data } = await sharp(result).raw().toBuffer({ resolveWithObject: true });
+    // Center pixel should be pure red
+    const idx = (50 * 100 + 50) * 4;
+    expect(data[idx]).toBe(255);     // R
+    expect(data[idx + 1]).toBe(0);   // G
+    expect(data[idx + 2]).toBe(0);   // B
+    expect(data[idx + 3]).toBe(255); // A
+  });
+});
+
 describe('ImageComposerService', () => {
   const composer = new ImageComposerService();
 
