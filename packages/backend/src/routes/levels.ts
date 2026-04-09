@@ -15,20 +15,21 @@ export async function levelRoutes(app: FastifyInstance) {
         properties: {
           name: { type: 'string' },
           stylePrompt: { type: 'string' },
+          themePrompt: { type: 'string' },
         },
       },
     },
   }, async (request, reply) => {
-    const { name, stylePrompt } = request.body as { name: string; stylePrompt?: string };
+    const { name, stylePrompt, themePrompt } = request.body as { name: string; stylePrompt?: string; themePrompt?: string };
     const level = await prisma.level.create({
-      data: { name, stylePrompt: stylePrompt ?? '' },
+      data: { name, stylePrompt: stylePrompt ?? '', themePrompt: themePrompt ?? '' },
     });
     return reply.status(201).send(level);
   });
 
   app.patch('/api/levels/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
-    const data = request.body as { name?: string; stylePrompt?: string };
+    const data = request.body as { name?: string; stylePrompt?: string; themePrompt?: string };
     const level = await prisma.level.update({ where: { id }, data });
     return level;
   });
