@@ -2,6 +2,7 @@ export interface ProcessPromptDto {
   userDescription: string;
   colorMap: Record<string, string>;
   stylePrompt: string;
+  themePrompt: string;
 }
 
 export interface ProcessPromptResponse {
@@ -16,8 +17,8 @@ export interface GenerateImageDto {
   height: number;
   prompt: string;
   sketchImage?: string; // base64
-  aspectRatio: string;  // e.g. '16:9'
-  imageSize: string;    // '1K' | '2K' | '4K'
+  outputSize: string;   // '1024x1024' | '1536x1024' | '1024x1536'
+  quality: string;      // 'low' | 'medium' | 'high'
 }
 
 export interface GenerateImageResponse {
