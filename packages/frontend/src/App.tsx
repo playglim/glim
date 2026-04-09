@@ -7,7 +7,8 @@ import { api } from './api/client.js';
 import { Toolbar } from './components/Toolbar.js';
 import { LeftToolbar } from './components/LeftToolbar.js';
 import { SidePanel } from './components/SidePanel.js';
-import type { AspectRatioKey, ImageSizeKey } from '@embers/shared';
+import { ConfirmDeleteDialog } from './components/ConfirmDeleteDialog.js';
+import type { OutputSizeKey } from '@embers/shared';
 import './App.css';
 
 export function App() {
@@ -27,15 +28,19 @@ export function App() {
       editor.onViewportChange = () => {
         setZoom(editor.viewport.zoom);
         setCamera(editor.viewport.x, editor.viewport.y);
+        editor.refreshTilesDebounced();
       };
+      useEditorStore.getState().setRefreshTiles(() => editor.refreshTiles());
+      useEditorStore.getState().setExportSketch(() => editor.exportSketchBase64());
+      useEditorStore.getState().setClearSketch(() => editor.getSelectAreaTool()?.clearSketch());
       editor.onCursorMove = (x, y) => {
         setCursorWorld(Math.round(x), Math.round(y));
       };
 
       editor.initLayers(
         () => useEditorStore.getState().activeSketchColor,
-        () => useGenerationStore.getState().aspectRatio as AspectRatioKey,
-        () => useEditorStore.getState().imageSize as ImageSizeKey,
+        () => useEditorStore.getState().brushSize,
+        () => useGenerationStore.getState().outputSize as OutputSizeKey,
         () => useEditorStore.getState().activeCollisionType,
         () => useEditorStore.getState().collisionShapeType,
         (area) => useEditorStore.getState().setSelectedArea(area),
@@ -51,6 +56,9 @@ export function App() {
         },
         async (id, vertices) => {
           await api.updateCollision(id, { vertices });
+        },
+        (id) => {
+          useEditorStore.getState().setPendingTileDeleteId(id);
         },
       );
 
@@ -72,6 +80,38 @@ export function App() {
       editorRef.current = null;
     };
   }, []);
+
+  // Load tiles & collisions when level changes
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.setCurrentLevel(currentLevel?.id ?? null);
+    if (currentLevel) {
+      api.listCollisions(currentLevel.id).then((shapes) => {
+        editor.collisionLayerManager.loadShapes(shapes);
+      });
+    }
+  }, [currentLevel?.id]);
+
+  // Lock/unlock region during generation
+  const isBusy = useGenerationStore((s) => s.phase !== 'idle');
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.getSelectAreaTool()?.setLocked(isBusy);
+  }, [isBusy]);
+
+  const pendingTileDeleteId = useEditorStore((s) => s.pendingTileDeleteId);
+  const setPendingTileDeleteId = useEditorStore((s) => s.setPendingTileDeleteId);
+
+  const handleConfirmTileDelete = useCallback(async () => {
+    const id = useEditorStore.getState().pendingTileDeleteId;
+    if (!id) return;
+    const editor = editorRef.current;
+    await api.deleteTile(id);
+    editor?.tileLayerManager.removeTile(id);
+    setPendingTileDeleteId(null);
+  }, [setPendingTileDeleteId]);
 
   const handleClearSketch = useCallback(() => {
     const editor = editorRef.current;
@@ -99,6 +139,12 @@ export function App() {
         </div>
         <SidePanel />
       </div>
+      {pendingTileDeleteId && (
+        <ConfirmDeleteDialog
+          onConfirm={handleConfirmTileDelete}
+          onCancel={() => setPendingTileDeleteId(null)}
+        />
+      )}
     </div>
   );
 }
