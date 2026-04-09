@@ -3,75 +3,63 @@ import { api } from '../api/client.js';
 import type { OutputSizeKey } from '@embers/shared';
 import { OUTPUT_SIZES } from '@embers/shared';
 
+type GenerationPhase = 'idle' | 'processing-prompt' | 'generating-image';
+
 interface GenerationState {
   userDescription: string;
   processedPrompt: string;
-  isProcessingPrompt: boolean;
-  isGeneratingImage: boolean;
+  phase: GenerationPhase;
   outputSize: OutputSizeKey;
   colorMap: Record<string, string>;
 
   setUserDescription: (desc: string) => void;
-  setProcessedPrompt: (prompt: string) => void;
   setOutputSize: (size: OutputSizeKey) => void;
   setColorDescription: (hex: string, description: string) => void;
-  processPrompt: (stylePrompt: string, themePrompt: string) => Promise<void>;
   generateImage: (params: {
-    levelId: string; x: number; y: number; width: number; height: number; sketchImage?: string; stylePrompt: string;
+    levelId: string; x: number; y: number; width: number; height: number;
+    sketchImage?: string; stylePrompt: string; themePrompt: string;
   }) => Promise<{ tileId: string; imageUrl: string }>;
 }
 
 export const useGenerationStore = create<GenerationState>()((set, get) => ({
   userDescription: '', processedPrompt: '',
-  isProcessingPrompt: false, isGeneratingImage: false,
+  phase: 'idle' as GenerationPhase,
   outputSize: '16:9' as OutputSizeKey,
   colorMap: {} as Record<string, string>,
 
   setUserDescription: (userDescription) => set({ userDescription }),
-  setProcessedPrompt: (processedPrompt) => set({ processedPrompt }),
   setOutputSize: (outputSize) => set({ outputSize }),
   setColorDescription: (hex, description) => set((state) => ({
     colorMap: { ...state.colorMap, [hex]: description },
   })),
 
-  processPrompt: async (stylePrompt, themePrompt) => {
-    set({ isProcessingPrompt: true });
+  generateImage: async (params) => {
     try {
+      // Phase 1: Process prompt via AI
+      set({ phase: 'processing-prompt' });
+      const { userDescription, colorMap, outputSize } = get();
       const { processedPrompt } = await api.processPrompt({
-        userDescription: get().userDescription, colorMap: get().colorMap, stylePrompt, themePrompt,
+        userDescription,
+        colorMap,
+        stylePrompt: params.stylePrompt,
+        themePrompt: params.themePrompt,
       });
       set({ processedPrompt });
-    } finally {
-      set({ isProcessingPrompt: false });
-    }
-  },
 
-  generateImage: async (params) => {
-    set({ isGeneratingImage: true });
-    try {
-      const { processedPrompt, userDescription, outputSize, colorMap } = get();
+      // Phase 2: Generate image
+      set({ phase: 'generating-image' });
       const size = OUTPUT_SIZES[outputSize];
-      const colorLegend = Object.entries(colorMap)
-        .filter(([, desc]) => desc.trim())
-        .map(([hex, desc]) => `${hex} = ${desc}`)
-        .join(', ');
-      const base = processedPrompt
-        ? processedPrompt
-        : [params.stylePrompt, userDescription].filter(Boolean).join('\n\n');
-      const prompt = colorLegend
-        ? `${base}\n\nSketch color meanings: ${colorLegend}`
-        : base;
       const result = await api.generateImage({
         levelId: params.levelId,
         x: params.x, y: params.y,
         width: params.width, height: params.height,
         sketchImage: params.sketchImage,
-        prompt,
+        prompt: processedPrompt,
         outputSize: size.geminiAspect,
       });
       return result;
     } finally {
-      set({ isGeneratingImage: false });
+      set({ phase: 'idle' });
     }
   },
 }));
