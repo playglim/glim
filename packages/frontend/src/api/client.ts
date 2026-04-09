@@ -1,9 +1,11 @@
 const BASE = '/api';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = { ...options?.headers as Record<string, string> };
+  if (options?.body) headers['Content-Type'] = 'application/json';
   const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
     ...options,
+    headers,
   });
   if (!res.ok) {
     const error = await res.text();
@@ -16,9 +18,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 export const api = {
   // Levels
   listLevels: () => request<any[]>('/levels'),
-  createLevel: (data: { name: string; stylePrompt?: string }) =>
+  createLevel: (data: { name: string; stylePrompt?: string; themePrompt?: string }) =>
     request<any>('/levels', { method: 'POST', body: JSON.stringify(data) }),
-  updateLevel: (id: string, data: { name?: string; stylePrompt?: string }) =>
+  updateLevel: (id: string, data: { name?: string; stylePrompt?: string; themePrompt?: string }) =>
     request<any>(`/levels/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   deleteLevel: (id: string) => request<void>(`/levels/${id}`, { method: 'DELETE' }),
 
@@ -27,7 +29,7 @@ export const api = {
     const qs = viewport ? `?viewport=${viewport.x1},${viewport.y1},${viewport.x2},${viewport.y2}` : '';
     return request<any[]>(`/levels/${levelId}/tiles${qs}`);
   },
-  getTileImageUrl: (tileId: string) => `${BASE}/tiles/${tileId}/image`,
+  getTileImageUrl: (tileId: string) => `${BASE}/tiles/${tileId}/image.png`,
   deleteTile: (id: string) => request<void>(`/tiles/${id}`, { method: 'DELETE' }),
 
   // Collisions
@@ -42,11 +44,32 @@ export const api = {
   deleteCollision: (id: string) => request<void>(`/collisions/${id}`, { method: 'DELETE' }),
 
   // AI Generation
-  processPrompt: (data: { userDescription: string; colorMap: Record<string, string>; stylePrompt: string }) =>
+  processPrompt: (data: { userDescription: string; colorMap: Record<string, string>; stylePrompt: string; themePrompt: string }) =>
     request<{ processedPrompt: string }>('/generate/prompt', { method: 'POST', body: JSON.stringify(data) }),
   generateImage: (data: {
     levelId: string; x: number; y: number; width: number; height: number;
-    prompt: string; sketchImage?: string; aspectRatio: string; imageSize: string;
+    prompt: string; sketchImage?: string; outputSize: string;
   }) =>
     request<{ tileId: string; imageUrl: string }>('/generate/image', { method: 'POST', body: JSON.stringify(data) }),
+  previewFinalPrompt: (data: {
+    levelId: string; x: number; y: number; width: number; height: number;
+    prompt: string; outputSize: string;
+  }) =>
+    request<{ finalPrompt: string; overlappingTiles: number; outputSize: string }>(
+      '/generate/final-prompt', { method: 'POST', body: JSON.stringify(data) },
+    ),
+
+  generatePreview: async (data: {
+    levelId: string; x: number; y: number; width: number; height: number;
+    sketchImage?: string;
+  }): Promise<string> => {
+    const res = await fetch(`${BASE}/generate/preview`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+  },
 };

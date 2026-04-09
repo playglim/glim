@@ -1,18 +1,21 @@
 import { create } from 'zustand';
 import { api } from '../api/client.js';
-import { useEditorStore } from './editor.store.js';
+import type { OutputSizeKey } from '@embers/shared';
+import { OUTPUT_SIZES } from '@embers/shared';
 
 interface GenerationState {
   userDescription: string;
   processedPrompt: string;
   isProcessingPrompt: boolean;
   isGeneratingImage: boolean;
-  aspectRatio: string;
+  outputSize: OutputSizeKey;
+  colorMap: Record<string, string>;
 
   setUserDescription: (desc: string) => void;
   setProcessedPrompt: (prompt: string) => void;
-  setAspectRatio: (ratio: string) => void;
-  processPrompt: (stylePrompt: string, colorMap: Record<string, string>) => Promise<void>;
+  setOutputSize: (size: OutputSizeKey) => void;
+  setColorDescription: (hex: string, description: string) => void;
+  processPrompt: (stylePrompt: string, themePrompt: string) => Promise<void>;
   generateImage: (params: {
     levelId: string; x: number; y: number; width: number; height: number; sketchImage?: string; stylePrompt: string;
   }) => Promise<{ tileId: string; imageUrl: string }>;
@@ -21,17 +24,21 @@ interface GenerationState {
 export const useGenerationStore = create<GenerationState>()((set, get) => ({
   userDescription: '', processedPrompt: '',
   isProcessingPrompt: false, isGeneratingImage: false,
-  aspectRatio: '16:9',
+  outputSize: '16:9' as OutputSizeKey,
+  colorMap: {} as Record<string, string>,
 
   setUserDescription: (userDescription) => set({ userDescription }),
   setProcessedPrompt: (processedPrompt) => set({ processedPrompt }),
-  setAspectRatio: (aspectRatio) => set({ aspectRatio }),
+  setOutputSize: (outputSize) => set({ outputSize }),
+  setColorDescription: (hex, description) => set((state) => ({
+    colorMap: { ...state.colorMap, [hex]: description },
+  })),
 
-  processPrompt: async (stylePrompt, colorMap) => {
+  processPrompt: async (stylePrompt, themePrompt) => {
     set({ isProcessingPrompt: true });
     try {
       const { processedPrompt } = await api.processPrompt({
-        userDescription: get().userDescription, colorMap, stylePrompt,
+        userDescription: get().userDescription, colorMap: get().colorMap, stylePrompt, themePrompt,
       });
       set({ processedPrompt });
     } finally {
@@ -39,27 +46,28 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
     }
   },
 
-  generateImage: async (params: {
-    levelId: string; x: number; y: number; width: number; height: number;
-    sketchImage?: string; stylePrompt: string;
-  }) => {
+  generateImage: async (params) => {
     set({ isGeneratingImage: true });
     try {
-      const { processedPrompt, userDescription, aspectRatio } = get();
-      const imageSize = useEditorStore.getState().imageSize;
-      // If user ran "Process Prompt", use the AI-refined version.
-      // Otherwise, concatenate style prompt + user description directly.
-      const prompt = processedPrompt
+      const { processedPrompt, userDescription, outputSize, colorMap } = get();
+      const size = OUTPUT_SIZES[outputSize];
+      const colorLegend = Object.entries(colorMap)
+        .filter(([, desc]) => desc.trim())
+        .map(([hex, desc]) => `${hex} = ${desc}`)
+        .join(', ');
+      const base = processedPrompt
         ? processedPrompt
         : [params.stylePrompt, userDescription].filter(Boolean).join('\n\n');
+      const prompt = colorLegend
+        ? `${base}\n\nSketch color meanings: ${colorLegend}`
+        : base;
       const result = await api.generateImage({
         levelId: params.levelId,
         x: params.x, y: params.y,
         width: params.width, height: params.height,
         sketchImage: params.sketchImage,
         prompt,
-        aspectRatio,
-        imageSize,
+        outputSize: size.geminiAspect,
       });
       return result;
     } finally {

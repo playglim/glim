@@ -7,7 +7,7 @@ interface LevelState {
   loadLevels: () => Promise<void>;
   selectLevel: (level: any) => void;
   createLevel: (name: string, stylePrompt?: string) => Promise<void>;
-  updateCurrentLevel: (data: { name?: string; stylePrompt?: string }) => void;
+  updateCurrentLevel: (data: { name?: string; stylePrompt?: string; themePrompt?: string }) => void;
 }
 
 export const useLevelStore = create<LevelState>()((set, get) => ({
