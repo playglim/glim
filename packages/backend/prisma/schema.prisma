@@ -12,6 +12,7 @@ model Level {
   id              String           @id @default(uuid())
   name            String
   stylePrompt     String           @db.Text @default("")
+  themePrompt     String           @db.Text @default("")
   createdAt       DateTime         @default(now())
   tiles           Tile[]
   collisionShapes CollisionShape[]
