@@ -13,19 +13,20 @@ export async function generateRoutes(app: FastifyInstance) {
     schema: {
       body: {
         type: 'object',
-        required: ['userDescription', 'stylePrompt'],
+        required: ['userDescription', 'stylePrompt', 'themePrompt'],
         properties: {
           userDescription: { type: 'string' },
           colorMap: { type: 'object' },
           stylePrompt: { type: 'string' },
+          themePrompt: { type: 'string' },
         },
       },
     },
   }, async (request) => {
-    const { userDescription, colorMap, stylePrompt } = request.body as {
-      userDescription: string; colorMap: Record<string, string>; stylePrompt: string;
+    const { userDescription, colorMap, stylePrompt, themePrompt } = request.body as {
+      userDescription: string; colorMap: Record<string, string>; stylePrompt: string; themePrompt: string;
     };
-    const processedPrompt = await ai.processPrompt({ userDescription, colorMap: colorMap ?? {}, stylePrompt });
+    const processedPrompt = await ai.processPrompt({ userDescription, colorMap: colorMap ?? {}, stylePrompt, themePrompt });
     return { processedPrompt };
   });
 
