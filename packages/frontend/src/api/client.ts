@@ -72,4 +72,35 @@ export const api = {
     const blob = await res.blob();
     return URL.createObjectURL(blob);
   },
+
+  // Settings
+  getProviders: () =>
+    request<Array<{
+      id: string; label: string; kinds: ('text' | 'image')[];
+      models: Array<{ id: string; label: string; kind: 'text' | 'image'; isDefault?: boolean }>;
+      supportedOutputSizes: string[];
+    }>>('/settings/ai/providers'),
+  getSettings: () =>
+    request<{
+      active: {
+        text: { providerId: string; model: string } | null;
+        image: { providerId: string; model: string } | null;
+      };
+      credentials: Array<{ providerId: string; configured: boolean }>;
+    }>('/settings/ai'),
+  saveCredential: (providerId: string, apiKey: string) =>
+    request<void>(`/settings/ai/credentials/${providerId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ apiKey }),
+    }),
+  deleteCredential: (providerId: string) =>
+    request<void>(`/settings/ai/credentials/${providerId}`, { method: 'DELETE' }),
+  setActive: (payload: {
+    text?: { providerId: string; model: string } | null;
+    image?: { providerId: string; model: string } | null;
+  }) =>
+    request<void>('/settings/ai/active', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
 };
