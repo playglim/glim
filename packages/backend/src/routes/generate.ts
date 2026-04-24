@@ -1,13 +1,17 @@
 import type { FastifyInstance } from 'fastify';
-import type { AIService } from '../services/ai.service.js';
-import type { ImageComposerService } from '../services/image-composer.service.js';
-import type { StorageService } from '../services/storage.service.js';
+import { ProvidersNotConfiguredError } from '../ai/types.js';
 
 export async function generateRoutes(app: FastifyInstance) {
   const prisma = app.prisma;
-  const ai = app.ai;
   const composer = app.imageComposer;
   const storage = app.storage;
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof ProvidersNotConfiguredError) {
+      return reply.status(400).send({ error: 'ProvidersNotConfigured', missing: err.missing });
+    }
+    reply.send(err);
+  });
 
   app.post('/api/generate/prompt', {
     schema: {
@@ -26,6 +30,7 @@ export async function generateRoutes(app: FastifyInstance) {
     const { userDescription, colorMap, stylePrompt, themePrompt } = request.body as {
       userDescription: string; colorMap: Record<string, string>; stylePrompt: string; themePrompt: string;
     };
+    const ai = await app.aiFactory.create();
     const processedPrompt = await ai.processPrompt({ userDescription, colorMap: colorMap ?? {}, stylePrompt, themePrompt });
     return { processedPrompt };
   });
@@ -63,6 +68,7 @@ export async function generateRoutes(app: FastifyInstance) {
       finalPrompt += '\n\nThe input image shows existing artwork. Generate new content that seamlessly continues the existing scene. Match the exact same art style, color palette, lighting direction, and level of detail.';
     }
 
+    const ai = await app.aiFactory.create();
     const fullPrompt = ai.buildFinalPrompt({
       prompt: finalPrompt, outputSize,
     });
@@ -211,6 +217,7 @@ export async function generateRoutes(app: FastifyInstance) {
 
     // 6. Generate
     console.log(`[generate] Sending to AI: inputImage=${inputImage.length}b, aspectRatio=${outputSize}`);
+    const ai = await app.aiFactory.create();
     const generatedImage = await ai.generateImage({
       prompt: finalPrompt, inputImage, outputSize,
     });

@@ -6,9 +6,10 @@ import { levelRoutes } from './routes/levels.js';
 import { tileRoutes } from './routes/tiles.js';
 import { collisionRoutes } from './routes/collisions.js';
 import { StorageService } from './services/storage.service.js';
-import { AIService } from './services/ai.service.js';
+import { AiFactory } from './ai/factory.js';
 import { ImageComposerService } from './services/image-composer.service.js';
 import { generateRoutes } from './routes/generate.js';
+import { settingsRoutes } from './routes/settings.js';
 
 const prisma = new PrismaClient();
 const app = Fastify({ logger: true });
@@ -22,11 +23,8 @@ const storage = new StorageService(config.minio);
 await storage.ensureBucket();
 app.decorate('storage', storage);
 
-const ai = new AIService({
-  textModel: config.ai.textModel,
-  imageModel: config.ai.imageModel,
-});
-app.decorate('ai', ai);
+const aiFactory = new AiFactory(prisma);
+app.decorate('aiFactory', aiFactory);
 
 const imageComposer = new ImageComposerService();
 app.decorate('imageComposer', imageComposer);
@@ -35,6 +33,7 @@ await app.register(levelRoutes);
 await app.register(tileRoutes);
 await app.register(collisionRoutes);
 await app.register(generateRoutes);
+await app.register(settingsRoutes);
 
 // Health check
 app.get('/api/health', async () => ({ status: 'ok' }));
