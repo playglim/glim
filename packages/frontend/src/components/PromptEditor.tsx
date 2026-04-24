@@ -2,10 +2,13 @@ import { useRef, useState } from 'react';
 import { useGenerationStore } from '../stores/generation.store.js';
 import { useLevelStore } from '../stores/level.store.js';
 import { useEditorStore } from '../stores/editor.store.js';
+import { useSettingsStore } from '../stores/settings.store.js';
 import { api } from '../api/client.js';
-import { SKETCH_COLORS, OUTPUT_SIZES } from '@embers/shared';
+import { SKETCH_COLORS } from '@embers/shared';
 
 export function PromptEditor() {
+  const ready = useSettingsStore((s) => s.isReadyToGenerate());
+  const openSettings = useSettingsStore((s) => s.openModal);
   const currentLevel = useLevelStore((s) => s.currentLevel);
   const updateCurrentLevel = useLevelStore((s) => s.updateCurrentLevel);
   const userDescription = useGenerationStore((s) => s.userDescription);
@@ -41,7 +44,6 @@ export function PromptEditor() {
   const refreshTiles = useEditorStore((s) => s.refreshTiles);
   const exportSketch = useEditorStore((s) => s.exportSketch);
   const clearSketch = useEditorStore((s) => s.clearSketch);
-  const outputSize = useGenerationStore((s) => s.outputSize);
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
@@ -67,16 +69,24 @@ export function PromptEditor() {
   const handleGenerate = async () => {
     if (!selectedArea || !currentLevel) return;
     const sketchImage = await exportSketch();
-    await generateImage({
-      levelId: currentLevel.id,
-      x: selectedArea.x, y: selectedArea.y,
-      width: Math.round(selectedArea.width), height: Math.round(selectedArea.height),
-      sketchImage,
-      stylePrompt: currentLevel.stylePrompt ?? '',
-      themePrompt: currentLevel.themePrompt ?? '',
-    });
-    clearSketch();
-    refreshTiles();
+    try {
+      await generateImage({
+        levelId: currentLevel.id,
+        x: selectedArea.x, y: selectedArea.y,
+        width: Math.round(selectedArea.width), height: Math.round(selectedArea.height),
+        sketchImage,
+        stylePrompt: currentLevel.stylePrompt ?? '',
+        themePrompt: currentLevel.themePrompt ?? '',
+      });
+      clearSketch();
+      refreshTiles();
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('ProvidersNotConfigured')) {
+        openSettings();
+        return;
+      }
+      throw err;
+    }
   };
 
   const isBusy = phase !== 'idle';
@@ -123,7 +133,8 @@ export function PromptEditor() {
       </div>
 
       <button className="prompt-btn generate-btn" onClick={handleGenerate}
-        disabled={!userDescription || !selectedArea || isBusy || !currentLevel}>
+        disabled={!userDescription || !selectedArea || isBusy || !currentLevel || !ready}
+        title={!ready ? 'Configure an AI provider in Settings' : undefined}>
         {generateLabel}
       </button>
 

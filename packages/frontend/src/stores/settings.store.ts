@@ -15,6 +15,9 @@ interface ActiveSelection {
 }
 
 interface SettingsState {
+  modalOpen: boolean;
+  openModal: () => void;
+  closeModal: () => void;
   providers: ProviderMetadata[];
   credentials: Record<string, boolean>;
   active: {
@@ -31,6 +34,9 @@ interface SettingsState {
 }
 
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
+  modalOpen: false,
+  openModal: () => set({ modalOpen: true }),
+  closeModal: () => set({ modalOpen: false }),
   providers: [],
   credentials: {},
   active: { text: null, image: null },

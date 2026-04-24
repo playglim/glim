@@ -3,12 +3,13 @@ import { EditorApp } from './editor/EditorApp.js';
 import { useEditorStore } from './stores/editor.store.js';
 import { useGenerationStore } from './stores/generation.store.js';
 import { useLevelStore } from './stores/level.store.js';
+import { useSettingsStore } from './stores/settings.store.js';
 import { api } from './api/client.js';
 import { Toolbar } from './components/Toolbar.js';
 import { LeftToolbar } from './components/LeftToolbar.js';
 import { SidePanel } from './components/SidePanel.js';
-import { ConfirmDeleteDialog } from './components/ConfirmDeleteDialog.js';
-import type { OutputSizeKey } from '@embers/shared';
+import { SettingsModal } from './components/SettingsModal.js';
+import type { OutputSizeKey, RegionScaleKey } from '@embers/shared';
 import './App.css';
 
 export function App() {
@@ -41,6 +42,7 @@ export function App() {
         () => useEditorStore.getState().activeSketchColor,
         () => useEditorStore.getState().brushSize,
         () => useGenerationStore.getState().outputSize as OutputSizeKey,
+        () => useGenerationStore.getState().regionScale as RegionScaleKey,
         () => useEditorStore.getState().activeCollisionType,
         () => useEditorStore.getState().collisionShapeType,
         (area) => useEditorStore.getState().setSelectedArea(area),
@@ -56,9 +58,6 @@ export function App() {
         },
         async (id, vertices) => {
           await api.updateCollision(id, { vertices });
-        },
-        (id) => {
-          useEditorStore.getState().setPendingTileDeleteId(id);
         },
       );
 
@@ -101,17 +100,12 @@ export function App() {
     editor.getSelectAreaTool()?.setLocked(isBusy);
   }, [isBusy]);
 
-  const pendingTileDeleteId = useEditorStore((s) => s.pendingTileDeleteId);
-  const setPendingTileDeleteId = useEditorStore((s) => s.setPendingTileDeleteId);
+  const modalOpen = useSettingsStore((s) => s.modalOpen);
+  const closeSettings = useSettingsStore((s) => s.closeModal);
 
-  const handleConfirmTileDelete = useCallback(async () => {
-    const id = useEditorStore.getState().pendingTileDeleteId;
-    if (!id) return;
-    const editor = editorRef.current;
-    await api.deleteTile(id);
-    editor?.tileLayerManager.removeTile(id);
-    setPendingTileDeleteId(null);
-  }, [setPendingTileDeleteId]);
+  useEffect(() => {
+    void useSettingsStore.getState().fetchAll();
+  }, []);
 
   const handleClearSketch = useCallback(() => {
     const editor = editorRef.current;
@@ -139,12 +133,7 @@ export function App() {
         </div>
         <SidePanel />
       </div>
-      {pendingTileDeleteId && (
-        <ConfirmDeleteDialog
-          onConfirm={handleConfirmTileDelete}
-          onCancel={() => setPendingTileDeleteId(null)}
-        />
-      )}
+      <SettingsModal open={modalOpen} onClose={closeSettings} />
     </div>
   );
 }

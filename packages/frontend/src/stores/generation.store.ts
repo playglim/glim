@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../api/client.js';
-import type { OutputSizeKey } from '@embers/shared';
-import { OUTPUT_SIZES } from '@embers/shared';
+import type { OutputSizeKey, RegionScaleKey } from '@embers/shared';
 
 type GenerationPhase = 'idle' | 'processing-prompt' | 'generating-image';
 
@@ -10,10 +9,12 @@ interface GenerationState {
   processedPrompt: string;
   phase: GenerationPhase;
   outputSize: OutputSizeKey;
+  regionScale: RegionScaleKey;
   colorMap: Record<string, string>;
 
   setUserDescription: (desc: string) => void;
   setOutputSize: (size: OutputSizeKey) => void;
+  setRegionScale: (scale: RegionScaleKey) => void;
   setColorDescription: (hex: string, description: string) => void;
   generateImage: (params: {
     levelId: string; x: number; y: number; width: number; height: number;
@@ -25,10 +26,12 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
   userDescription: '', processedPrompt: '',
   phase: 'idle' as GenerationPhase,
   outputSize: '16:9' as OutputSizeKey,
+  regionScale: 'M' as RegionScaleKey,
   colorMap: {} as Record<string, string>,
 
   setUserDescription: (userDescription) => set({ userDescription }),
   setOutputSize: (outputSize) => set({ outputSize }),
+  setRegionScale: (regionScale) => set({ regionScale }),
   setColorDescription: (hex, description) => set((state) => ({
     colorMap: { ...state.colorMap, [hex]: description },
   })),
@@ -48,14 +51,13 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
 
       // Phase 2: Generate image
       set({ phase: 'generating-image' });
-      const size = OUTPUT_SIZES[outputSize];
       const result = await api.generateImage({
         levelId: params.levelId,
         x: params.x, y: params.y,
         width: params.width, height: params.height,
         sketchImage: params.sketchImage,
         prompt: processedPrompt,
-        outputSize: size.geminiAspect,
+        outputSize,
       });
       return result;
     } finally {
