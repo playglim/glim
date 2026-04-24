@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import Fastify from 'fastify';
+import sharp from 'sharp';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
 import { levelRoutes } from '../../src/routes/levels.js';
 import { tileRoutes } from '../../src/routes/tiles.js';
@@ -8,15 +9,25 @@ const prisma = new PrismaClient();
 
 describe('Tile routes', () => {
   const app = Fastify();
+  const stubPng = Buffer.from([]);
+  const storageStub = {
+    download: async (_key: string) => stubPng,
+  };
   app.decorate('prisma', prisma);
+  app.decorate('storage', storageStub as never);
   app.register(levelRoutes);
   app.register(tileRoutes);
 
   let levelId: string;
   let tileId: string;
+  let stubPngLocal: Buffer;
 
   beforeAll(async () => {
     await app.ready();
+    stubPngLocal = await sharp({
+      create: { width: 1, height: 1, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+    storageStub.download = async () => stubPngLocal;
 
     const levelRes = await app.inject({
       method: 'POST', url: '/api/levels',
@@ -71,14 +82,15 @@ describe('Tile routes', () => {
     expect(imageKeys).not.toContain('key-b');
   });
 
-  it('GET /api/tiles/:id/image returns imageKey', async () => {
-    const res = await app.inject({ method: 'GET', url: `/api/tiles/${tileId}/image` });
+  it('GET /api/tiles/:id/image.png serves the PNG from storage', async () => {
+    const res = await app.inject({ method: 'GET', url: `/api/tiles/${tileId}/image.png` });
     expect(res.statusCode).toBe(200);
-    expect(res.json().imageKey).toBe('key-a');
+    expect(res.headers['content-type']).toContain('image/png');
+    expect(res.rawPayload.length).toBe(stubPngLocal.length);
   });
 
-  it('GET /api/tiles/:id/image returns 404 for unknown tile', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/tiles/nonexistent-id/image' });
+  it('GET /api/tiles/:id/image.png returns 404 for unknown tile', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/tiles/nonexistent-id/image.png' });
     expect(res.statusCode).toBe(404);
   });
 

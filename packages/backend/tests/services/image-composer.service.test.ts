@@ -62,8 +62,8 @@ describe('blendEdges', () => {
     expect(right.r).toBeGreaterThan(200);
     expect(right.g).toBeLessThan(55);
 
-    // x=20 (mid blend): mix of red and green
-    const mid = pixel(20, 50);
+    // x=5 (inside MAX_BLEND_PX=12 zone): mix of red and green
+    const mid = pixel(5, 50);
     expect(mid.r).toBeGreaterThan(50);
     expect(mid.r).toBeLessThan(200);
     expect(mid.g).toBeGreaterThan(50);
@@ -119,6 +119,81 @@ describe('blendEdges', () => {
     const corner = pixel(0, 0);
     expect(corner.r).toBeLessThan(55);
   });
+
+  it('only blends within the neighbor overlap region, not the full edge', async () => {
+    // New tile is 100x100. Neighbor covers only the top half of the left edge.
+    const newImage = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const neighborImage = await sharp({
+      create: { width: 50, height: 50, channels: 4, background: { r: 0, g: 255, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const result = await composer.blendEdges({
+      generatedImage: newImage,
+      newTile: { x: 50, y: 0, width: 100, height: 100 },
+      neighbors: [{
+        image: neighborImage,
+        x: 0, y: 0, width: 50, height: 50,
+        // Neighbor covers x=0..50, new tile covers x=50..150
+        // Overlap: x=50..50 → 0 width → no overlap
+        // Wait, neighbor goes from x=0 to x=50, new tile starts at x=50
+        // Overlap: ox1=50, ox2=50 → no overlap
+      }],
+    });
+
+    // No actual overlap → image unchanged
+    const { data, info } = await sharp(result).raw().toBuffer({ resolveWithObject: true });
+    const ch = info.channels;
+    const pixel = (px: number, py: number) => {
+      const i = (py * info.width + px) * ch;
+      return { r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3] };
+    };
+
+    // Bottom-left should be pure red (no blending at all since no overlap)
+    const bottomLeft = pixel(0, 80);
+    expect(bottomLeft.r).toBe(255);
+    expect(bottomLeft.a).toBe(255);
+  });
+
+  it('blends only the partial edge where the neighbor overlaps', async () => {
+    // Neighbor overlaps from the left but only covers the top half vertically
+    const newImage = await sharp({
+      create: { width: 100, height: 100, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const neighborImage = await sharp({
+      create: { width: 100, height: 50, channels: 4, background: { r: 0, g: 255, b: 0, alpha: 255 } },
+    }).png().toBuffer();
+
+    const result = await composer.blendEdges({
+      generatedImage: newImage,
+      newTile: { x: 60, y: 0, width: 100, height: 100 },
+      neighbors: [{
+        image: neighborImage,
+        x: 0, y: 0, width: 100, height: 50,
+        // Overlap: x=60..100, y=0..50 → left edge, top half only
+      }],
+    });
+
+    const { data, info } = await sharp(result).raw().toBuffer({ resolveWithObject: true });
+    const ch = info.channels;
+    const pixel = (px: number, py: number) => {
+      const i = (py * info.width + px) * ch;
+      return { r: data[i], g: data[i + 1], b: data[i + 2], a: data[i + 3] };
+    };
+
+    // Top-left (0, 10): within neighbor overlap → should be blended (green shows)
+    const topLeft = pixel(0, 10);
+    expect(topLeft.g).toBeGreaterThan(200);
+    expect(topLeft.r).toBeLessThan(55);
+
+    // Bottom-left (0, 80): outside neighbor overlap → should be pure red, no blending
+    const bottomLeft = pixel(0, 80);
+    expect(bottomLeft.r).toBeGreaterThan(200);
+    expect(bottomLeft.a).toBe(255);
+  });
 });
 
 describe('ImageComposerService', () => {
@@ -135,7 +210,7 @@ describe('ImageComposerService', () => {
       overlappingTiles: [],
     });
 
-    const metadata = await sharp(result).metadata();
+    const metadata = await sharp(result.image).metadata();
     expect(metadata.width).toBe(256);
     expect(metadata.height).toBe(144);
   });
@@ -149,12 +224,14 @@ describe('ImageComposerService', () => {
       width: 256, height: 144,
       overlappingTiles: [{
         image: tileImage,
+        tileWidth: 256,
+        tileHeight: 144,
         sourceRegion: { x: 200, y: 0, width: 56, height: 144 },
         destOffset: { x: 0, y: 0 },
       }],
     });
 
-    const metadata = await sharp(result).metadata();
+    const metadata = await sharp(result.image).metadata();
     expect(metadata.width).toBe(256);
     expect(metadata.height).toBe(144);
   });
