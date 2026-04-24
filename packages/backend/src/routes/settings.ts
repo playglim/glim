@@ -87,6 +87,21 @@ export async function settingsRoutes(app: FastifyInstance) {
     },
   );
 
+  const activeSlotSchema = {
+    oneOf: [
+      { type: 'null' },
+      {
+        type: 'object',
+        required: ['providerId', 'model'],
+        additionalProperties: false,
+        properties: {
+          providerId: { type: 'string', minLength: 1 },
+          model: { type: 'string', minLength: 1 },
+        },
+      },
+    ],
+  };
+
   app.put<{
     Body: {
       text?: { providerId: string; model: string } | null;
@@ -94,6 +109,18 @@ export async function settingsRoutes(app: FastifyInstance) {
     };
   }>(
     '/api/settings/ai/active',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            text: activeSlotSchema,
+            image: activeSlotSchema,
+          },
+        },
+      },
+    },
     async (request, reply) => {
       const { text, image } = request.body ?? {};
 
