@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import type { OutputSizeKey } from '@embers/shared';
 import { ProvidersNotConfiguredError } from '../ai/types.js';
 
 export async function generateRoutes(app: FastifyInstance) {
@@ -70,7 +71,7 @@ export async function generateRoutes(app: FastifyInstance) {
 
     const ai = await app.aiFactory.create();
     const fullPrompt = ai.buildFinalPrompt({
-      prompt: finalPrompt, outputSize,
+      prompt: finalPrompt,
     });
 
     return {
@@ -219,7 +220,7 @@ export async function generateRoutes(app: FastifyInstance) {
     console.log(`[generate] Sending to AI: inputImage=${inputImage.length}b, aspectRatio=${outputSize}`);
     const ai = await app.aiFactory.create();
     const generatedImage = await ai.generateImage({
-      prompt: finalPrompt, inputImage, outputSize,
+      prompt: finalPrompt, inputImage, outputSize: outputSize as OutputSizeKey,
     });
 
     // 6b. Blend edges with overlapping neighbors

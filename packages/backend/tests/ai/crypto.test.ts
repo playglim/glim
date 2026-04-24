@@ -17,7 +17,7 @@ describe('crypto', () => {
   it('uses a fresh IV each time', () => {
     const a = encrypt('same');
     const b = encrypt('same');
-    expect(a.iv.equals(b.iv)).toBe(false);
+    expect(Buffer.from(a.iv).equals(Buffer.from(b.iv))).toBe(false);
   });
 
   it('throws when ciphertext is tampered', () => {

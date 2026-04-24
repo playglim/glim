@@ -57,19 +57,19 @@ export async function settingsRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: 'InvalidProvider', providerId });
       }
       const { apiKey } = request.body;
-      const blob = encrypt(apiKey);
+      const bytes = encrypt(apiKey);
       await prisma.aiProviderCredential.upsert({
         where: { providerId },
         create: {
           providerId,
-          apiKeyCiphertext: blob.ciphertext,
-          apiKeyIv: blob.iv,
-          apiKeyAuthTag: blob.authTag,
+          apiKeyCiphertext: bytes.ciphertext,
+          apiKeyIv: bytes.iv,
+          apiKeyAuthTag: bytes.authTag,
         },
         update: {
-          apiKeyCiphertext: blob.ciphertext,
-          apiKeyIv: blob.iv,
-          apiKeyAuthTag: blob.authTag,
+          apiKeyCiphertext: bytes.ciphertext,
+          apiKeyIv: bytes.iv,
+          apiKeyAuthTag: bytes.authTag,
         },
       });
       app.aiFactory.invalidate();

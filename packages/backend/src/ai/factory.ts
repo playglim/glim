@@ -33,10 +33,13 @@ export class AiFactory {
 
   private async build(): Promise<AIService> {
     const settings = await this.prisma.aiSettings.findUnique({ where: { id: 1 } });
-    const missing: string[] = [];
+    if (!settings) {
+      throw new ProvidersNotConfiguredError(['text', 'image']);
+    }
 
-    if (!settings?.textProviderId || !settings.textModel) missing.push('text');
-    if (!settings?.imageProviderId || !settings.imageModel) missing.push('image');
+    const missing: string[] = [];
+    if (!settings.textProviderId || !settings.textModel) missing.push('text');
+    if (!settings.imageProviderId || !settings.imageModel) missing.push('image');
     if (missing.length > 0) throw new ProvidersNotConfiguredError(missing);
 
     const textProviderId = settings.textProviderId!;
