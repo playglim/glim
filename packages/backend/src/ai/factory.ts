@@ -7,7 +7,7 @@ import { ProvidersNotConfiguredError } from './types.js';
 const CACHE_TTL_MS = 60_000;
 
 export class AiFactory {
-  private cache: { service: AIService; expiresAt: number } | null = null;
+  private cache: { promise: Promise<AIService>; expiresAt: number } | null = null;
 
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -15,11 +15,23 @@ export class AiFactory {
     this.cache = null;
   }
 
-  async create(): Promise<AIService> {
+  create(): Promise<AIService> {
     if (this.cache && this.cache.expiresAt > Date.now()) {
-      return this.cache.service;
+      return this.cache.promise;
     }
 
+    const promise = this.build();
+    this.cache = { promise, expiresAt: Date.now() + CACHE_TTL_MS };
+
+    // If build fails, evict the rejected promise so the next caller retries.
+    promise.catch(() => {
+      if (this.cache?.promise === promise) this.cache = null;
+    });
+
+    return promise;
+  }
+
+  private async build(): Promise<AIService> {
     const settings = await this.prisma.aiSettings.findUnique({ where: { id: 1 } });
     const missing: string[] = [];
 
@@ -64,8 +76,6 @@ export class AiFactory {
       model: settings.imageModel!,
     });
 
-    const service = new AIService(textProvider, imageProvider);
-    this.cache = { service, expiresAt: Date.now() + CACHE_TTL_MS };
-    return service;
+    return new AIService(textProvider, imageProvider);
   }
 }
