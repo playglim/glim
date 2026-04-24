@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.59",
-    "@ai-sdk/openai": "^3.0.51",
+    "@ai-sdk/openai": "^3.0.53",
     "@embers/shared": "*",
     "@fastify/cors": "^11",
     "@prisma/client": "^6",
@@ -22,6 +22,7 @@
     "sharp": "^0.33"
   },
   "devDependencies": {
+    "@types/node": "^25.5.2",
     "prisma": "^6",
     "tsx": "^4",
     "typescript": "^5.7",
