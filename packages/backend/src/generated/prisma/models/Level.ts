@@ -28,6 +28,7 @@ export type LevelMinAggregateOutputType = {
   id: string | null
   name: string | null
   stylePrompt: string | null
+  themePrompt: string | null
   createdAt: Date | null
 }
 
@@ -35,6 +36,7 @@ export type LevelMaxAggregateOutputType = {
   id: string | null
   name: string | null
   stylePrompt: string | null
+  themePrompt: string | null
   createdAt: Date | null
 }
 
@@ -42,6 +44,7 @@ export type LevelCountAggregateOutputType = {
   id: number
   name: number
   stylePrompt: number
+  themePrompt: number
   createdAt: number
   _all: number
 }
@@ -51,6 +54,7 @@ export type LevelMinAggregateInputType = {
   id?: true
   name?: true
   stylePrompt?: true
+  themePrompt?: true
   createdAt?: true
 }
 
@@ -58,6 +62,7 @@ export type LevelMaxAggregateInputType = {
   id?: true
   name?: true
   stylePrompt?: true
+  themePrompt?: true
   createdAt?: true
 }
 
@@ -65,6 +70,7 @@ export type LevelCountAggregateInputType = {
   id?: true
   name?: true
   stylePrompt?: true
+  themePrompt?: true
   createdAt?: true
   _all?: true
 }
@@ -145,6 +151,7 @@ export type LevelGroupByOutputType = {
   id: string
   name: string
   stylePrompt: string
+  themePrompt: string
   createdAt: Date
   _count: LevelCountAggregateOutputType | null
   _min: LevelMinAggregateOutputType | null
@@ -173,6 +180,7 @@ export type LevelWhereInput = {
   id?: Prisma.StringFilter<"Level"> | string
   name?: Prisma.StringFilter<"Level"> | string
   stylePrompt?: Prisma.StringFilter<"Level"> | string
+  themePrompt?: Prisma.StringFilter<"Level"> | string
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
   tiles?: Prisma.TileListRelationFilter
   collisionShapes?: Prisma.CollisionShapeListRelationFilter
@@ -182,6 +190,7 @@ export type LevelOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   stylePrompt?: Prisma.SortOrder
+  themePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   tiles?: Prisma.TileOrderByRelationAggregateInput
   collisionShapes?: Prisma.CollisionShapeOrderByRelationAggregateInput
@@ -194,6 +203,7 @@ export type LevelWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.LevelWhereInput | Prisma.LevelWhereInput[]
   name?: Prisma.StringFilter<"Level"> | string
   stylePrompt?: Prisma.StringFilter<"Level"> | string
+  themePrompt?: Prisma.StringFilter<"Level"> | string
   createdAt?: Prisma.DateTimeFilter<"Level"> | Date | string
   tiles?: Prisma.TileListRelationFilter
   collisionShapes?: Prisma.CollisionShapeListRelationFilter
@@ -203,6 +213,7 @@ export type LevelOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   stylePrompt?: Prisma.SortOrder
+  themePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.LevelCountOrderByAggregateInput
   _max?: Prisma.LevelMaxOrderByAggregateInput
@@ -216,6 +227,7 @@ export type LevelScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Level"> | string
   name?: Prisma.StringWithAggregatesFilter<"Level"> | string
   stylePrompt?: Prisma.StringWithAggregatesFilter<"Level"> | string
+  themePrompt?: Prisma.StringWithAggregatesFilter<"Level"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Level"> | Date | string
 }
 
@@ -223,6 +235,7 @@ export type LevelCreateInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
   tiles?: Prisma.TileCreateNestedManyWithoutLevelInput
   collisionShapes?: Prisma.CollisionShapeCreateNestedManyWithoutLevelInput
@@ -232,6 +245,7 @@ export type LevelUncheckedCreateInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
   tiles?: Prisma.TileUncheckedCreateNestedManyWithoutLevelInput
   collisionShapes?: Prisma.CollisionShapeUncheckedCreateNestedManyWithoutLevelInput
@@ -241,6 +255,7 @@ export type LevelUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tiles?: Prisma.TileUpdateManyWithoutLevelNestedInput
   collisionShapes?: Prisma.CollisionShapeUpdateManyWithoutLevelNestedInput
@@ -250,6 +265,7 @@ export type LevelUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tiles?: Prisma.TileUncheckedUpdateManyWithoutLevelNestedInput
   collisionShapes?: Prisma.CollisionShapeUncheckedUpdateManyWithoutLevelNestedInput
@@ -259,6 +275,7 @@ export type LevelCreateManyInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
 }
 
@@ -266,6 +283,7 @@ export type LevelUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -273,6 +291,7 @@ export type LevelUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -280,6 +299,7 @@ export type LevelCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   stylePrompt?: Prisma.SortOrder
+  themePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -287,6 +307,7 @@ export type LevelMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   stylePrompt?: Prisma.SortOrder
+  themePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -294,6 +315,7 @@ export type LevelMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   stylePrompt?: Prisma.SortOrder
+  themePrompt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -342,6 +364,7 @@ export type LevelCreateWithoutTilesInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
   collisionShapes?: Prisma.CollisionShapeCreateNestedManyWithoutLevelInput
 }
@@ -350,6 +373,7 @@ export type LevelUncheckedCreateWithoutTilesInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
   collisionShapes?: Prisma.CollisionShapeUncheckedCreateNestedManyWithoutLevelInput
 }
@@ -374,6 +398,7 @@ export type LevelUpdateWithoutTilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collisionShapes?: Prisma.CollisionShapeUpdateManyWithoutLevelNestedInput
 }
@@ -382,6 +407,7 @@ export type LevelUncheckedUpdateWithoutTilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   collisionShapes?: Prisma.CollisionShapeUncheckedUpdateManyWithoutLevelNestedInput
 }
@@ -390,6 +416,7 @@ export type LevelCreateWithoutCollisionShapesInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
   tiles?: Prisma.TileCreateNestedManyWithoutLevelInput
 }
@@ -398,6 +425,7 @@ export type LevelUncheckedCreateWithoutCollisionShapesInput = {
   id?: string
   name: string
   stylePrompt?: string
+  themePrompt?: string
   createdAt?: Date | string
   tiles?: Prisma.TileUncheckedCreateNestedManyWithoutLevelInput
 }
@@ -422,6 +450,7 @@ export type LevelUpdateWithoutCollisionShapesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tiles?: Prisma.TileUpdateManyWithoutLevelNestedInput
 }
@@ -430,6 +459,7 @@ export type LevelUncheckedUpdateWithoutCollisionShapesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   stylePrompt?: Prisma.StringFieldUpdateOperationsInput | string
+  themePrompt?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tiles?: Prisma.TileUncheckedUpdateManyWithoutLevelNestedInput
 }
@@ -478,6 +508,7 @@ export type LevelSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   id?: boolean
   name?: boolean
   stylePrompt?: boolean
+  themePrompt?: boolean
   createdAt?: boolean
   tiles?: boolean | Prisma.Level$tilesArgs<ExtArgs>
   collisionShapes?: boolean | Prisma.Level$collisionShapesArgs<ExtArgs>
@@ -488,6 +519,7 @@ export type LevelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   name?: boolean
   stylePrompt?: boolean
+  themePrompt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["level"]>
 
@@ -495,6 +527,7 @@ export type LevelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   id?: boolean
   name?: boolean
   stylePrompt?: boolean
+  themePrompt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["level"]>
 
@@ -502,10 +535,11 @@ export type LevelSelectScalar = {
   id?: boolean
   name?: boolean
   stylePrompt?: boolean
+  themePrompt?: boolean
   createdAt?: boolean
 }
 
-export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "stylePrompt" | "createdAt", ExtArgs["result"]["level"]>
+export type LevelOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "stylePrompt" | "themePrompt" | "createdAt", ExtArgs["result"]["level"]>
 export type LevelInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tiles?: boolean | Prisma.Level$tilesArgs<ExtArgs>
   collisionShapes?: boolean | Prisma.Level$collisionShapesArgs<ExtArgs>
@@ -524,6 +558,7 @@ export type $LevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     id: string
     name: string
     stylePrompt: string
+    themePrompt: string
     createdAt: Date
   }, ExtArgs["result"]["level"]>
   composites: {}
@@ -953,6 +988,7 @@ export interface LevelFieldRefs {
   readonly id: Prisma.FieldRef<"Level", 'String'>
   readonly name: Prisma.FieldRef<"Level", 'String'>
   readonly stylePrompt: Prisma.FieldRef<"Level", 'String'>
+  readonly themePrompt: Prisma.FieldRef<"Level", 'String'>
   readonly createdAt: Prisma.FieldRef<"Level", 'DateTime'>
 }
     

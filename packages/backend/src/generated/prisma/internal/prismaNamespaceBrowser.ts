@@ -51,7 +51,9 @@ export const AnyNull = runtime.objectEnumValues.instances.AnyNull
 export const ModelName = {
   Level: 'Level',
   Tile: 'Tile',
-  CollisionShape: 'CollisionShape'
+  CollisionShape: 'CollisionShape',
+  AiProviderCredential: 'AiProviderCredential',
+  AiSettings: 'AiSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -74,6 +76,7 @@ export const LevelScalarFieldEnum = {
   id: 'id',
   name: 'name',
   stylePrompt: 'stylePrompt',
+  themePrompt: 'themePrompt',
   createdAt: 'createdAt'
 } as const
 
@@ -107,6 +110,29 @@ export const CollisionShapeScalarFieldEnum = {
 export type CollisionShapeScalarFieldEnum = (typeof CollisionShapeScalarFieldEnum)[keyof typeof CollisionShapeScalarFieldEnum]
 
 
+export const AiProviderCredentialScalarFieldEnum = {
+  providerId: 'providerId',
+  apiKeyCiphertext: 'apiKeyCiphertext',
+  apiKeyIv: 'apiKeyIv',
+  apiKeyAuthTag: 'apiKeyAuthTag',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiProviderCredentialScalarFieldEnum = (typeof AiProviderCredentialScalarFieldEnum)[keyof typeof AiProviderCredentialScalarFieldEnum]
+
+
+export const AiSettingsScalarFieldEnum = {
+  id: 'id',
+  textProviderId: 'textProviderId',
+  textModel: 'textModel',
+  imageProviderId: 'imageProviderId',
+  imageModel: 'imageModel',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiSettingsScalarFieldEnum = (typeof AiSettingsScalarFieldEnum)[keyof typeof AiSettingsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -137,4 +163,12 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

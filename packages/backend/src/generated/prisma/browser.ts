@@ -32,3 +32,13 @@ export type Tile = Prisma.TileModel
  * 
  */
 export type CollisionShape = Prisma.CollisionShapeModel
+/**
+ * Model AiProviderCredential
+ * 
+ */
+export type AiProviderCredential = Prisma.AiProviderCredentialModel
+/**
+ * Model AiSettings
+ * 
+ */
+export type AiSettings = Prisma.AiSettingsModel

@@ -46,3 +46,20 @@ model CollisionShape {
   metadata Json          @default("{}")
   level    Level         @relation(fields: [levelId], references: [id], onDelete: Cascade)
 }
+
+model AiProviderCredential {
+  providerId       String   @id
+  apiKeyCiphertext Bytes
+  apiKeyIv         Bytes
+  apiKeyAuthTag    Bytes
+  updatedAt        DateTime @updatedAt
+}
+
+model AiSettings {
+  id              Int      @id @default(1)
+  textProviderId  String?
+  textModel       String?
+  imageProviderId String?
+  imageModel      String?
+  updatedAt       DateTime @updatedAt
+}

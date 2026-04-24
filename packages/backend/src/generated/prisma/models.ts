@@ -11,4 +11,6 @@
 export type * from './models/Level'
 export type * from './models/Tile'
 export type * from './models/CollisionShape'
+export type * from './models/AiProviderCredential'
+export type * from './models/AiSettings'
 export type * from './commonInputTypes'
