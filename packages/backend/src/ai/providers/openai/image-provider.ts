@@ -4,18 +4,20 @@ import type { ImageProvider, GenerateImageParams } from '../../types.js';
 import type { OutputSizeKey } from '@embers/shared';
 import { OPENAI_PROMPT_ENGINEERING_RULES } from './prompt-rules.js';
 
-const SIZE_MAP: Record<string, '1024x1024' | '1536x1024' | '1024x1536'> = {
+export const OPENAI_SIZE_MAP = {
   '1:1': '1024x1024',
   '3:2': '1536x1024',
   '2:3': '1024x1536',
-};
+} as const satisfies Partial<Record<OutputSizeKey, string>>;
 
-function toOpenAiSize(key: OutputSizeKey): '1024x1024' | '1536x1024' | '1024x1536' {
-  const mapped = SIZE_MAP[key];
+export type OpenAiSupportedOutputSize = keyof typeof OPENAI_SIZE_MAP;
+
+function toOpenAiSize(key: OutputSizeKey): (typeof OPENAI_SIZE_MAP)[OpenAiSupportedOutputSize] {
+  const mapped = (OPENAI_SIZE_MAP as Record<string, string>)[key];
   if (!mapped) {
     throw new Error(`OpenAI image provider does not support output size '${key}'`);
   }
-  return mapped;
+  return mapped as (typeof OPENAI_SIZE_MAP)[OpenAiSupportedOutputSize];
 }
 
 export class OpenAiImageProvider implements ImageProvider {

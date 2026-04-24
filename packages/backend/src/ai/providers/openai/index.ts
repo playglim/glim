@@ -1,6 +1,7 @@
 import type { ProviderModule } from '../../types.js';
+import type { OutputSizeKey } from '@embers/shared';
 import { OpenAiTextProvider } from './text-provider.js';
-import { OpenAiImageProvider } from './image-provider.js';
+import { OpenAiImageProvider, OPENAI_SIZE_MAP } from './image-provider.js';
 
 export const openaiProvider: ProviderModule = {
   id: 'openai',
@@ -10,7 +11,7 @@ export const openaiProvider: ProviderModule = {
     { id: 'gpt-5.4', label: 'GPT-5.4', kind: 'text', isDefault: true },
     { id: 'gpt-image-2', label: 'GPT Image 2', kind: 'image', isDefault: true },
   ],
-  supportedOutputSizes: ['3:2', '1:1', '2:3'],
+  supportedOutputSizes: Object.keys(OPENAI_SIZE_MAP) as OutputSizeKey[],
   createTextProvider: (cfg) => new OpenAiTextProvider(cfg),
   createImageProvider: (cfg) => new OpenAiImageProvider(cfg),
 };
