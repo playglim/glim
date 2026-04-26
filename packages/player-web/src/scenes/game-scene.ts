@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { fetchLevel, tileImageUrl, type LevelWithRelations } from '../api.js';
 import { CharacterBinding } from './character-binding.js';
+import { MultiplayerBinding, type RemotePlayerSnapshot } from './multiplayer-binding.js';
 
 export class GameScene extends Phaser.Scene {
   private levelId: string;
@@ -9,6 +10,8 @@ export class GameScene extends Phaser.Scene {
   private gameLayer?: Phaser.GameObjects.Container;
   private fgLayer?: Phaser.GameObjects.Container;
   character?: CharacterBinding;
+  private multiplayer?: MultiplayerBinding;
+  private remoteGhosts = new Map<string, { rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }>();
 
   constructor(levelId: string) {
     super('GameScene');
@@ -82,12 +85,47 @@ export class GameScene extends Phaser.Scene {
 
     this.cameras.main.startFollow(this.character.body, true, 0.1, 0.1);
 
+    this.multiplayer = new MultiplayerBinding();
+    this.multiplayer.onAdd = (snap) => this.spawnGhost(snap);
+    this.multiplayer.onChange = (snap) => this.updateGhost(snap);
+    this.multiplayer.onRemove = (sessionId) => this.removeGhost(sessionId);
+    this.multiplayer.connect(this.levelId, 'Anonymous').catch((e) => {
+      console.warn('Multiplayer connection failed:', e);
+    });
+
     const msg = document.getElementById('message');
     if (msg) msg.textContent = `${this.level.name} — Arrows/WASD to move, Space to jump, R to restart`;
   }
 
   update(_t: number, dt: number) {
     if (this.character) this.character.update(dt / 1000);
+    if (this.multiplayer && this.character) {
+      this.multiplayer.sendPosition(this.character.body.x, this.character.body.y);
+    }
+  }
+
+  private spawnGhost(snap: RemotePlayerSnapshot): void {
+    const rect = this.add.rectangle(snap.x, snap.y, 32, 64, 0xfacc15, 0.35);
+    const label = this.add.text(snap.x, snap.y - 50, snap.name, {
+      fontFamily: 'system-ui', fontSize: '12px', color: '#ffffff',
+    }).setOrigin(0.5, 1);
+    this.remoteGhosts.set(snap.sessionId, { rect, label });
+  }
+
+  private updateGhost(snap: RemotePlayerSnapshot): void {
+    const ghost = this.remoteGhosts.get(snap.sessionId);
+    if (!ghost) return;
+    ghost.rect.setPosition(snap.x, snap.y);
+    ghost.label.setPosition(snap.x, snap.y - 50);
+    ghost.label.setText(snap.name);
+  }
+
+  private removeGhost(sessionId: string): void {
+    const ghost = this.remoteGhosts.get(sessionId);
+    if (!ghost) return;
+    ghost.rect.destroy();
+    ghost.label.destroy();
+    this.remoteGhosts.delete(sessionId);
   }
 
   private showWinModal() {
