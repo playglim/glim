@@ -11,7 +11,7 @@ export type {
   GenerateImageResponse,
 } from './dto/generate.js';
 
-export { ASPECT_RATIOS, IMAGE_SIZES, getRegionDimensions } from './constants/aspect-ratios.js';
-export type { AspectRatioKey, ImageSizeKey } from './constants/aspect-ratios.js';
+export { OUTPUT_SIZES, ASPECT_RATIOS, IMAGE_SIZES, REGION_SCALES, getRegionDimensions } from './constants/aspect-ratios.js';
+export type { OutputSizeKey, AspectRatioKey, ImageSizeKey, RegionScaleKey } from './constants/aspect-ratios.js';
 export { SKETCH_COLORS } from './constants/sketch-colors.js';
 export { COLLISION_DISPLAY } from './constants/collision-types.js';

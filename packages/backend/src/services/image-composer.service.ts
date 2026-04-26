@@ -29,7 +29,7 @@ export interface BlendEdgesParams {
   neighbors: BlendNeighbor[];
 }
 
-const MAX_BLEND_PX = 48;
+const MAX_BLEND_PX = 12;
 
 export class ImageComposerService {
   async compose(params: ComposeParams): Promise<{ image: Buffer }> {
@@ -83,11 +83,16 @@ export class ImageComposerService {
     const scaleX = pixelW / newTile.width;
     const scaleY = pixelH / newTile.height;
 
-    let leftBlend = 0, rightBlend = 0, topBlend = 0, bottomBlend = 0;
+    interface BlendZone {
+      pxY1: number; pxY2: number;
+      pxX1: number; pxX2: number;
+      blendL: number; blendR: number; blendT: number; blendB: number;
+    }
+
+    const zones: BlendZone[] = [];
     const fragmentComposites: sharp.OverlayOptions[] = [];
 
     for (const neighbor of neighbors) {
-      // Overlap in world space
       const ox1 = Math.max(neighbor.x, newTile.x);
       const oy1 = Math.max(neighbor.y, newTile.y);
       const ox2 = Math.min(neighbor.x + neighbor.width, newTile.x + newTile.width);
@@ -97,15 +102,24 @@ export class ImageComposerService {
       const localW = ox2 - ox1;
       const localH = oy2 - oy1;
 
-      // Which edges does this neighbor extend beyond?
-      if (neighbor.x < newTile.x)
-        leftBlend = Math.max(leftBlend, Math.min(localW, MAX_BLEND_PX));
-      if (neighbor.x + neighbor.width > newTile.x + newTile.width)
-        rightBlend = Math.max(rightBlend, Math.min(localW, MAX_BLEND_PX));
-      if (neighbor.y < newTile.y)
-        topBlend = Math.max(topBlend, Math.min(localH, MAX_BLEND_PX));
-      if (neighbor.y + neighbor.height > newTile.y + newTile.height)
-        bottomBlend = Math.max(bottomBlend, Math.min(localH, MAX_BLEND_PX));
+      const extendsLeft = neighbor.x < newTile.x;
+      const extendsRight = neighbor.x + neighbor.width > newTile.x + newTile.width;
+      const extendsTop = neighbor.y < newTile.y;
+      const extendsBottom = neighbor.y + neighbor.height > newTile.y + newTile.height;
+
+      // Overlap in pixel space – snap to canvas edges to avoid rounding gaps
+      const pxX1 = ox1 === newTile.x ? 0 : Math.round((ox1 - newTile.x) * scaleX);
+      const pxY1 = oy1 === newTile.y ? 0 : Math.round((oy1 - newTile.y) * scaleY);
+      const pxX2 = ox2 === newTile.x + newTile.width ? pixelW : Math.round((ox2 - newTile.x) * scaleX);
+      const pxY2 = oy2 === newTile.y + newTile.height ? pixelH : Math.round((oy2 - newTile.y) * scaleY);
+
+      zones.push({
+        pxX1, pxY1, pxX2, pxY2,
+        blendL: extendsLeft ? Math.round(Math.min(localW, MAX_BLEND_PX) * scaleX) : 0,
+        blendR: extendsRight ? Math.round(Math.min(localW, MAX_BLEND_PX) * scaleX) : 0,
+        blendT: extendsTop ? Math.round(Math.min(localH, MAX_BLEND_PX) * scaleY) : 0,
+        blendB: extendsBottom ? Math.round(Math.min(localH, MAX_BLEND_PX) * scaleY) : 0,
+      });
 
       // Extract neighbor fragment for the overlap zone
       const nMeta = await sharp(neighbor.image).metadata();
@@ -116,10 +130,8 @@ export class ImageComposerService {
       const extractTop = Math.round((oy1 - neighbor.y) * nScaleY);
       const extractW = Math.round(localW * nScaleX);
       const extractH = Math.round(localH * nScaleY);
-      const targetW = Math.round(localW * scaleX);
-      const targetH = Math.round(localH * scaleY);
-      const targetX = Math.round((ox1 - newTile.x) * scaleX);
-      const targetY = Math.round((oy1 - newTile.y) * scaleY);
+      const targetW = pxX2 - pxX1;
+      const targetH = pxY2 - pxY1;
 
       const fragment = await sharp(neighbor.image)
         .extract({ left: extractLeft, top: extractTop, width: extractW, height: extractH })
@@ -128,29 +140,34 @@ export class ImageComposerService {
         .png()
         .toBuffer();
 
-      fragmentComposites.push({ input: fragment, left: targetX, top: targetY });
+      fragmentComposites.push({ input: fragment, left: pxX1, top: pxY1 });
     }
 
-    if (leftBlend === 0 && rightBlend === 0 && topBlend === 0 && bottomBlend === 0) {
-      return generatedImage;
-    }
+    const hasAnyBlend = zones.some(z => z.blendL > 0 || z.blendR > 0 || z.blendT > 0 || z.blendB > 0);
+    if (!hasAnyBlend) return generatedImage;
 
-    // Scale blend widths to pixel space
-    const pxL = Math.round(leftBlend * scaleX);
-    const pxR = Math.round(rightBlend * scaleX);
-    const pxT = Math.round(topBlend * scaleY);
-    const pxB = Math.round(bottomBlend * scaleY);
-
-    // Build RGBA alpha mask
+    // Build RGBA alpha mask — only reduce alpha where neighbors actually overlap
     const rgba = Buffer.alloc(pixelW * pixelH * 4);
     for (let y = 0; y < pixelH; y++) {
       for (let x = 0; x < pixelW; x++) {
         const i = (y * pixelW + x) * 4;
         let a = 1;
-        if (pxL > 0) a *= Math.min(x / pxL, 1);
-        if (pxR > 0) a *= Math.min((pixelW - 1 - x) / pxR, 1);
-        if (pxT > 0) a *= Math.min(y / pxT, 1);
-        if (pxB > 0) a *= Math.min((pixelH - 1 - y) / pxB, 1);
+
+        for (const zone of zones) {
+          if (zone.blendL > 0 && y >= zone.pxY1 && y < zone.pxY2 && x < zone.blendL) {
+            a *= Math.min(x / zone.blendL, 1);
+          }
+          if (zone.blendR > 0 && y >= zone.pxY1 && y < zone.pxY2 && x >= pixelW - zone.blendR) {
+            a *= Math.min((pixelW - 1 - x) / zone.blendR, 1);
+          }
+          if (zone.blendT > 0 && x >= zone.pxX1 && x < zone.pxX2 && y < zone.blendT) {
+            a *= Math.min(y / zone.blendT, 1);
+          }
+          if (zone.blendB > 0 && x >= zone.pxX1 && x < zone.pxX2 && y >= pixelH - zone.blendB) {
+            a *= Math.min((pixelH - 1 - y) / zone.blendB, 1);
+          }
+        }
+
         rgba[i] = 255;
         rgba[i + 1] = 255;
         rgba[i + 2] = 255;
@@ -162,14 +179,12 @@ export class ImageComposerService {
       .png()
       .toBuffer();
 
-    // Apply mask to generated image (edges become transparent)
     const masked = await sharp(generatedImage)
       .ensureAlpha()
       .composite([{ input: mask, blend: 'dest-in' as const }])
       .png()
       .toBuffer();
 
-    // Build background canvas with neighbor fragments
     const background = await sharp({
       create: { width: pixelW, height: pixelH, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
     })
@@ -177,7 +192,6 @@ export class ImageComposerService {
       .png()
       .toBuffer();
 
-    // Composite masked new tile over neighbor background
     return sharp(background)
       .composite([{ input: masked }])
       .png()

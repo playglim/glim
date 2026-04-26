@@ -5,7 +5,7 @@ const TOOLS: { id: ToolType; icon: string; label: string }[] = [
   { id: 'pan', icon: '\u270B', label: 'Pan' },
   { id: 'select-area', icon: '\u2B12', label: 'Select Area' },
   { id: 'sketch-brush', icon: '\uD83D\uDD8C\uFE0F', label: 'Sketch Brush' },
-  { id: 'collision-polygon', icon: '\uD83D\uDCD0', label: 'Collision Polygon' },
+  { id: 'collision-polygon', icon: '\uD83D\uDCD0', label: 'Collision' },
 ];
 
 const COLLISION_TYPES = [
@@ -29,30 +29,51 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const setTool = useEditorStore((s) => s.setTool);
   const activeSketchColor = useEditorStore((s) => s.activeSketchColor);
   const setActiveSketchColor = useEditorStore((s) => s.setActiveSketchColor);
+  const brushSize = useEditorStore((s) => s.brushSize);
+  const setBrushSize = useEditorStore((s) => s.setBrushSize);
   const activeCollisionType = useEditorStore((s) => s.activeCollisionType);
   const setActiveCollisionType = useEditorStore((s) => s.setActiveCollisionType);
   const collisionShapeType = useEditorStore((s) => s.collisionShapeType);
   const setCollisionShapeType = useEditorStore((s) => s.setCollisionShapeType);
+  const expanded = useEditorStore((s) => s.leftToolbarExpanded);
+  const toggleExpanded = useEditorStore((s) => s.toggleLeftToolbar);
 
   return (
-    <aside className="left-toolbar">
+    <aside className={`left-toolbar ${expanded ? 'expanded' : 'collapsed'}`}>
+      <button className="toolbar-toggle" onClick={toggleExpanded} title={expanded ? 'Collapse' : 'Expand'}>
+        {expanded ? '\u00AB' : '\u00BB'}
+      </button>
+
       {TOOLS.map((tool) => (
         <button key={tool.id} className={`tool-btn ${activeTool === tool.id ? 'active' : ''}`}
           onClick={() => setTool(tool.id)} title={tool.label}>
-          {tool.icon}
+          <span className="tool-icon">{tool.icon}</span>
+          {expanded && <span className="tool-label">{tool.label}</span>}
         </button>
       ))}
 
       {activeTool === 'sketch-brush' && (
         <>
           <div className="tool-divider" />
-          {SKETCH_COLORS.map((c) => (
-            <button key={c.hex} className={`color-swatch ${activeSketchColor === c.hex ? 'active' : ''}`}
-              style={{ background: c.hex }} onClick={() => setActiveSketchColor(c.hex)} title={c.label} />
-          ))}
+          <div className="tool-subsection">
+            {expanded && <span className="subsection-label">Color</span>}
+            <div className="swatch-row">
+              {SKETCH_COLORS.map((c) => (
+                <button key={c.hex} className={`color-swatch ${activeSketchColor === c.hex ? 'active' : ''}`}
+                  style={{ background: c.hex }} onClick={() => setActiveSketchColor(c.hex)} title={c.label} />
+              ))}
+            </div>
+          </div>
+          <div className="tool-subsection">
+            {expanded && <span className="subsection-label">Brush</span>}
+            <input type="range" className="brush-slider" min={2} max={80} value={brushSize}
+              onChange={(e) => setBrushSize(Number(e.target.value))} title={`Brush: ${brushSize}px`} />
+            <span className="brush-size-label">{brushSize}px</span>
+          </div>
           <div className="tool-divider" />
           <button className="tool-btn" onClick={onClearSketch} title="Clear Sketch">
-            {'\uD83D\uDDD1\uFE0F'}
+            <span className="tool-icon">{'\uD83D\uDDD1\uFE0F'}</span>
+            {expanded && <span className="tool-label">Clear</span>}
           </button>
         </>
       )}
@@ -60,19 +81,26 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
       {activeTool === 'collision-polygon' && (
         <>
           <div className="tool-divider" />
-          {COLLISION_TYPES.map((ct) => (
-            <button key={ct.id} className={`collision-type-btn ${activeCollisionType === ct.id ? 'active' : ''}`}
-              style={{ borderColor: ct.color }} onClick={() => setActiveCollisionType(ct.id)} title={ct.label}>
-              <span style={{ color: ct.color }}>{ct.label[0]}</span>
-            </button>
-          ))}
+          <div className="tool-subsection">
+            {expanded && <span className="subsection-label">Type</span>}
+            {COLLISION_TYPES.map((ct) => (
+              <button key={ct.id} className={`collision-type-btn ${activeCollisionType === ct.id ? 'active' : ''}`}
+                style={{ borderColor: ct.color }} onClick={() => setActiveCollisionType(ct.id)} title={ct.label}>
+                <span style={{ color: ct.color }}>{expanded ? ct.label : ct.label[0]}</span>
+              </button>
+            ))}
+          </div>
           <div className="tool-divider" />
-          {SHAPE_TYPES.map((st) => (
-            <button key={st.id} className={`tool-btn ${collisionShapeType === st.id ? 'active' : ''}`}
-              onClick={() => setCollisionShapeType(st.id)} title={st.label}>
-              {st.icon}
-            </button>
-          ))}
+          <div className="tool-subsection">
+            {expanded && <span className="subsection-label">Shape</span>}
+            {SHAPE_TYPES.map((st) => (
+              <button key={st.id} className={`tool-btn ${collisionShapeType === st.id ? 'active' : ''}`}
+                onClick={() => setCollisionShapeType(st.id)} title={st.label}>
+                <span className="tool-icon">{st.icon}</span>
+                {expanded && <span className="tool-label">{st.label}</span>}
+              </button>
+            ))}
+          </div>
         </>
       )}
     </aside>

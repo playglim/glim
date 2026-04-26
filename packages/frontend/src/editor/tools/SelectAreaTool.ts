@@ -1,6 +1,6 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Text, Rectangle } from 'pixi.js';
 import { BaseTool, type ToolEvent } from './BaseTool.js';
-import { getRegionDimensions, type AspectRatioKey, type ImageSizeKey } from '@embers/shared';
+import { getRegionDimensions, type OutputSizeKey, type RegionScaleKey } from '@embers/shared';
 
 const BORDER_COLOR = 0xf59e0b;
 const CLOSE_BTN_RADIUS = 12;
@@ -8,11 +8,13 @@ const CLOSE_BTN_BG = 0x374151;
 const CLOSE_BTN_X_COLOR = 0xffffff;
 const DASH_LENGTH = 8;
 const GAP_LENGTH = 6;
+const SPINNER_RADIUS = 24;
+const SPINNER_COLOR = 0xf59e0b;
 
 export class SelectAreaTool extends BaseTool {
   private uiLayer: Container;
-  private getAspectRatio: () => AspectRatioKey;
-  private getImageSize: () => ImageSizeKey;
+  private getOutputSize: () => OutputSizeKey;
+  private getRegionScale: () => RegionScaleKey;
   private onSelected: (area: { x: number; y: number; width: number; height: number }) => void;
   private onCleared: () => void;
 
@@ -22,6 +24,15 @@ export class SelectAreaTool extends BaseTool {
   private sketchGraphics: Graphics | null = null;
   private dimensionsLabel: Text | null = null;
   private closeBtn: Container | null = null;
+
+  /** Spinner elements for generation loading state */
+  private spinnerContainer: Container | null = null;
+  private spinnerGraphics: Graphics | null = null;
+  private spinnerAngle = 0;
+  private spinnerTickerFn: (() => void) | null = null;
+
+  /** Whether the region is locked (during generation) */
+  private locked = false;
 
   /** Region world position and size */
   private regionX = 0;
@@ -40,15 +51,15 @@ export class SelectAreaTool extends BaseTool {
   constructor(
     editor: any,
     uiLayer: Container,
-    getAspectRatio: () => AspectRatioKey,
-    getImageSize: () => ImageSizeKey,
+    getOutputSize: () => OutputSizeKey,
+    getRegionScale: () => RegionScaleKey,
     onSelected: (area: { x: number; y: number; width: number; height: number }) => void,
     onCleared: () => void,
   ) {
     super(editor);
     this.uiLayer = uiLayer;
-    this.getAspectRatio = getAspectRatio;
-    this.getImageSize = getImageSize;
+    this.getOutputSize = getOutputSize;
+    this.getRegionScale = getRegionScale;
     this.onSelected = onSelected;
     this.onCleared = onCleared;
   }
@@ -65,10 +76,104 @@ export class SelectAreaTool extends BaseTool {
   }
 
   clearSketch(): void {
-    this.sketchGraphics?.clear();
+    if (!this.sketchGraphics) return;
+    this.sketchGraphics.removeChildren();
+    this.sketchGraphics.clear();
+  }
+
+  /** Export sketch as base64 PNG at exact region dimensions */
+  async exportSketchBase64(): Promise<string | undefined> {
+    if (!this.sketchGraphics || !this.regionContainer) return undefined;
+    if (this.sketchGraphics.children.length === 0) return undefined;
+
+    const app = this.editor.app;
+
+    // Generate a texture covering exactly the region area in sketchGraphics local space
+    const texture = app.renderer.generateTexture({
+      target: this.sketchGraphics,
+      frame: new Rectangle(0, 0, this.regionW, this.regionH),
+    });
+
+    const canvas = app.renderer.extract.canvas(texture) as HTMLCanvasElement;
+    texture.destroy(true);
+
+    const dataUrl = canvas.toDataURL('image/png');
+    return dataUrl.split(',')[1];
+  }
+
+  setLocked(locked: boolean): void {
+    this.locked = locked;
+    if (this.closeBtn) this.closeBtn.visible = !locked;
+    if (locked) {
+      this.showSpinner();
+    } else {
+      this.hideSpinner();
+    }
+  }
+
+  private showSpinner(): void {
+    if (!this.regionContainer || this.spinnerContainer) return;
+    this.spinnerContainer = new Container();
+    this.spinnerContainer.x = this.regionW / 2;
+    this.spinnerContainer.y = this.regionH / 2;
+
+    // Semi-transparent backdrop
+    const backdrop = new Graphics();
+    backdrop.rect(-this.regionW / 2, -this.regionH / 2, this.regionW, this.regionH)
+      .fill({ color: 0x000000, alpha: 0.3 });
+    this.spinnerContainer.addChild(backdrop);
+
+    // Spinner arc
+    this.spinnerGraphics = new Graphics();
+    this.drawSpinnerArc();
+    this.spinnerContainer.addChild(this.spinnerGraphics);
+
+    this.regionContainer.addChild(this.spinnerContainer);
+
+    // Animate
+    this.spinnerAngle = 0;
+    this.spinnerTickerFn = () => {
+      this.spinnerAngle += 0.08;
+      if (this.spinnerGraphics) {
+        this.spinnerGraphics.rotation = this.spinnerAngle;
+      }
+    };
+    this.editor.app.ticker.add(this.spinnerTickerFn);
+  }
+
+  private drawSpinnerArc(): void {
+    if (!this.spinnerGraphics) return;
+    this.spinnerGraphics.clear();
+    const r = SPINNER_RADIUS;
+    // Draw 270-degree arc
+    const startAngle = 0;
+    const endAngle = Math.PI * 1.5;
+    const segments = 32;
+    for (let i = 0; i < segments; i++) {
+      const a1 = startAngle + (endAngle - startAngle) * (i / segments);
+      const a2 = startAngle + (endAngle - startAngle) * ((i + 1) / segments);
+      this.spinnerGraphics.moveTo(Math.cos(a1) * r, Math.sin(a1) * r);
+      this.spinnerGraphics.lineTo(Math.cos(a2) * r, Math.sin(a2) * r);
+      this.spinnerGraphics.stroke({ color: SPINNER_COLOR, width: 3, alpha: 0.5 + 0.5 * (i / segments) });
+    }
+  }
+
+  private hideSpinner(): void {
+    if (this.spinnerTickerFn) {
+      this.editor.app.ticker.remove(this.spinnerTickerFn);
+      this.spinnerTickerFn = null;
+    }
+    if (this.spinnerContainer && this.regionContainer) {
+      this.regionContainer.removeChild(this.spinnerContainer);
+      this.spinnerContainer.destroy({ children: true });
+      this.spinnerContainer = null;
+      this.spinnerGraphics = null;
+    }
   }
 
   removeRegion(): void {
+    if (this.locked) return;
+    this.hideSpinner();
     if (this.regionContainer) {
       this.uiLayer.removeChild(this.regionContainer);
       this.regionContainer.destroy({ children: true });
@@ -101,15 +206,21 @@ export class SelectAreaTool extends BaseTool {
     if (e.button !== 0) return;
     this.handled = false;
 
+    // When locked (generating), absorb clicks inside the region but do nothing
+    if (this.locked && this.regionContainer && this.isInsideRegion(e.worldX, e.worldY)) {
+      this.handled = true;
+      return;
+    }
+
     // Check if clicking the close button
-    if (this.regionContainer && this.isOverCloseButton(e.worldX, e.worldY)) {
+    if (this.regionContainer && !this.locked && this.isOverCloseButton(e.worldX, e.worldY)) {
       this.removeRegion();
       this.handled = true;
       return;
     }
 
     // Check if clicking inside existing region -> start drag
-    if (this.regionContainer && this.isInsideRegion(e.worldX, e.worldY)) {
+    if (this.regionContainer && !this.locked && this.isInsideRegion(e.worldX, e.worldY)) {
       this.dragging = true;
       this.dragOffsetX = e.worldX - this.regionX;
       this.dragOffsetY = e.worldY - this.regionY;
@@ -169,9 +280,9 @@ export class SelectAreaTool extends BaseTool {
   // ---- internal ----
 
   private placeRegion(worldX: number, worldY: number): void {
-    const aspectRatio = this.getAspectRatio();
-    const imageSize = this.getImageSize();
-    const dims = getRegionDimensions(aspectRatio, imageSize);
+    const outputSize = this.getOutputSize();
+    const scale = this.getRegionScale();
+    const dims = getRegionDimensions(outputSize, scale);
 
     this.regionW = dims.width;
     this.regionH = dims.height;

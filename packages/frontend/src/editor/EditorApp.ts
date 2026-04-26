@@ -8,7 +8,7 @@ import { SketchBrushTool } from './tools/SketchBrushTool.js';
 import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
 import type { BaseTool } from './tools/BaseTool.js';
 import type { ToolType, CollisionShapeType } from '../stores/editor.store.js';
-import type { CollisionType, AspectRatioKey, ImageSizeKey } from '@embers/shared';
+import type { CollisionType, OutputSizeKey, RegionScaleKey } from '@embers/shared';
 
 export class EditorApp {
   readonly app: Application;
@@ -149,8 +149,9 @@ export class EditorApp {
 
   initLayers(
     getSketchColor: () => string,
-    getAspectRatio: () => AspectRatioKey,
-    getImageSize: () => ImageSizeKey,
+    getBrushSize: () => number,
+    getOutputSize: () => OutputSizeKey,
+    getRegionScale: () => RegionScaleKey,
     getCollisionType: () => CollisionType,
     getCollisionShapeType: () => CollisionShapeType,
     onAreaSelected: (area: { x: number; y: number; width: number; height: number }) => void,
@@ -165,12 +166,12 @@ export class EditorApp {
     this.collisionLayerManager.onShapeUpdate = onShapeUpdate;
 
     this.selectAreaTool = new SelectAreaTool(
-      this, this.uiLayer, getAspectRatio, getImageSize, onAreaSelected, onAreaCleared,
+      this, this.uiLayer, getOutputSize, getRegionScale, onAreaSelected, onAreaCleared,
     );
 
     this.tools.set('pan', new PanTool(this));
     this.tools.set('select-area', this.selectAreaTool);
-    this.tools.set('sketch-brush', new SketchBrushTool(this, this.selectAreaTool, getSketchColor));
+    this.tools.set('sketch-brush', new SketchBrushTool(this, this.selectAreaTool, getSketchColor, getBrushSize));
     this.tools.set('collision-polygon', new CollisionPolygonTool(
       this, this.uiLayer, this.collisionLayerManager, getCollisionType, getCollisionShapeType, onPolygonComplete,
     ));
@@ -189,6 +190,7 @@ export class EditorApp {
       const screenX = e.clientX - rect.left;
       const screenY = e.clientY - rect.top;
       const world = this.viewport.screenToWorld(screenX, screenY);
+
       const toolEvent = {
         screenX: e.clientX, screenY: e.clientY,
         worldX: world.x, worldY: world.y,
@@ -253,13 +255,41 @@ export class EditorApp {
     return this.selectAreaTool;
   }
 
+  async exportSketchBase64(): Promise<string | undefined> {
+    return this.selectAreaTool?.exportSketchBase64();
+  }
+
   setActiveTool(toolId: ToolType): void {
     this.activeTool?.onDeactivate?.();
     this.activeTool = this.tools.get(toolId) ?? null;
     this.activeTool?.onActivate?.();
+    this.collisionLayerManager?.setCloseButtonsVisible(toolId === 'collision-polygon');
+  }
+
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private currentLevelId: string | null = null;
+
+  refreshTiles(): void {
+    if (!this.currentLevelId) return;
+    const { width, height } = this.app.screen;
+    const bounds = this.viewport.getVisibleBounds(width, height);
+    this.tileLayerManager.updateVisibleTiles(this.currentLevelId, bounds);
+  }
+
+  refreshTilesDebounced(): void {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => this.refreshTiles(), 150);
+  }
+
+  setCurrentLevel(levelId: string | null): void {
+    if (this.currentLevelId === levelId) return;
+    this.currentLevelId = levelId;
+    this.tileLayerManager.clear();
+    if (levelId) this.refreshTiles();
   }
 
   destroy(): void {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
     this.app.destroy(true);
   }
 }

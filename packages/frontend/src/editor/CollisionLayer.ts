@@ -11,6 +11,7 @@ export interface CollisionShapeEntry {
 export class CollisionLayer {
   readonly container: Container;
   private shapes = new Map<string, CollisionShapeEntry>();
+  private _closeButtonsVisible = false;
 
   onShapeDelete?: (id: string) => void;
   onShapeUpdate?: (id: string, vertices: [number, number][]) => void;
@@ -25,6 +26,7 @@ export class CollisionLayer {
 
     const closeBtn = new Graphics();
     this.drawCloseButton(closeBtn, shape.vertices);
+    closeBtn.visible = this._closeButtonsVisible;
     this.container.addChild(closeBtn);
 
     this.shapes.set(shape.id, { graphics, closeBtn, data: shape });
@@ -85,6 +87,13 @@ export class CollisionLayer {
       }
     }
     return undefined;
+  }
+
+  setCloseButtonsVisible(visible: boolean): void {
+    this._closeButtonsVisible = visible;
+    for (const [, entry] of this.shapes) {
+      entry.closeBtn.visible = visible;
+    }
   }
 
   getShapes(): Map<string, CollisionShapeEntry> {

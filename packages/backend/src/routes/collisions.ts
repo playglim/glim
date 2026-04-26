@@ -43,7 +43,7 @@ export async function collisionRoutes(app: FastifyInstance) {
       metadata?: Record<string, unknown>;
     };
     const shape = await prisma.collisionShape.create({
-      data: { levelId, type, vertices, metadata: metadata ?? {} },
+      data: { levelId, type, vertices, metadata: (metadata ?? {}) as any },
     });
     return reply.status(201).send(shape);
   });
@@ -55,7 +55,7 @@ export async function collisionRoutes(app: FastifyInstance) {
       vertices?: [number, number][];
       metadata?: Record<string, unknown>;
     };
-    const shape = await prisma.collisionShape.update({ where: { id }, data });
+    const shape = await prisma.collisionShape.update({ where: { id }, data: data as any });
     return shape;
   });
 

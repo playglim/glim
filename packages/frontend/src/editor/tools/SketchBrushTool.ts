@@ -1,56 +1,65 @@
+import { Graphics } from 'pixi.js';
 import { BaseTool, type ToolEvent } from './BaseTool.js';
 import type { SelectAreaTool } from './SelectAreaTool.js';
 
 export class SketchBrushTool extends BaseTool {
   private drawing = false;
-  private currentStroke: { x: number; y: number }[] = [];
   private selectAreaTool: SelectAreaTool;
   private getColor: () => string;
+  private getBrushSize: () => number;
+  private currentPath: Graphics | null = null;
 
-  constructor(editor: any, selectAreaTool: SelectAreaTool, getColor: () => string) {
+  constructor(editor: any, selectAreaTool: SelectAreaTool, getColor: () => string, getBrushSize: () => number) {
     super(editor);
     this.selectAreaTool = selectAreaTool;
     this.getColor = getColor;
+    this.getBrushSize = getBrushSize;
   }
 
   onPointerDown(e: ToolEvent): void {
     if (e.button !== 0) return;
     const bounds = this.selectAreaTool.getRegionBounds();
-    if (!bounds) return; // No active region — do nothing
-    const clamped = this.clampToRegion(e.worldX, e.worldY, bounds);
+    if (!bounds) return;
+    const g = this.selectAreaTool.getSketchGraphics();
+    if (!g) return;
+
     this.drawing = true;
-    this.currentStroke = [clamped];
+    const clamped = this.clampToRegion(e.worldX, e.worldY, bounds);
+    const lx = clamped.x - bounds.x;
+    const ly = clamped.y - bounds.y;
+
+    // Start a new path as a child Graphics so each stroke is independent
+    this.currentPath = new Graphics();
+    g.addChild(this.currentPath);
+    const color = parseInt(this.getColor().replace('#', ''), 16);
+    const size = this.getBrushSize();
+    this.currentPath.moveTo(lx, ly);
+    // Draw a dot at the start point
+    this.currentPath.circle(lx, ly, size / 2).fill({ color, alpha: 1 });
+    this.currentPath.moveTo(lx, ly);
+    (this.currentPath as any)._strokeColor = color;
+    (this.currentPath as any)._strokeSize = size;
   }
 
   onPointerMove(e: ToolEvent): void {
-    if (!this.drawing) return;
+    if (!this.drawing || !this.currentPath) return;
     const bounds = this.selectAreaTool.getRegionBounds();
     if (!bounds) { this.drawing = false; return; }
 
     const clamped = this.clampToRegion(e.worldX, e.worldY, bounds);
-    this.currentStroke.push(clamped);
+    const lx = clamped.x - bounds.x;
+    const ly = clamped.y - bounds.y;
 
-    if (this.currentStroke.length >= 2) {
-      const last = this.currentStroke.slice(-2);
-      const g = this.selectAreaTool.getSketchGraphics();
-      if (g) {
-        const color = this.getColor();
-        const hexColor = parseInt(color.replace('#', ''), 16);
-        // Convert from world coords to local region coords
-        const localPoints = last.map((p) => ({
-          x: p.x - bounds.x,
-          y: p.y - bounds.y,
-        }));
-        g.moveTo(localPoints[0].x, localPoints[0].y);
-        g.lineTo(localPoints[1].x, localPoints[1].y);
-        g.stroke({ color: hexColor, width: 8, alpha: 0.6, cap: 'round', join: 'round' });
-      }
-    }
+    const color = (this.currentPath as any)._strokeColor;
+    const size = (this.currentPath as any)._strokeSize;
+    this.currentPath.lineTo(lx, ly);
+    this.currentPath.stroke({ color, width: size, alpha: 1, cap: 'round', join: 'round' });
+    this.currentPath.moveTo(lx, ly);
   }
 
   onPointerUp(): void {
     this.drawing = false;
-    this.currentStroke = [];
+    this.currentPath = null;
   }
 
   onActivate(): void {

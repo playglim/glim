@@ -2,9 +2,14 @@ import { Container, Sprite, Assets, Graphics, Texture } from 'pixi.js';
 import type { Tile } from '@embers/shared';
 import { api } from '../api/client.js';
 
+interface TileEntry {
+  sprite: Sprite;
+  data: Tile;
+}
+
 export class TileLayer {
   readonly container: Container;
-  private loadedTiles = new Map<string, Sprite>();
+  private loadedTiles = new Map<string, TileEntry>();
   private loadingTiles = new Set<string>();
   private margin = 500;
 
@@ -20,10 +25,10 @@ export class TileLayer {
     const tiles: Tile[] = await api.listTiles(levelId, expanded);
     const visibleIds = new Set(tiles.map((t) => t.id));
 
-    for (const [id, sprite] of this.loadedTiles) {
+    for (const [id, entry] of this.loadedTiles) {
       if (!visibleIds.has(id)) {
-        this.container.removeChild(sprite);
-        sprite.destroy();
+        this.container.removeChild(entry.sprite);
+        entry.sprite.destroy();
         this.loadedTiles.delete(id);
       }
     }
@@ -49,10 +54,19 @@ export class TileLayer {
         sprite.height = tile.height;
         sprite.zIndex = tile.zIndex;
         this.container.addChild(sprite);
-        this.loadedTiles.set(tile.id, sprite);
+
+        this.loadedTiles.set(tile.id, { sprite, data: tile });
       } catch { /* keep placeholder */ }
       finally { this.loadingTiles.delete(tile.id); }
     }
+  }
+
+  removeTile(id: string): void {
+    const entry = this.loadedTiles.get(id);
+    if (!entry) return;
+    this.container.removeChild(entry.sprite);
+    entry.sprite.destroy();
+    this.loadedTiles.delete(id);
   }
 
   addTileSprite(tile: Tile, texture: Texture): void {
@@ -62,11 +76,14 @@ export class TileLayer {
     sprite.height = tile.height;
     sprite.zIndex = tile.zIndex;
     this.container.addChild(sprite);
-    this.loadedTiles.set(tile.id, sprite);
+
+    this.loadedTiles.set(tile.id, { sprite, data: tile });
   }
 
   clear(): void {
-    for (const [, sprite] of this.loadedTiles) sprite.destroy();
+    for (const [, entry] of this.loadedTiles) {
+      entry.sprite.destroy();
+    }
     this.loadedTiles.clear();
     this.container.removeChildren();
   }

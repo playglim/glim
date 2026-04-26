@@ -24,11 +24,12 @@ export async function tileRoutes(app: FastifyInstance) {
     });
   });
 
-  app.get('/api/tiles/:id/image', async (request, reply) => {
+  app.get('/api/tiles/:id/image.png', async (request, reply) => {
     const { id } = request.params as { id: string };
     const tile = await prisma.tile.findUnique({ where: { id } });
     if (!tile) return reply.status(404).send({ error: 'Tile not found' });
-    return reply.status(200).send({ imageKey: tile.imageKey });
+    const imageBuffer = await app.storage.download(tile.imageKey);
+    return reply.type('image/png').send(imageBuffer);
   });
 
   app.delete('/api/tiles/:id', async (request, reply) => {

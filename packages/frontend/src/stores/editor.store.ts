@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import type { ImageSizeKey } from '@embers/shared';
 
 export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon';
 export type CollisionShapeType = 'polygon' | 'rectangle' | 'circle';
@@ -16,7 +15,7 @@ interface EditorState {
   activeCollisionType: 'WALL' | 'HAZARD' | 'WATER';
   collisionShapeType: CollisionShapeType;
   layerVisibility: Record<string, boolean>;
-  imageSize: ImageSizeKey;
+  brushSize: number;
 
   setTool: (tool: ToolType) => void;
   setZoom: (zoom: number) => void;
@@ -27,7 +26,15 @@ interface EditorState {
   setActiveCollisionType: (type: 'WALL' | 'HAZARD' | 'WATER') => void;
   setCollisionShapeType: (type: CollisionShapeType) => void;
   toggleLayerVisibility: (layer: string) => void;
-  setImageSize: (size: ImageSizeKey) => void;
+  setBrushSize: (size: number) => void;
+  refreshTiles: () => void;
+  setRefreshTiles: (fn: () => void) => void;
+  exportSketch: () => Promise<string | undefined>;
+  setExportSketch: (fn: () => Promise<string | undefined>) => void;
+  clearSketch: () => void;
+  setClearSketch: (fn: () => void) => void;
+  leftToolbarExpanded: boolean;
+  toggleLeftToolbar: () => void;
 }
 
 export const useEditorStore = create<EditorState>()((set) => ({
@@ -40,7 +47,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   activeCollisionType: 'WALL',
   collisionShapeType: 'polygon',
   layerVisibility: { tiles: true, collision: true },
-  imageSize: '1K' as ImageSizeKey,
+  brushSize: 8,
 
   setTool: (tool) => set({ activeTool: tool }),
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(5, zoom)) }),
@@ -54,5 +61,13 @@ export const useEditorStore = create<EditorState>()((set) => ({
     set((state) => ({
       layerVisibility: { ...state.layerVisibility, [layer]: !state.layerVisibility[layer] },
     })),
-  setImageSize: (imageSize) => set({ imageSize }),
+  setBrushSize: (brushSize) => set({ brushSize }),
+  refreshTiles: () => {},
+  setRefreshTiles: (fn) => set({ refreshTiles: fn }),
+  exportSketch: async () => undefined,
+  setExportSketch: (fn) => set({ exportSketch: fn }),
+  clearSketch: () => {},
+  setClearSketch: (fn) => set({ clearSketch: fn }),
+  leftToolbarExpanded: true,
+  toggleLeftToolbar: () => set((s) => ({ leftToolbarExpanded: !s.leftToolbarExpanded })),
 }));
