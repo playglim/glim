@@ -1,11 +1,11 @@
 import * as Phaser from 'phaser';
-import { fetchLevel, tileImageUrl, type LevelWithRelations } from '../api.js';
+import { tileImageUrl, type LevelWithRelations } from '../api.js';
 import { CharacterBinding } from './character-binding.js';
 import { MultiplayerBinding, type RemotePlayerSnapshot } from './multiplayer-binding.js';
 
 export class GameScene extends Phaser.Scene {
   private levelId: string;
-  private level?: LevelWithRelations;
+  private level: LevelWithRelations;
   private bgLayer?: Phaser.GameObjects.Container;
   private gameLayer?: Phaser.GameObjects.Container;
   private fgLayer?: Phaser.GameObjects.Container;
@@ -13,25 +13,19 @@ export class GameScene extends Phaser.Scene {
   private multiplayer?: MultiplayerBinding;
   private remoteGhosts = new Map<string, { rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }>();
 
-  constructor(levelId: string) {
+  constructor(level: LevelWithRelations) {
     super('GameScene');
-    this.levelId = levelId;
+    this.levelId = level.id;
+    this.level = level;
   }
 
-  async preload() {
-    this.level = await fetchLevel(this.levelId);
+  preload() {
     for (const tile of this.level.tiles) {
       this.load.image(`tile-${tile.id}`, tileImageUrl(tile.id));
     }
-    return new Promise<void>((resolve) => {
-      this.load.once('complete', () => resolve());
-      this.load.start();
-    });
   }
 
   create() {
-    if (!this.level) return;
-
     this.bgLayer = this.add.container(0, 0);
     this.gameLayer = this.add.container(0, 0);
     this.fgLayer = this.add.container(0, 0);
