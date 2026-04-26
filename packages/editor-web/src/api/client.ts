@@ -57,6 +57,7 @@ export const api = {
   generateImage: (data: {
     levelId: string; x: number; y: number; width: number; height: number;
     prompt: string; sketchImage?: string; outputSize: string;
+    layer?: 'BACKGROUND' | 'GAME' | 'FOREGROUND';
   }) =>
     request<{ tileId: string; imageUrl: string }>('/generate/image', { method: 'POST', body: JSON.stringify(data) }),
   previewFinalPrompt: (data: {

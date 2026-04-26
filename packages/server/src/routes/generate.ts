@@ -155,9 +155,10 @@ export async function generateRoutes(app: FastifyInstance) {
       },
     },
   }, async (request, reply) => {
-    const { levelId, x, y, width, height, prompt, sketchImage, outputSize } = request.body as {
+    const { levelId, x, y, width, height, prompt, sketchImage, outputSize, layer } = request.body as {
       levelId: string; x: number; y: number; width: number; height: number;
       prompt: string; sketchImage?: string; outputSize: string;
+      layer?: 'BACKGROUND' | 'GAME' | 'FOREGROUND';
     };
 
     // 1. Find overlapping tiles
@@ -245,7 +246,12 @@ export async function generateRoutes(app: FastifyInstance) {
     // 8. Save tile
     const maxZIndex = await prisma.tile.aggregate({ where: { levelId }, _max: { zIndex: true } });
     const tile = await prisma.tile.create({
-      data: { levelId, x, y, width, height, imageKey, prompt: finalPrompt, zIndex: (maxZIndex._max.zIndex ?? -1) + 1 },
+      data: {
+        levelId, x, y, width, height, imageKey,
+        prompt: finalPrompt,
+        layer: layer ?? 'GAME',
+        zIndex: (maxZIndex._max.zIndex ?? -1) + 1,
+      },
     });
 
     return reply.status(201).send({ tileId: tile.id, imageUrl: `/api/tiles/${tile.id}/image` });

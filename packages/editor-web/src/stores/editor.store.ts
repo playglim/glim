@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { TileLayer } from '@playglim/shared';
 
 export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon' | 'place-spawn';
 export type CollisionShapeType = 'polygon' | 'rectangle' | 'circle';
@@ -16,6 +17,7 @@ interface EditorState {
   collisionShapeType: CollisionShapeType;
   layerVisibility: Record<string, boolean>;
   brushSize: number;
+  activeTileLayer: TileLayer;
 
   setTool: (tool: ToolType) => void;
   setZoom: (zoom: number) => void;
@@ -27,6 +29,7 @@ interface EditorState {
   setCollisionShapeType: (type: CollisionShapeType) => void;
   toggleLayerVisibility: (layer: string) => void;
   setBrushSize: (size: number) => void;
+  setActiveTileLayer: (layer: TileLayer) => void;
   refreshTiles: () => void;
   setRefreshTiles: (fn: () => void) => void;
   exportSketch: () => Promise<string | undefined>;
@@ -48,6 +51,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
   collisionShapeType: 'polygon',
   layerVisibility: { tiles: true, collision: true },
   brushSize: 8,
+  activeTileLayer: 'GAME' as TileLayer,
 
   setTool: (tool) => set({ activeTool: tool }),
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(5, zoom)) }),
@@ -62,6 +66,7 @@ export const useEditorStore = create<EditorState>()((set) => ({
       layerVisibility: { ...state.layerVisibility, [layer]: !state.layerVisibility[layer] },
     })),
   setBrushSize: (brushSize) => set({ brushSize }),
+  setActiveTileLayer: (activeTileLayer) => set({ activeTileLayer }),
   refreshTiles: () => {},
   setRefreshTiles: (fn) => set({ refreshTiles: fn }),
   exportSketch: async () => undefined,

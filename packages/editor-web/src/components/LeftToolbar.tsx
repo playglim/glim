@@ -1,5 +1,11 @@
 import { useEditorStore, type ToolType, type CollisionShapeType } from '../stores/editor.store.js';
-import { SKETCH_COLORS } from '@playglim/shared';
+import { SKETCH_COLORS, type TileLayer } from '@playglim/shared';
+
+const LAYERS: { id: TileLayer; label: string }[] = [
+  { id: 'BACKGROUND', label: 'BG' },
+  { id: 'GAME', label: 'Game' },
+  { id: 'FOREGROUND', label: 'FG' },
+];
 
 const TOOLS: { id: ToolType; icon: string; label: string }[] = [
   { id: 'pan', icon: '\u270B', label: 'Pan' },
@@ -39,12 +45,26 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const setCollisionShapeType = useEditorStore((s) => s.setCollisionShapeType);
   const expanded = useEditorStore((s) => s.leftToolbarExpanded);
   const toggleExpanded = useEditorStore((s) => s.toggleLeftToolbar);
+  const activeTileLayer = useEditorStore((s) => s.activeTileLayer);
+  const setActiveTileLayer = useEditorStore((s) => s.setActiveTileLayer);
 
   return (
     <aside className={`left-toolbar ${expanded ? 'expanded' : 'collapsed'}`}>
       <button className="toolbar-toggle" onClick={toggleExpanded} title={expanded ? 'Collapse' : 'Expand'}>
         {expanded ? '\u00AB' : '\u00BB'}
       </button>
+
+      <div className="layer-switcher">
+        {LAYERS.map((l) => (
+          <button key={l.id}
+            className={`layer-btn ${activeTileLayer === l.id ? "active" : ""}`}
+            onClick={() => setActiveTileLayer(l.id)}
+            title={`New tiles will go to layer: ${l.id}`}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <div className="tool-divider" />
 
       {TOOLS.map((tool) => (
         <button key={tool.id} className={`tool-btn ${activeTool === tool.id ? 'active' : ''}`}
