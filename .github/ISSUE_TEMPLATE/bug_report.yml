@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work
+labels: ["bug"]
+body:
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence describing the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: What did you do? What did you see?
+      placeholder: |
+        1. Open the editor
+        2. Click X
+        3. Saw Y instead of expected Z
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, Glim commit hash if known.
+      placeholder: "Chrome 130 on macOS 14, Glim @ 8ddc4ae"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Anything from the browser console or server logs that might be relevant.
+    validations:
+      required: false
