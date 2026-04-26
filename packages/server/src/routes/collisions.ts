@@ -29,7 +29,7 @@ export async function collisionRoutes(app: FastifyInstance) {
         type: 'object',
         required: ['type', 'vertices'],
         properties: {
-          type: { type: 'string', enum: ['WALL', 'HAZARD', 'WATER'] },
+          type: { type: 'string', enum: ['WALL', 'HAZARD', 'WATER', 'EXIT'] },
           vertices: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
           metadata: { type: 'object' },
         },
@@ -38,7 +38,7 @@ export async function collisionRoutes(app: FastifyInstance) {
   }, async (request, reply) => {
     const { levelId } = request.params as { levelId: string };
     const { type, vertices, metadata } = request.body as {
-      type: 'WALL' | 'HAZARD' | 'WATER';
+      type: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT';
       vertices: [number, number][];
       metadata?: Record<string, unknown>;
     };
@@ -51,7 +51,7 @@ export async function collisionRoutes(app: FastifyInstance) {
   app.patch('/api/collisions/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
     const data = request.body as {
-      type?: 'WALL' | 'HAZARD' | 'WATER';
+      type?: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT';
       vertices?: [number, number][];
       metadata?: Record<string, unknown>;
     };
