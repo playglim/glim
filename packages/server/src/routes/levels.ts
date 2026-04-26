@@ -1,4 +1,6 @@
 import type { FastifyInstance } from 'fastify';
+import { fileToLevel } from '@playglim/shared';
+import { randomUUID } from 'node:crypto';
 
 export async function levelRoutes(app: FastifyInstance) {
   const prisma = app.prisma;
@@ -61,5 +63,50 @@ export async function levelRoutes(app: FastifyInstance) {
       .header('Content-Type', 'application/zip')
       .header('Content-Disposition', `attachment; filename="${slug}.glim"`)
       .send(bundle);
+  });
+
+  app.post('/api/levels/import-url', async (request, reply) => {
+    const body = request.body as { url?: string } | undefined;
+    const url = body?.url;
+    if (!url || typeof url !== 'string') {
+      return reply.code(400).send({ error: 'url is required' });
+    }
+
+    let bundle: Buffer;
+    try {
+      bundle = await app.glimBundle.fetchFromUrl(url);
+    } catch (e) {
+      return reply.code(400).send({ error: (e as Error).message });
+    }
+
+    let parsed;
+    try {
+      parsed = await app.glimBundle.readAndValidate(bundle);
+    } catch (e) {
+      return reply.code(400).send({ error: (e as Error).message });
+    }
+
+    const keyMap = new Map<string, string>();
+    for (const [imageRef, bytes] of parsed.assets.entries()) {
+      const newKey = `imported-${randomUUID()}-${imageRef.replace(/[^a-z0-9]/gi, '-')}`;
+      await app.storage.upload(newKey, bytes);
+      keyMap.set(imageRef, newKey);
+    }
+
+    const inputs = fileToLevel(parsed.file, (ref) => keyMap.get(ref) ?? ref);
+
+    const created = await prisma.level.create({
+      data: {
+        ...inputs.level,
+        tiles: { create: inputs.tiles },
+        collisionShapes: { create: inputs.collisionShapes.map((c) => ({
+          type: c.type,
+          vertices: c.vertices as unknown as object,
+          metadata: c.metadata as unknown as object,
+        })) },
+      },
+    });
+
+    return reply.code(201).send({ levelId: created.id });
   });
 }
