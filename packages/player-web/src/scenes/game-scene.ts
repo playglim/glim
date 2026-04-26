@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { fetchLevel, tileImageUrl, type LevelWithRelations } from '../api.js';
+import { CharacterBinding } from './character-binding.js';
 
 export class GameScene extends Phaser.Scene {
   private levelId: string;
@@ -7,6 +8,7 @@ export class GameScene extends Phaser.Scene {
   private bgLayer?: Phaser.GameObjects.Container;
   private gameLayer?: Phaser.GameObjects.Container;
   private fgLayer?: Phaser.GameObjects.Container;
+  character?: CharacterBinding;
 
   constructor(levelId: string) {
     super('GameScene');
@@ -26,6 +28,7 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     if (!this.level) return;
+
     this.bgLayer = this.add.container(0, 0);
     this.gameLayer = this.add.container(0, 0);
     this.fgLayer = this.add.container(0, 0);
@@ -43,9 +46,51 @@ export class GameScene extends Phaser.Scene {
       layer.add(img);
     }
 
-    this.cameras.main.centerOn(this.level.spawnX, this.level.spawnY);
+    const walls = this.physics.add.staticGroup();
+    const hazards = this.physics.add.staticGroup();
+    const exits = this.physics.add.staticGroup();
+    for (const cs of this.level.collisionShapes) {
+      const verts = cs.vertices as [number, number][];
+      const xs = verts.map((v) => v[0]);
+      const ys = verts.map((v) => v[1]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const w = Math.max(1, maxX - minX);
+      const h = Math.max(1, maxY - minY);
+      const cx = minX + w / 2, cy = minY + h / 2;
+      const rect = this.add.rectangle(cx, cy, w, h, 0, 0);
+      const target = cs.type === 'WALL' ? walls : cs.type === 'EXIT' ? exits : hazards;
+      this.physics.add.existing(rect, true);
+      target.add(rect);
+    }
+
+    this.character = new CharacterBinding(this, this.level.spawnX, this.level.spawnY);
+
+    this.physics.add.collider(this.character.body, walls);
+    this.physics.add.overlap(this.character.body, hazards, () => {
+      if (this.character && this.character.state.status === 'alive') {
+        this.character.markDead();
+        this.time.delayedCall(500, () => this.character?.respawn());
+      }
+    });
+    this.physics.add.overlap(this.character.body, exits, () => {
+      if (this.character && this.character.state.status === 'alive') {
+        this.character.markWon();
+        this.showWinModal();
+      }
+    });
+
+    this.cameras.main.startFollow(this.character.body, true, 0.1, 0.1);
 
     const msg = document.getElementById('message');
-    if (msg) msg.textContent = `Loaded ${this.level.name} — ${this.level.tiles.length} tiles`;
+    if (msg) msg.textContent = `${this.level.name} — Arrows/WASD to move, Space to jump, R to restart`;
+  }
+
+  update(_t: number, dt: number) {
+    if (this.character) this.character.update(dt / 1000);
+  }
+
+  private showWinModal() {
+    setTimeout(() => alert('You win!'), 50);
   }
 }
