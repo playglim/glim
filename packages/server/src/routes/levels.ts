@@ -46,8 +46,23 @@ export async function levelRoutes(app: FastifyInstance) {
 
   app.patch('/api/levels/:id', async (request, reply) => {
     const { id } = request.params as { id: string };
-    const data = request.body as { name?: string; stylePrompt?: string; themePrompt?: string };
-    const level = await prisma.level.update({ where: { id }, data });
+    const data = request.body as {
+      name?: string;
+      stylePrompt?: string;
+      themePrompt?: string;
+      authorName?: string;
+      spawnX?: number;
+      spawnY?: number;
+      publishedAt?: string | null;
+    };
+    const level = await prisma.level.update({
+      where: { id },
+      data: {
+        ...data,
+        publishedAt: data.publishedAt === null ? null
+          : data.publishedAt ? new Date(data.publishedAt) : undefined,
+      },
+    });
     return level;
   });
 

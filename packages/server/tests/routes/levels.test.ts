@@ -59,6 +59,23 @@ describe('Level routes', () => {
     expect(res.json().stylePrompt).toBe('old style');
   });
 
+  it('PATCH /api/levels/:id accepts spawn coordinates and authorName', async () => {
+    const createRes = await app.inject({
+      method: 'POST', url: '/api/levels',
+      payload: { name: 'Spawn Test' },
+    });
+    const { id } = createRes.json();
+    const res = await app.inject({
+      method: 'PATCH', url: `/api/levels/${id}`,
+      payload: { spawnX: 100, spawnY: 200, authorName: 'alice' },
+    });
+    expect(res.statusCode).toBe(200);
+    const updated = res.json();
+    expect(updated.spawnX).toBe(100);
+    expect(updated.spawnY).toBe(200);
+    expect(updated.authorName).toBe('alice');
+  });
+
   it('DELETE /api/levels/:id deletes a level', async () => {
     const createRes = await app.inject({
       method: 'POST', url: '/api/levels',
