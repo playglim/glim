@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: embers
+      POSTGRES_DB: glim
     ports:
       - "5433:5432"
     volumes:
@@ -32,19 +32,19 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
+  server:
     build:
       context: .
-      dockerfile: packages/backend/Dockerfile
+      dockerfile: packages/server/Dockerfile
     ports:
       - "3001:3001"
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/embers
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/glim
       MINIO_ENDPOINT: minio
       MINIO_PORT: "9000"
       MINIO_ACCESS_KEY: minioadmin
       MINIO_SECRET_KEY: minioadmin
-      MINIO_BUCKET: embers-tiles
+      MINIO_BUCKET: glim-tiles
       SETTINGS_ENCRYPTION_KEY: "${SETTINGS_ENCRYPTION_KEY:?SETTINGS_ENCRYPTION_KEY is required - generate with openssl rand -base64 32}"
       PORT: "3001"
     depends_on:
@@ -53,14 +53,14 @@ services:
       minio:
         condition: service_healthy
 
-  frontend:
+  editor-web:
     build:
       context: .
-      dockerfile: packages/frontend/Dockerfile
+      dockerfile: packages/editor-web/Dockerfile
     ports:
       - "8080:80"
     depends_on:
-      - backend
+      - server
 
 volumes:
   pgdata:
