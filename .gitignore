@@ -5,5 +5,4 @@ dist/
 *.log
 .superpowers/
 *.tsbuildinfo
-*.tsbuildinfo
 packages/server/src/generated/
