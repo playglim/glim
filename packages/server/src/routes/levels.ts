@@ -9,6 +9,21 @@ export async function levelRoutes(app: FastifyInstance) {
     return prisma.level.findMany({ orderBy: { createdAt: 'desc' } });
   });
 
+  app.get('/api/levels/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const level = await prisma.level.findUnique({
+      where: { id },
+      include: {
+        tiles: { orderBy: [{ layer: 'asc' }, { zIndex: 'asc' }] },
+        collisionShapes: true,
+      },
+    });
+    if (!level) {
+      return reply.code(404).send({ error: 'Level not found' });
+    }
+    return level;
+  });
+
   app.post('/api/levels', {
     schema: {
       body: {

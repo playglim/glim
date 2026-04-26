@@ -29,7 +29,10 @@ export async function tileRoutes(app: FastifyInstance) {
     const tile = await prisma.tile.findUnique({ where: { id } });
     if (!tile) return reply.status(404).send({ error: 'Tile not found' });
     const imageBuffer = await app.storage.download(tile.imageKey);
-    return reply.type('image/png').send(imageBuffer);
+    return reply
+      .type('image/png')
+      .header('Cache-Control', 'public, max-age=31536000, immutable')
+      .send(imageBuffer);
   });
 
   app.delete('/api/tiles/:id', async (request, reply) => {
