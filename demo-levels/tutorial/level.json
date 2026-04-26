@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "name": "Tutorial",
+  "author": "Glim",
+  "stylePrompt": "",
+  "themePrompt": "",
+  "spawn": { "x": -200, "y": 0 },
+  "tiles": [],
+  "collisionShapes": [
+    { "type": "WALL", "vertices": [[-400, 100], [400, 100], [400, 150], [-400, 150]] },
+    { "type": "HAZARD", "vertices": [[0, 80], [40, 80], [20, 100]] },
+    { "type": "EXIT", "vertices": [[300, 50], [380, 50], [380, 100], [300, 100]] }
+  ]
+}

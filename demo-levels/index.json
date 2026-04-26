@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "demos": [
+    {
+      "id": "tutorial",
+      "name": "Tutorial",
+      "author": "Glim",
+      "description": "A flat platform with one spike to jump over and an exit on the right. No tiles, just geometry.",
+      "url": "https://raw.githubusercontent.com/playglim/demo-levels/main/tutorial.glim"
+    }
+  ]
+}
