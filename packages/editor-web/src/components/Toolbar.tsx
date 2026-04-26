@@ -11,7 +11,7 @@ export function Toolbar() {
 
   return (
     <header className="top-toolbar">
-      <span className="brand">Embers of Life</span>
+      <span className="brand">Glim</span>
       <span className="separator">|</span>
       <span>{currentLevel?.name ?? 'No level selected'}</span>
       <span style={{ flex: 1 }} />
