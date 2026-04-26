@@ -12,6 +12,7 @@ const COLLISION_TYPES = [
   { id: 'WALL' as const, color: '#22c55e', label: 'Wall' },
   { id: 'HAZARD' as const, color: '#ef4444', label: 'Hazard' },
   { id: 'WATER' as const, color: '#3b82f6', label: 'Water' },
+  { id: 'EXIT' as const, color: '#facc15', label: 'Exit' },
 ];
 
 const SHAPE_TYPES: { id: CollisionShapeType; icon: string; label: string }[] = [

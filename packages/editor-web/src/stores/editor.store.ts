@@ -12,7 +12,7 @@ interface EditorState {
   cursorWorldY: number;
   selectedArea: { x: number; y: number; width: number; height: number } | null;
   activeSketchColor: string;
-  activeCollisionType: 'WALL' | 'HAZARD' | 'WATER';
+  activeCollisionType: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT';
   collisionShapeType: CollisionShapeType;
   layerVisibility: Record<string, boolean>;
   brushSize: number;
@@ -23,7 +23,7 @@ interface EditorState {
   setCursorWorld: (x: number, y: number) => void;
   setSelectedArea: (area: EditorState['selectedArea']) => void;
   setActiveSketchColor: (color: string) => void;
-  setActiveCollisionType: (type: 'WALL' | 'HAZARD' | 'WATER') => void;
+  setActiveCollisionType: (type: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT') => void;
   setCollisionShapeType: (type: CollisionShapeType) => void;
   toggleLayerVisibility: (layer: string) => void;
   setBrushSize: (size: number) => void;
