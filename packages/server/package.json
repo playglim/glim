@@ -19,12 +19,12 @@
     "dotenv": "^16",
     "fastify": "^5",
     "minio": "^8",
-    "sharp": "^0.33"
+    "prisma": "^6",
+    "sharp": "^0.33",
+    "tsx": "^4"
   },
   "devDependencies": {
     "@types/node": "^25.5.2",
-    "prisma": "^6",
-    "tsx": "^4",
     "typescript": "^5.7",
     "vite": "^6.4.2",
     "vitest": "^3"
