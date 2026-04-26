@@ -1,3 +1,7 @@
-// @playglim/game-core — game logic: character controller, entities, win conditions.
-// Framework-agnostic, runs in browser AND in node.
-export {};
+export {
+  spawn, tick, die, win,
+  DEFAULT_CHARACTER_CONFIG,
+} from './character.js';
+export type {
+  CharacterState, CharacterInput, CharacterConfig,
+} from './character.js';
