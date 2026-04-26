@@ -1,4 +1,4 @@
-export type CollisionType = 'WALL' | 'HAZARD' | 'WATER';
+export type CollisionType = 'WALL' | 'HAZARD' | 'WATER' | 'EXIT';
 
 export interface CollisionShape {
   id: string;

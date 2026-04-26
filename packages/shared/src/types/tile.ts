@@ -1,3 +1,5 @@
+export type TileLayer = 'BACKGROUND' | 'GAME' | 'FOREGROUND';
+
 export interface Tile {
   id: string;
   levelId: string;
@@ -7,6 +9,7 @@ export interface Tile {
   height: number;
   imageKey: string;
   prompt: string;
+  layer: TileLayer;
   zIndex: number;
   createdAt: Date;
 }

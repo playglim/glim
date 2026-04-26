@@ -1,5 +1,5 @@
 export type { Level } from './types/level.js';
-export type { Tile } from './types/tile.js';
+export type { Tile, TileLayer } from './types/tile.js';
 export type { CollisionShape, CollisionType } from './types/collision-shape.js';
 
 export type { CreateLevelDto, UpdateLevelDto } from './dto/levels.js';
