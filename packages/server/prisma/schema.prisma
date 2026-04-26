@@ -11,9 +11,14 @@ datasource db {
 model Level {
   id              String           @id @default(uuid())
   name            String
-  stylePrompt     String           @db.Text @default("")
-  themePrompt     String           @db.Text @default("")
+  authorName      String           @default("anonymous")
+  stylePrompt     String           @default("") @db.Text
+  themePrompt     String           @default("") @db.Text
+  spawnX          Float            @default(0)
+  spawnY          Float            @default(0)
+  publishedAt     DateTime?
   createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
   tiles           Tile[]
   collisionShapes CollisionShape[]
 }
@@ -22,20 +27,28 @@ enum CollisionType {
   WALL
   HAZARD
   WATER
+  EXIT
+}
+
+enum TileLayer {
+  BACKGROUND
+  GAME
+  FOREGROUND
 }
 
 model Tile {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   levelId   String
   x         Float
   y         Float
   width     Int
   height    Int
   imageKey  String
-  prompt    String   @db.Text
-  zIndex    Int      @default(0)
-  createdAt DateTime @default(now())
-  level     Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  prompt    String    @db.Text
+  layer     TileLayer @default(GAME)
+  zIndex    Int       @default(0)
+  createdAt DateTime  @default(now())
+  level     Level     @relation(fields: [levelId], references: [id], onDelete: Cascade)
 }
 
 model CollisionShape {
