@@ -361,3 +361,48 @@
 .active-select select { padding: 4px 6px; }
 .supported-sizes { grid-column: 1 / -1; color: #888; font-size: 12px; }
 .settings-btn { font-size: 20px; background: transparent; border: 1px solid #444; padding: 4px 10px; border-radius: 4px; cursor: pointer; margin-left: 8px; }
+
+/* Layer switcher (BG / GAME / FG) — sits at top of LeftToolbar */
+.layer-switcher {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: #131a23;
+  border-radius: 4px;
+}
+.collapsed .layer-switcher { flex-direction: column; align-self: center; }
+.layer-btn {
+  flex: 1;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 0 6px;
+}
+.collapsed .layer-btn { width: 28px; padding: 0; }
+.layer-btn:hover { background: #2a3544; color: #e2e8f0; }
+.layer-btn.active { background: #3b7ddd; color: #fff; }
+
+/* Top-bar action buttons (Play, Export, Import URL, Demos) */
+.toolbar-action {
+  height: 30px;
+  padding: 0 12px;
+  background: #2a3544;
+  color: #e2e8f0;
+  border: 1px solid #3a4554;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  font-family: inherit;
+}
+.toolbar-action:hover { background: #3a4554; color: #fff; }
+.toolbar-action:disabled { opacity: 0.5; cursor: not-allowed; }
