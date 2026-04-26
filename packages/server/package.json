@@ -12,6 +12,7 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.59",
     "@ai-sdk/openai": "^3.0.53",
+    "@colyseus/core": "^0.17.42",
     "@colyseus/schema": "^4.0.20",
     "@colyseus/ws-transport": "^0.17.13",
     "@fastify/cors": "^11",

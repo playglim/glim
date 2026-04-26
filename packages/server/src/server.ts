@@ -9,6 +9,9 @@ import { StorageService } from './services/storage.service.js';
 import { AiFactory } from './ai/factory.js';
 import { ImageComposerService } from './services/image-composer.service.js';
 import { GlimBundleService } from './services/glim-bundle.service.js';
+import { Server as ColyseusServer } from '@colyseus/core';
+import { WebSocketTransport } from '@colyseus/ws-transport';
+import { GameRoom } from './multiplayer/game-room.js';
 import { generateRoutes } from './routes/generate.js';
 import { settingsRoutes } from './routes/settings.js';
 
@@ -53,5 +56,11 @@ process.on('SIGTERM', shutdown);
 // Start
 await app.listen({ port: config.port, host: '0.0.0.0' });
 console.log(`Server running on http://localhost:${config.port}`);
+
+const gameServer = new ColyseusServer({
+  transport: new WebSocketTransport({ server: app.server }),
+});
+gameServer.define('game', GameRoom);
+console.log(`Multiplayer rooms attached to ${config.port} (Colyseus)`);
 
 export { app, prisma };
