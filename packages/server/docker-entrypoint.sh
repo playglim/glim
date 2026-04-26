@@ -3,8 +3,8 @@ set -e
 
 echo "Running Prisma migrations..."
 cd packages/server
-npx prisma migrate deploy
+pnpm exec prisma migrate deploy
 cd /app
 
 echo "Starting backend server..."
-exec npx --workspace=@playglim/server tsx src/server.ts
+exec pnpm --filter @playglim/server exec tsx src/server.ts
