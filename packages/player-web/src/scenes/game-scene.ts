@@ -91,6 +91,28 @@ export class GameScene extends Phaser.Scene {
   }
 
   private showWinModal() {
-    setTimeout(() => alert('You win!'), 50);
+    const modal = document.getElementById('modal');
+    const title = document.getElementById('modal-title');
+    const replay = document.getElementById('btn-replay');
+    const edit = document.getElementById('btn-edit');
+    if (!modal || !title || !replay || !edit) return;
+
+    title.textContent = 'You win!';
+    modal.classList.add('show');
+
+    const onReplay = () => {
+      modal.classList.remove('show');
+      replay.removeEventListener('click', onReplay);
+      edit.removeEventListener('click', onEdit);
+      this.character?.respawn();
+    };
+    const onEdit = () => {
+      modal.classList.remove('show');
+      replay.removeEventListener('click', onReplay);
+      edit.removeEventListener('click', onEdit);
+      window.location.reload();
+    };
+    replay.addEventListener('click', onReplay);
+    edit.addEventListener('click', onEdit);
   }
 }
