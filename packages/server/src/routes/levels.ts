@@ -39,4 +39,27 @@ export async function levelRoutes(app: FastifyInstance) {
     await prisma.level.delete({ where: { id } });
     return reply.status(204).send();
   });
+
+  app.get('/api/levels/:id/export', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const level = await prisma.level.findUnique({
+      where: { id },
+      include: { tiles: { orderBy: { zIndex: 'asc' } }, collisionShapes: true },
+    });
+    if (!level) {
+      return reply.code(404).send({ error: 'Level not found' });
+    }
+
+    const bundle = await app.glimBundle.export({
+      level,
+      tiles: level.tiles,
+      collisionShapes: level.collisionShapes as unknown as Parameters<typeof app.glimBundle.export>[0]['collisionShapes'],
+    });
+
+    const slug = level.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'level';
+    return reply
+      .header('Content-Type', 'application/zip')
+      .header('Content-Disposition', `attachment; filename="${slug}.glim"`)
+      .send(bundle);
+  });
 }

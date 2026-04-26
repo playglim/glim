@@ -8,6 +8,7 @@ import { collisionRoutes } from './routes/collisions.js';
 import { StorageService } from './services/storage.service.js';
 import { AiFactory } from './ai/factory.js';
 import { ImageComposerService } from './services/image-composer.service.js';
+import { GlimBundleService } from './services/glim-bundle.service.js';
 import { generateRoutes } from './routes/generate.js';
 import { settingsRoutes } from './routes/settings.js';
 
@@ -28,6 +29,9 @@ app.decorate('aiFactory', aiFactory);
 
 const imageComposer = new ImageComposerService();
 app.decorate('imageComposer', imageComposer);
+
+const glimBundle = new GlimBundleService(storage);
+app.decorate('glimBundle', glimBundle);
 
 await app.register(levelRoutes);
 await app.register(tileRoutes);
