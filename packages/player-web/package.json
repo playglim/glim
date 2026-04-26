@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@playglim/game-core": "workspace:*",
+    "@playglim/shared": "workspace:*",
+    "phaser": "^4.0.0"
+  },
   "devDependencies": {
     "typescript": "^5.7",
     "vite": "^6"
