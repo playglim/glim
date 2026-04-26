@@ -1,5 +1,24 @@
-// @playglim/player-web — game runtime. Phaser 4 setup added in Plan #3.
-const app = document.getElementById('app');
-if (app) {
-  app.textContent = 'Glim player runtime — coming soon.';
+import * as Phaser from 'phaser';
+import { GameScene } from './scenes/game-scene.js';
+
+const params = new URLSearchParams(window.location.search);
+const levelId = params.get('levelId');
+
+const msg = document.getElementById('message');
+
+if (!levelId) {
+  if (msg) msg.textContent = 'Add ?levelId=<id> to the URL.';
+} else {
+  if (msg) msg.textContent = `Loading level ${levelId}...`;
+  new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'app',
+    backgroundColor: '#1a1a2e',
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      width: '100%',
+      height: '100%',
+    },
+    scene: new GameScene(levelId),
+  });
 }
