@@ -12,18 +12,21 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.59",
     "@ai-sdk/openai": "^3.0.53",
-    "@playglim/shared": "workspace:*",
     "@fastify/cors": "^11",
+    "@playglim/shared": "workspace:*",
     "@prisma/client": "^6",
     "ai": "^6.0.151",
     "dotenv": "^16",
     "fastify": "^5",
+    "jszip": "^3.10.1",
     "minio": "^8",
     "prisma": "^6",
     "sharp": "^0.33",
-    "tsx": "^4"
+    "tsx": "^4",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@types/jszip": "^3.4.1",
     "@types/node": "^25.5.2",
     "typescript": "^5.7",
     "vite": "^6.4.2",
