@@ -6,6 +6,7 @@ const TOOLS: { id: ToolType; icon: string; label: string }[] = [
   { id: 'select-area', icon: '\u2B12', label: 'Select Area' },
   { id: 'sketch-brush', icon: '\uD83D\uDD8C\uFE0F', label: 'Sketch Brush' },
   { id: 'collision-polygon', icon: '\uD83D\uDCD0', label: 'Collision' },
+  { id: 'place-spawn', icon: '\uD83D\uDCCD', label: 'Place Spawn' },
 ];
 
 const COLLISION_TYPES = [

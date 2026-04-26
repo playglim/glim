@@ -6,6 +6,7 @@ import { PanTool } from './tools/PanTool.js';
 import { SelectAreaTool } from './tools/SelectAreaTool.js';
 import { SketchBrushTool } from './tools/SketchBrushTool.js';
 import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
+import { PlaceSpawnTool } from './tools/PlaceSpawnTool.js';
 import type { BaseTool } from './tools/BaseTool.js';
 import type { ToolType, CollisionShapeType } from '../stores/editor.store.js';
 import type { CollisionType, OutputSizeKey, RegionScaleKey } from '@playglim/shared';
@@ -22,6 +23,7 @@ export class EditorApp {
 
   tileLayerManager!: TileLayer;
   collisionLayerManager!: CollisionLayer;
+  private spawnMarker?: Graphics;
 
   private tools = new Map<string, BaseTool>();
   private activeTool: BaseTool | null = null;
@@ -175,6 +177,7 @@ export class EditorApp {
     this.tools.set('collision-polygon', new CollisionPolygonTool(
       this, this.uiLayer, this.collisionLayerManager, getCollisionType, getCollisionShapeType, onPolygonComplete,
     ));
+    this.tools.set('place-spawn', new PlaceSpawnTool(this));
 
     const canvas = this.app.canvas;
 
@@ -286,6 +289,19 @@ export class EditorApp {
     this.currentLevelId = levelId;
     this.tileLayerManager.clear();
     if (levelId) this.refreshTiles();
+  }
+
+  renderSpawnMarker(x: number, y: number): void {
+    if (!this.spawnMarker) {
+      this.spawnMarker = new Graphics();
+      this.spawnMarker.zIndex = 3;
+      this.uiLayer.addChild(this.spawnMarker);
+    }
+    this.spawnMarker.clear();
+    this.spawnMarker.circle(0, 0, 12).fill({ color: 0xfacc15, alpha: 0.85 }).stroke({ color: 0xffffff, width: 2 });
+    this.spawnMarker.moveTo(-16, 0).lineTo(16, 0).stroke({ color: 0xffffff, width: 1 });
+    this.spawnMarker.moveTo(0, -16).lineTo(0, 16).stroke({ color: 0xffffff, width: 1 });
+    this.spawnMarker.position.set(x, y);
   }
 
   destroy(): void {

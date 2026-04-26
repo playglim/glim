@@ -20,8 +20,16 @@ export const api = {
   listLevels: () => request<any[]>('/levels'),
   createLevel: (data: { name: string; stylePrompt?: string; themePrompt?: string }) =>
     request<any>('/levels', { method: 'POST', body: JSON.stringify(data) }),
-  updateLevel: (id: string, data: { name?: string; stylePrompt?: string; themePrompt?: string }) =>
+  updateLevel: (id: string, data: {
+    name?: string; stylePrompt?: string; themePrompt?: string;
+    authorName?: string; spawnX?: number; spawnY?: number;
+  }) =>
     request<any>(`/levels/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  exportLevelUrl: (id: string) => `${BASE}/levels/${id}/export`,
+  importLevelFromUrl: (url: string) =>
+    request<{ levelId: string }>('/levels/import-url', {
+      method: 'POST', body: JSON.stringify({ url }),
+    }),
   deleteLevel: (id: string) => request<void>(`/levels/${id}`, { method: 'DELETE' }),
 
   // Tiles

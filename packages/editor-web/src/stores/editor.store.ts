@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon';
+export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon' | 'place-spawn';
 export type CollisionShapeType = 'polygon' | 'rectangle' | 'circle';
 
 interface EditorState {
