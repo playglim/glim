@@ -30,6 +30,17 @@ export const api = {
     request<{ levelId: string }>('/levels/import-url', {
       method: 'POST', body: JSON.stringify({ url }),
     }),
+  fetchDemoIndex: async (indexUrl: string): Promise<{
+    version: number;
+    demos: Array<{
+      id: string; name: string; author: string;
+      description: string; url: string;
+    }>;
+  }> => {
+    const res = await fetch(indexUrl);
+    if (!res.ok) throw new Error(`Failed to load demo index: HTTP ${res.status}`);
+    return res.json();
+  },
   deleteLevel: (id: string) => request<void>(`/levels/${id}`, { method: 'DELETE' }),
 
   // Tiles
