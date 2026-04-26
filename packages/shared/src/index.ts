@@ -3,6 +3,8 @@ export type { Tile, TileLayer } from './types/tile.js';
 export type { CollisionShape, CollisionType } from './types/collision-shape.js';
 export type { LevelFile, TileFile, CollisionShapeFile } from './types/level-file.js';
 export { levelFileSchema, LEVEL_FILE_VERSION } from './types/level-file.js';
+export { levelToFile, fileToLevel } from './converters/level-converter.js';
+export type { LevelInputs } from './converters/level-converter.js';
 
 export type { CreateLevelDto, UpdateLevelDto } from './dto/levels.js';
 export type { CreateCollisionDto, UpdateCollisionDto } from './dto/collisions.js';
