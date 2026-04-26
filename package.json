@@ -1,7 +1,7 @@
 {
   "name": "embers-of-life",
   "private": true,
-  "workspaces": ["packages/*"],
+  "packageManager": "pnpm@10.23.0",
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
@@ -11,5 +11,14 @@
   "devDependencies": {
     "turbo": "^2",
     "typescript": "^5.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma",
+      "sharp"
+    ]
   }
 }
