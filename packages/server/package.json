@@ -1,0 +1,32 @@
+{
+  "name": "@playglim/server",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/server.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^3.0.59",
+    "@ai-sdk/openai": "^3.0.53",
+    "@playglim/shared": "workspace:*",
+    "@fastify/cors": "^11",
+    "@prisma/client": "^6",
+    "ai": "^6.0.151",
+    "dotenv": "^16",
+    "fastify": "^5",
+    "minio": "^8",
+    "sharp": "^0.33"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.2",
+    "prisma": "^6",
+    "tsx": "^4",
+    "typescript": "^5.7",
+    "vite": "^6.4.2",
+    "vitest": "^3"
+  }
+}

@@ -1,0 +1,295 @@
+import { Application, Container, Graphics } from 'pixi.js';
+import { Viewport } from './Viewport.js';
+import { TileLayer } from './TileLayer.js';
+import { CollisionLayer } from './CollisionLayer.js';
+import { PanTool } from './tools/PanTool.js';
+import { SelectAreaTool } from './tools/SelectAreaTool.js';
+import { SketchBrushTool } from './tools/SketchBrushTool.js';
+import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
+import type { BaseTool } from './tools/BaseTool.js';
+import type { ToolType, CollisionShapeType } from '../stores/editor.store.js';
+import type { CollisionType, OutputSizeKey, RegionScaleKey } from '@playglim/shared';
+
+export class EditorApp {
+  readonly app: Application;
+  readonly viewport: Viewport;
+
+  readonly tileLayer: Container;
+  readonly collisionLayer: Container;
+  readonly uiLayer: Container;
+
+  private gridGraphics: Graphics;
+
+  tileLayerManager!: TileLayer;
+  collisionLayerManager!: CollisionLayer;
+
+  private tools = new Map<string, BaseTool>();
+  private activeTool: BaseTool | null = null;
+
+  constructor() {
+    this.app = new Application();
+    this.viewport = new Viewport();
+
+    this.tileLayer = new Container();
+    this.tileLayer.zIndex = 0;
+    this.collisionLayer = new Container();
+    this.collisionLayer.zIndex = 1;
+    this.uiLayer = new Container();
+    this.uiLayer.zIndex = 2;
+
+    this.gridGraphics = new Graphics();
+  }
+
+  async init(container: HTMLElement): Promise<void> {
+    await this.app.init({
+      background: '#131a23',
+      resizeTo: container,
+      antialias: true,
+      eventFeatures: {
+        move: true,
+        click: true,
+        wheel: true,
+        globalMove: true,
+      },
+    });
+
+    container.appendChild(this.app.canvas);
+
+    this.viewport.container.addChild(this.tileLayer);
+    this.viewport.container.addChild(this.collisionLayer);
+    this.viewport.container.addChild(this.uiLayer);
+    this.app.stage.addChild(this.viewport.container);
+
+    this.drawGrid();
+    this.viewport.container.addChildAt(this.gridGraphics, 0);
+
+    this.setupInput();
+  }
+
+  private drawGrid(): void {
+    this.gridGraphics.clear();
+    const gridSize = 40;
+    const extent = 10000;
+    for (let x = -extent; x <= extent; x += gridSize) {
+      for (let y = -extent; y <= extent; y += gridSize) {
+        this.gridGraphics.circle(x, y, 1).fill({ color: 0x222e3c });
+      }
+    }
+  }
+
+  isPanning = false;
+  private lastPointerX = 0;
+  private lastPointerY = 0;
+  private spaceDown = false;
+
+  private setupInput(): void {
+    const canvas = this.app.canvas;
+
+    // Wheel zoom
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      this.viewport.setZoom(this.viewport.zoom * zoomFactor, screenX, screenY);
+      this.onViewportChange?.();
+    }, { passive: false });
+
+    // Middle mouse or space+drag pan
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button === 1 || (e.button === 0 && this.spaceDown)) {
+        this.isPanning = true;
+        this.lastPointerX = e.clientX;
+        this.lastPointerY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (this.isPanning) {
+        const dx = e.clientX - this.lastPointerX;
+        const dy = e.clientY - this.lastPointerY;
+        this.viewport.pan(dx, dy);
+        this.lastPointerX = e.clientX;
+        this.lastPointerY = e.clientY;
+        this.onViewportChange?.();
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+      this.onCursorMove?.(world.x, world.y);
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      this.isPanning = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        this.spaceDown = true;
+        canvas.style.cursor = 'grab';
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        this.spaceDown = false;
+        canvas.style.cursor = 'default';
+      }
+    });
+  }
+
+  onViewportChange?: () => void;
+  onCursorMove?: (worldX: number, worldY: number) => void;
+
+  private selectAreaTool!: SelectAreaTool;
+
+  initLayers(
+    getSketchColor: () => string,
+    getBrushSize: () => number,
+    getOutputSize: () => OutputSizeKey,
+    getRegionScale: () => RegionScaleKey,
+    getCollisionType: () => CollisionType,
+    getCollisionShapeType: () => CollisionShapeType,
+    onAreaSelected: (area: { x: number; y: number; width: number; height: number }) => void,
+    onAreaCleared: () => void,
+    onPolygonComplete: (type: CollisionType, vertices: [number, number][]) => void,
+    onShapeDelete: (id: string) => void,
+    onShapeUpdate: (id: string, vertices: [number, number][]) => void,
+  ): void {
+    this.tileLayerManager = new TileLayer(this.tileLayer);
+    this.collisionLayerManager = new CollisionLayer(this.collisionLayer);
+    this.collisionLayerManager.onShapeDelete = onShapeDelete;
+    this.collisionLayerManager.onShapeUpdate = onShapeUpdate;
+
+    this.selectAreaTool = new SelectAreaTool(
+      this, this.uiLayer, getOutputSize, getRegionScale, onAreaSelected, onAreaCleared,
+    );
+
+    this.tools.set('pan', new PanTool(this));
+    this.tools.set('select-area', this.selectAreaTool);
+    this.tools.set('sketch-brush', new SketchBrushTool(this, this.selectAreaTool, getSketchColor, getBrushSize));
+    this.tools.set('collision-polygon', new CollisionPolygonTool(
+      this, this.uiLayer, this.collisionLayerManager, getCollisionType, getCollisionShapeType, onPolygonComplete,
+    ));
+
+    const canvas = this.app.canvas;
+
+    /** Whether fallback-panning is active (click outside region in select-area mode) */
+    let fallbackPanning = false;
+    let fallbackLastX = 0;
+    let fallbackLastY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (this.isPanning) return;
+      if (e.button === 1) return;
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+
+      const toolEvent = {
+        screenX: e.clientX, screenY: e.clientY,
+        worldX: world.x, worldY: world.y,
+        button: e.button, originalEvent: e,
+      };
+      this.activeTool?.onPointerDown?.(toolEvent);
+
+      // If select-area tool didn't handle it (click outside region), start panning
+      if (this.activeTool === this.selectAreaTool && !this.selectAreaTool.didHandle()) {
+        fallbackPanning = true;
+        fallbackLastX = e.clientX;
+        fallbackLastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (this.isPanning) return;
+
+      if (fallbackPanning) {
+        const dx = e.clientX - fallbackLastX;
+        const dy = e.clientY - fallbackLastY;
+        this.viewport.pan(dx, dy);
+        fallbackLastX = e.clientX;
+        fallbackLastY = e.clientY;
+        this.onViewportChange?.();
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+      this.activeTool?.onPointerMove?.({
+        screenX: e.clientX, screenY: e.clientY,
+        worldX: world.x, worldY: world.y,
+        button: e.button, originalEvent: e,
+      });
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (fallbackPanning) {
+        fallbackPanning = false;
+        canvas.style.cursor = 'crosshair';
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const screenX = e.clientX - rect.left;
+      const screenY = e.clientY - rect.top;
+      const world = this.viewport.screenToWorld(screenX, screenY);
+      this.activeTool?.onPointerUp?.({
+        screenX: e.clientX, screenY: e.clientY,
+        worldX: world.x, worldY: world.y,
+        button: e.button, originalEvent: e,
+      });
+    });
+  }
+
+  getSelectAreaTool(): SelectAreaTool {
+    return this.selectAreaTool;
+  }
+
+  async exportSketchBase64(): Promise<string | undefined> {
+    return this.selectAreaTool?.exportSketchBase64();
+  }
+
+  setActiveTool(toolId: ToolType): void {
+    this.activeTool?.onDeactivate?.();
+    this.activeTool = this.tools.get(toolId) ?? null;
+    this.activeTool?.onActivate?.();
+    this.collisionLayerManager?.setCloseButtonsVisible(toolId === 'collision-polygon');
+  }
+
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private currentLevelId: string | null = null;
+
+  refreshTiles(): void {
+    if (!this.currentLevelId) return;
+    const { width, height } = this.app.screen;
+    const bounds = this.viewport.getVisibleBounds(width, height);
+    this.tileLayerManager.updateVisibleTiles(this.currentLevelId, bounds);
+  }
+
+  refreshTilesDebounced(): void {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => this.refreshTiles(), 150);
+  }
+
+  setCurrentLevel(levelId: string | null): void {
+    if (this.currentLevelId === levelId) return;
+    this.currentLevelId = levelId;
+    this.tileLayerManager.clear();
+    if (levelId) this.refreshTiles();
+  }
+
+  destroy(): void {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+    this.app.destroy(true);
+  }
+}
