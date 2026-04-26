@@ -12,10 +12,13 @@
   "dependencies": {
     "@ai-sdk/google": "^3.0.59",
     "@ai-sdk/openai": "^3.0.53",
+    "@colyseus/schema": "^4.0.20",
+    "@colyseus/ws-transport": "^0.17.13",
     "@fastify/cors": "^11",
     "@playglim/shared": "workspace:*",
     "@prisma/client": "^6",
     "ai": "^6.0.151",
+    "colyseus": "^0.17.10",
     "dotenv": "^16",
     "fastify": "^5",
     "jszip": "^3.10.1",
