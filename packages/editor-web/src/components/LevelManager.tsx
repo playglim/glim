@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLevelStore } from '../stores/level.store.js';
+import { useUiStore } from '../stores/ui.store.js';
 
 export function LevelManager() {
   const levels = useLevelStore((s) => s.levels);
@@ -8,7 +9,10 @@ export function LevelManager() {
   const selectLevel = useLevelStore((s) => s.selectLevel);
   const createLevel = useLevelStore((s) => s.createLevel);
 
-  const [showNewLevel, setShowNewLevel] = useState(false);
+  const showNewLevel = useUiStore((s) => s.showNewLevel);
+  const setShowNewLevel = useUiStore((s) => s.setShowNewLevel);
+  const showToast = useUiStore((s) => s.showToast);
+
   const [newLevelName, setNewLevelName] = useState('');
   const [isCreatingLevel, setIsCreatingLevel] = useState(false);
 
@@ -20,9 +24,11 @@ export function LevelManager() {
     if (!newLevelName.trim()) return;
     setIsCreatingLevel(true);
     try {
-      await createLevel(newLevelName.trim());
+      const name = newLevelName.trim();
+      await createLevel(name);
       setNewLevelName('');
       setShowNewLevel(false);
+      showToast(`Created level: ${name}`);
     } finally {
       setIsCreatingLevel(false);
     }
@@ -30,7 +36,6 @@ export function LevelManager() {
 
   return (
     <div className="project-manager">
-      {/* Level row */}
       <div className="pm-row">
         <span className="pm-label">Level:</span>
         {levels.length > 0 ? (
@@ -42,7 +47,7 @@ export function LevelManager() {
               if (l) selectLevel(l);
             }}
           >
-            {!currentLevel && <option value="">— select —</option>}
+            {!currentLevel && <option value="">Select a level</option>}
             {levels.map((l) => (
               <option key={l.id} value={l.id}>{l.name}</option>
             ))}
@@ -50,7 +55,7 @@ export function LevelManager() {
         ) : (
           <span className="pm-empty">No levels</span>
         )}
-        <button className="pm-new-btn" onClick={() => setShowNewLevel((v) => !v)}>
+        <button className="pm-new-btn" onClick={() => setShowNewLevel(!showNewLevel)}>
           {showNewLevel ? 'Cancel' : '+ New'}
         </button>
       </div>
@@ -63,13 +68,15 @@ export function LevelManager() {
             value={newLevelName}
             onChange={(e) => setNewLevelName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleCreateLevel()}
+            autoFocus
+            data-tour="level-name-input"
           />
           <button
             className="pm-create-btn"
             onClick={handleCreateLevel}
             disabled={isCreatingLevel || !newLevelName.trim()}
           >
-            {isCreatingLevel ? 'Creating...' : 'Create Level'}
+            {isCreatingLevel ? 'Creating...' : 'Create level'}
           </button>
         </div>
       )}

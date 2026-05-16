@@ -10,16 +10,17 @@
   },
   "dependencies": {
     "@playglim/shared": "workspace:*",
+    "driver.js": "^1.4.0",
+    "pixi.js": "^8",
     "react": "^19",
     "react-dom": "^19",
-    "pixi.js": "^8",
     "zustand": "^5"
   },
   "devDependencies": {
-    "typescript": "^5.7",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4",
+    "typescript": "^5.7",
     "vite": "^6"
   }
 }
