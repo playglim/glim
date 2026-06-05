@@ -48,6 +48,11 @@ COPY --from=build /app/packages/shared/src/ packages/shared/src/
 COPY --from=build /app/packages/server/src/ packages/server/src/
 COPY --from=build /app/packages/server/prisma/ packages/server/prisma/
 
+# tsx reads experimentalDecorators / emitDecoratorMetadata from tsconfig at runtime;
+# without these files, decorators emit in TC39 mode and break @colyseus/schema.
+COPY --from=build /app/tsconfig.base.json ./
+COPY --from=build /app/packages/server/tsconfig.json packages/server/
+
 EXPOSE 3001
 
 # Entrypoint script handles migration + start

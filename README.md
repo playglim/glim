@@ -18,7 +18,15 @@ echo "SETTINGS_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .env
 docker compose up -d
 ```
 
-Open http://localhost:8080 in a browser. Click "Demos" in the top toolbar to import a sample level. Click "Play" to launch the player.
+Open http://localhost:5173 in a browser. Click "Demos" in the top toolbar to import a sample level. Click "Play" to launch the player.
+
+This runs the development stack (hot reload, source bind-mounted). For a production deployment with prebuilt images:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+Then open http://localhost:8088.
 
 To create new levels, configure your AI provider keys in the Settings panel (gear icon, top-right). Glim ships with no default keys — you bring your own.
 

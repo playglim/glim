@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: glim
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -24,8 +24,8 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "9100:9000"
+      - "9101:9001"
     volumes:
       - miniodata:/data
     healthcheck:
@@ -33,36 +33,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-
-  server:
-    build:
-      context: .
-      dockerfile: packages/server/Dockerfile
-    ports:
-      - "3001:3001"
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/glim
-      MINIO_ENDPOINT: minio
-      MINIO_PORT: "9000"
-      MINIO_ACCESS_KEY: minioadmin
-      MINIO_SECRET_KEY: minioadmin
-      MINIO_BUCKET: glim-tiles
-      SETTINGS_ENCRYPTION_KEY: "${SETTINGS_ENCRYPTION_KEY:?SETTINGS_ENCRYPTION_KEY is required - generate with openssl rand -base64 32}"
-      PORT: "3001"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
-
-  editor-web:
-    build:
-      context: .
-      dockerfile: packages/editor-web/Dockerfile
-    ports:
-      - "8080:80"
-    depends_on:
-      - server
 
 volumes:
   pgdata:
