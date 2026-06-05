@@ -1,5 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 import { useEditorStore, type ToolType, type CollisionShapeType } from '../stores/editor.store.js';
+import { useLevelStore } from '../stores/level.store.js';
 import { SKETCH_COLORS, type TileLayer } from '@playglim/shared';
 import {
   PanIcon, SelectAreaIcon, SketchBrushIcon, CollisionIcon, PlaceSpawnIcon, ClearIcon,
@@ -54,9 +55,11 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const toggleExpanded = useEditorStore((s) => s.toggleLeftToolbar);
   const activeTileLayer = useEditorStore((s) => s.activeTileLayer);
   const setActiveTileLayer = useEditorStore((s) => s.setActiveTileLayer);
+  const hasLevel = useLevelStore((s) => Boolean(s.currentLevel));
 
   return (
-    <aside className={`left-toolbar ${expanded ? 'expanded' : 'collapsed'}`}
+    <aside className={`left-toolbar ${expanded ? 'expanded' : 'collapsed'}${hasLevel ? '' : ' is-disabled'}`}
+      inert={!hasLevel}
       aria-label="Editor tools">
       <button className="toolbar-toggle" onClick={toggleExpanded}
         title={expanded ? 'Collapse toolbar' : 'Expand toolbar'}

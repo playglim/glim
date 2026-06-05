@@ -123,6 +123,12 @@
   flex-shrink: 0;
 }
 
+/* Panels that are meaningless without a level (inert blocks interaction). */
+.is-disabled {
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
 .toolbar-info {
   color: var(--text-muted);
   font-size: 11px;

@@ -180,6 +180,7 @@ export function App() {
       }
 
       if (inField) return;
+      if (!useLevelStore.getState().currentLevel) return;
 
       const idx = '12345'.indexOf(e.key);
       if (idx >= 0) {
