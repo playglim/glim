@@ -29,19 +29,21 @@ export function AspectRatioSelector() {
 
   return (
     <div className="aspect-ratio-selector">
-      <label className="prompt-label" style={{ color: '#64748b' }}>Aspect Ratio</label>
-      <div className="ratio-buttons">
+      <label className="prompt-label">Aspect Ratio</label>
+      <div className="ratio-buttons" role="group" aria-label="Aspect ratio">
         {visibleSizeKeys.map((key) => (
           <button key={key} className={`ratio-btn ${outputSize === key ? 'active' : ''}`}
-            onClick={() => setOutputSize(key)}>{OUTPUT_SIZES[key].label}</button>
+            onClick={() => setOutputSize(key)}
+            aria-pressed={outputSize === key}>{OUTPUT_SIZES[key].label}</button>
         ))}
       </div>
 
-      <label className="prompt-label" style={{ color: '#64748b', marginTop: 8 }}>Region Size</label>
-      <div className="ratio-buttons">
+      <label className="prompt-label region-size-label">Region Size</label>
+      <div className="ratio-buttons" role="group" aria-label="Region size">
         {scaleKeys.map((key) => (
           <button key={key} className={`ratio-btn ${regionScale === key ? 'active' : ''}`}
-            onClick={() => setRegionScale(key)}>{REGION_SCALES[key].label}</button>
+            onClick={() => setRegionScale(key)}
+            aria-pressed={regionScale === key}>{REGION_SCALES[key].label}</button>
         ))}
       </div>
     </div>

@@ -134,7 +134,7 @@ export class CollisionLayer {
     const r = 10;
 
     // Circle background
-    g.circle(cx, cy, r).fill({ color: 0xcc0000, alpha: 0.85 });
+    g.circle(cx, cy, r).fill({ color: 0xdc2626, alpha: 0.85 });
     // X lines
     const s = 4;
     g.moveTo(cx - s, cy - s).lineTo(cx + s, cy + s).stroke({ color: 0xffffff, width: 2 });

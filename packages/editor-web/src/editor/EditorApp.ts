@@ -27,6 +27,7 @@ export class EditorApp {
 
   private tools = new Map<string, BaseTool>();
   private activeTool: BaseTool | null = null;
+  private initialized = false;
 
   constructor() {
     this.app = new Application();
@@ -66,6 +67,7 @@ export class EditorApp {
     this.viewport.container.addChildAt(this.gridGraphics, 0);
 
     this.setupInput();
+    this.initialized = true;
   }
 
   private drawGrid(): void {
@@ -306,6 +308,6 @@ export class EditorApp {
 
   destroy(): void {
     if (this.refreshTimer) clearTimeout(this.refreshTimer);
-    this.app.destroy(true);
+    if (this.initialized) this.app.destroy(true);
   }
 }

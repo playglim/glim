@@ -5,7 +5,7 @@ import { LayerPanel } from './LayerPanel.js';
 
 export function SidePanel() {
   return (
-    <aside className="side-panel">
+    <aside className="side-panel" aria-label="Level properties">
       <LevelManager />
       <hr className="panel-divider" />
       <PromptEditor />

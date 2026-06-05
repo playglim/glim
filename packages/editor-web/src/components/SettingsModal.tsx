@@ -10,8 +10,8 @@ interface Props {
 
 export function SettingsModal({ open, onClose }: Props) {
   const {
-    providers, credentials, active, loaded,
-    fetchAll, saveCredential, removeCredential, setActive,
+    providers, credentials, active, loaded, error,
+    fetchAll, saveCredential, removeCredential, setActive, clearError,
   } = useSettingsStore();
 
   useEffect(() => {
@@ -22,11 +22,16 @@ export function SettingsModal({ open, onClose }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title"
+        onClick={(e) => e.stopPropagation()}>
         <header className="modal-header">
-          <h2>Settings</h2>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <h2 id="settings-modal-title">Settings</h2>
+          <button className="modal-close" onClick={onClose} aria-label="Close settings">×</button>
         </header>
+
+        {error && (
+          <p className="modal-error" onClick={clearError} role="alert">{error}</p>
+        )}
 
         <section>
           <h3>API Credentials</h3>

@@ -4,7 +4,7 @@ import { getRegionDimensions, type OutputSizeKey, type RegionScaleKey } from '@p
 
 const BORDER_COLOR = 0xf59e0b;
 const CLOSE_BTN_RADIUS = 12;
-const CLOSE_BTN_BG = 0x374151;
+const CLOSE_BTN_BG = 0x222e3c;
 const CLOSE_BTN_X_COLOR = 0xffffff;
 const DASH_LENGTH = 8;
 const GAP_LENGTH = 6;

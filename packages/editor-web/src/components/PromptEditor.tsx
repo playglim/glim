@@ -47,10 +47,12 @@ export function PromptEditor() {
 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handlePreview = async () => {
     if (!selectedArea || !currentLevel) return;
     setIsLoadingPreview(true);
+    setError(null);
     try {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       const sketchImage = await exportSketch();
@@ -61,6 +63,8 @@ export function PromptEditor() {
         sketchImage,
       });
       setPreviewUrl(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Preview failed.');
     } finally {
       setIsLoadingPreview(false);
     }
@@ -68,6 +72,7 @@ export function PromptEditor() {
 
   const handleGenerate = async () => {
     if (!selectedArea || !currentLevel) return;
+    setError(null);
     const sketchImage = await exportSketch();
     try {
       await generateImage({
@@ -85,42 +90,57 @@ export function PromptEditor() {
         openSettings();
         return;
       }
-      throw err;
+      setError(err instanceof Error ? err.message : 'Generation failed.');
     }
   };
 
   const isBusy = phase !== 'idle';
   const generateLabel = phase === 'processing-prompt' ? 'Processing prompt...'
     : phase === 'generating-image' ? 'Generating image...'
-    : '🚀 Generate image';
+    : 'Generate';
 
   if (!currentLevel) return null;
 
+  const blocker = !ready ? 'no-key' : !selectedArea ? 'no-area' : null;
+
   return (
     <div className="prompt-editor">
+      {blocker === 'no-key' && (
+        <p className="workflow-hint">
+          Add an AI provider key in{' '}
+          <button type="button" className="workflow-hint-link" onClick={openSettings}>Settings</button>
+          {' '}to enable Generate. Demos work without a key.
+        </p>
+      )}
+      {blocker === 'no-area' && (
+        <p className="workflow-hint">
+          Pick the Select Area tool (press 2) and drag a region on the canvas to start.
+        </p>
+      )}
+
       <div className="prompt-section">
-        <label className="prompt-label" style={{ color: '#3b7ddd' }}>Style</label>
+        <label className="prompt-label">Style</label>
         <textarea className="prompt-textarea" value={currentLevel.stylePrompt ?? ''}
           onChange={(e) => handleStyleChange(e.target.value)}
           placeholder="Describe the visual style..." rows={3} />
       </div>
 
       <div className="prompt-section">
-        <label className="prompt-label" style={{ color: '#10b981' }}>Theme</label>
+        <label className="prompt-label">Theme</label>
         <textarea className="prompt-textarea" value={currentLevel.themePrompt ?? ''}
           onChange={(e) => handleThemeChange(e.target.value)}
           placeholder="Describe the biome / environment..." rows={3} />
       </div>
 
       <div className="prompt-section">
-        <label className="prompt-label" style={{ color: '#06b6d4' }}>Scene</label>
+        <label className="prompt-label">Scene</label>
         <textarea className="prompt-textarea" value={userDescription}
           onChange={(e) => setUserDescription(e.target.value)}
           placeholder="Describe the specific scene to generate..." rows={4} />
       </div>
 
-      <div className="prompt-section">
-        <label className="prompt-label" style={{ color: '#a78bfa' }}>Sketch Color Meanings</label>
+      <details className="prompt-section sketch-meanings">
+        <summary className="sketch-meanings-summary">Sketch Color Meanings <span className="sketch-meanings-hint">(advanced)</span></summary>
         {SKETCH_COLORS.map((c) => (
           <div key={c.hex} className="color-map-row">
             <span className="color-map-swatch" style={{ background: c.hex }} />
@@ -130,19 +150,20 @@ export function PromptEditor() {
               placeholder={c.label} />
           </div>
         ))}
-      </div>
+      </details>
 
       <button className="prompt-btn generate-btn" onClick={handleGenerate}
         disabled={!userDescription || !selectedArea || isBusy || !currentLevel || !ready}
-        title={!ready ? 'Configure an AI provider in Settings' : undefined}>
+        title={!ready ? 'Configure an AI provider in Settings' : undefined}
+        aria-live="polite">
         {generateLabel}
       </button>
+      {error && <p className="prompt-error" role="alert">{error}</p>}
 
       {processedPrompt && (
         <div className="prompt-section">
-          <label className="prompt-label" style={{ color: '#f59e0b' }}>Processed prompt</label>
-          <textarea className="prompt-textarea" value={processedPrompt} readOnly rows={4}
-            style={{ color: '#8a96a3', fontSize: '11px' }} />
+          <label className="prompt-label">Processed prompt</label>
+          <textarea className="prompt-textarea" value={processedPrompt} readOnly rows={4} />
         </div>
       )}
 
@@ -153,12 +174,11 @@ export function PromptEditor() {
 
       {previewUrl && (
         <div className="prompt-section">
-          <label className="prompt-label" style={{ color: '#8b5cf6' }}>Input image (sent to AI)</label>
+          <label className="prompt-label">Input image (sent to AI)</label>
           <img src={previewUrl} alt="Preview" className="preview-image" />
         </div>
       )}
 
-      {!selectedArea && <p className="prompt-hint">Select an area on the canvas first (⬒ tool)</p>}
     </div>
   );
 }

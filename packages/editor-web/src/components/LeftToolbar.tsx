@@ -1,5 +1,12 @@
+import type { ComponentType, SVGProps } from 'react';
 import { useEditorStore, type ToolType, type CollisionShapeType } from '../stores/editor.store.js';
 import { SKETCH_COLORS, type TileLayer } from '@playglim/shared';
+import {
+  PanIcon, SelectAreaIcon, SketchBrushIcon, CollisionIcon, PlaceSpawnIcon, ClearIcon,
+  PolygonIcon, RectangleIcon, CircleIcon,
+} from './icons.js';
+
+type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
 const LAYERS: { id: TileLayer; label: string }[] = [
   { id: 'BACKGROUND', label: 'BG' },
@@ -7,25 +14,25 @@ const LAYERS: { id: TileLayer; label: string }[] = [
   { id: 'FOREGROUND', label: 'FG' },
 ];
 
-const TOOLS: { id: ToolType; icon: string; label: string }[] = [
-  { id: 'pan', icon: '\u270B', label: 'Pan' },
-  { id: 'select-area', icon: '\u2B12', label: 'Select Area' },
-  { id: 'sketch-brush', icon: '\uD83D\uDD8C\uFE0F', label: 'Sketch Brush' },
-  { id: 'collision-polygon', icon: '\uD83D\uDCD0', label: 'Collision' },
-  { id: 'place-spawn', icon: '\uD83D\uDCCD', label: 'Place Spawn' },
+const TOOLS: { id: ToolType; Icon: IconComponent; label: string }[] = [
+  { id: 'pan', Icon: PanIcon, label: 'Pan' },
+  { id: 'select-area', Icon: SelectAreaIcon, label: 'Select Area' },
+  { id: 'sketch-brush', Icon: SketchBrushIcon, label: 'Sketch Brush' },
+  { id: 'collision-polygon', Icon: CollisionIcon, label: 'Collision' },
+  { id: 'place-spawn', Icon: PlaceSpawnIcon, label: 'Place Spawn' },
 ];
 
-const COLLISION_TYPES = [
-  { id: 'WALL' as const, color: '#22c55e', label: 'Wall' },
-  { id: 'HAZARD' as const, color: '#ef4444', label: 'Hazard' },
-  { id: 'WATER' as const, color: '#3b82f6', label: 'Water' },
-  { id: 'EXIT' as const, color: '#facc15', label: 'Exit' },
+const COLLISION_TYPES: { id: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT'; color: string; label: string; short: string }[] = [
+  { id: 'WALL', color: '#22c55e', label: 'Wall', short: 'WA' },
+  { id: 'HAZARD', color: '#dc2626', label: 'Hazard', short: 'HZ' },
+  { id: 'WATER', color: '#3b82f6', label: 'Water', short: 'WT' },
+  { id: 'EXIT', color: '#facc15', label: 'Exit', short: 'EX' },
 ];
 
-const SHAPE_TYPES: { id: CollisionShapeType; icon: string; label: string }[] = [
-  { id: 'polygon', icon: '\u25B3', label: 'Polygon' },
-  { id: 'rectangle', icon: '\u25A1', label: 'Rectangle' },
-  { id: 'circle', icon: '\u25CB', label: 'Circle' },
+const SHAPE_TYPES: { id: CollisionShapeType; Icon: IconComponent; label: string }[] = [
+  { id: 'polygon', Icon: PolygonIcon, label: 'Polygon' },
+  { id: 'rectangle', Icon: RectangleIcon, label: 'Rectangle' },
+  { id: 'circle', Icon: CircleIcon, label: 'Circle' },
 ];
 
 interface LeftToolbarProps {
@@ -49,16 +56,21 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const setActiveTileLayer = useEditorStore((s) => s.setActiveTileLayer);
 
   return (
-    <aside className={`left-toolbar ${expanded ? 'expanded' : 'collapsed'}`}>
-      <button className="toolbar-toggle" onClick={toggleExpanded} title={expanded ? 'Collapse' : 'Expand'}>
-        {expanded ? '\u00AB' : '\u00BB'}
+    <aside className={`left-toolbar ${expanded ? 'expanded' : 'collapsed'}`}
+      aria-label="Editor tools">
+      <button className="toolbar-toggle" onClick={toggleExpanded}
+        title={expanded ? 'Collapse toolbar' : 'Expand toolbar'}
+        aria-label={expanded ? 'Collapse toolbar' : 'Expand toolbar'}
+        aria-expanded={expanded}>
+        {expanded ? '«' : '»'}
       </button>
 
-      <div className="layer-switcher">
+      <div className="layer-switcher" role="group" aria-label="Tile layer">
         {LAYERS.map((l) => (
           <button key={l.id}
             className={`layer-btn ${activeTileLayer === l.id ? "active" : ""}`}
             onClick={() => setActiveTileLayer(l.id)}
+            aria-pressed={activeTileLayer === l.id}
             title={`New tiles will go to layer: ${l.id}`}>
             {l.label}
           </button>
@@ -66,10 +78,13 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
       </div>
       <div className="tool-divider" />
 
-      {TOOLS.map((tool) => (
+      {TOOLS.map((tool, idx) => (
         <button key={tool.id} className={`tool-btn ${activeTool === tool.id ? 'active' : ''}`}
-          onClick={() => setTool(tool.id)} title={tool.label}>
-          <span className="tool-icon">{tool.icon}</span>
+          onClick={() => setTool(tool.id)}
+          aria-label={`${tool.label} (shortcut ${idx + 1})`}
+          aria-pressed={activeTool === tool.id}
+          title={`${tool.label} (${idx + 1})`}>
+          <span className="tool-icon"><tool.Icon /></span>
           {expanded && <span className="tool-label">{tool.label}</span>}
         </button>
       ))}
@@ -93,8 +108,9 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
             <span className="brush-size-label">{brushSize}px</span>
           </div>
           <div className="tool-divider" />
-          <button className="tool-btn" onClick={onClearSketch} title="Clear Sketch">
-            <span className="tool-icon">{'\uD83D\uDDD1\uFE0F'}</span>
+          <button className="tool-btn" onClick={onClearSketch}
+            aria-label="Clear sketch" title="Clear sketch">
+            <span className="tool-icon"><ClearIcon /></span>
             {expanded && <span className="tool-label">Clear</span>}
           </button>
         </>
@@ -107,8 +123,12 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
             {expanded && <span className="subsection-label">Type</span>}
             {COLLISION_TYPES.map((ct) => (
               <button key={ct.id} className={`collision-type-btn ${activeCollisionType === ct.id ? 'active' : ''}`}
-                style={{ borderColor: ct.color }} onClick={() => setActiveCollisionType(ct.id)} title={ct.label}>
-                <span style={{ color: ct.color }}>{expanded ? ct.label : ct.label[0]}</span>
+                style={{ borderColor: ct.color }}
+                onClick={() => setActiveCollisionType(ct.id)}
+                aria-label={`${ct.label} collision type`}
+                aria-pressed={activeCollisionType === ct.id}
+                title={ct.label}>
+                <span style={{ color: ct.color }}>{expanded ? ct.label : ct.short}</span>
               </button>
             ))}
           </div>
@@ -117,8 +137,11 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
             {expanded && <span className="subsection-label">Shape</span>}
             {SHAPE_TYPES.map((st) => (
               <button key={st.id} className={`tool-btn ${collisionShapeType === st.id ? 'active' : ''}`}
-                onClick={() => setCollisionShapeType(st.id)} title={st.label}>
-                <span className="tool-icon">{st.icon}</span>
+                onClick={() => setCollisionShapeType(st.id)}
+                aria-label={`${st.label} shape`}
+                aria-pressed={collisionShapeType === st.id}
+                title={st.label}>
+                <span className="tool-icon"><st.Icon /></span>
                 {expanded && <span className="tool-label">{st.label}</span>}
               </button>
             ))}

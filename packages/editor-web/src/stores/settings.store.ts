@@ -25,45 +25,70 @@ interface SettingsState {
     image: ActiveSelection | null;
   };
   loaded: boolean;
+  error: string | null;
 
   fetchAll: () => Promise<void>;
   saveCredential: (providerId: string, apiKey: string) => Promise<void>;
   removeCredential: (providerId: string) => Promise<void>;
   setActive: (kind: 'text' | 'image', providerId: string, model: string) => Promise<void>;
+  clearError: () => void;
   isReadyToGenerate: () => boolean;
 }
 
 export const useSettingsStore = create<SettingsState>()((set, get) => ({
   modalOpen: false,
-  openModal: () => set({ modalOpen: true }),
-  closeModal: () => set({ modalOpen: false }),
+  openModal: () => set({ modalOpen: true, error: null }),
+  closeModal: () => set({ modalOpen: false, error: null }),
   providers: [],
   credentials: {},
   active: { text: null, image: null },
   loaded: false,
+  error: null,
 
   fetchAll: async () => {
-    const [providers, settings] = await Promise.all([api.getProviders(), api.getSettings()]);
-    const credentials = Object.fromEntries(
-      settings.credentials.map((c) => [c.providerId, c.configured]),
-    );
-    set({ providers, credentials, active: settings.active, loaded: true });
+    try {
+      const [providers, settings] = await Promise.all([api.getProviders(), api.getSettings()]);
+      const credentials = Object.fromEntries(
+        settings.credentials.map((c) => [c.providerId, c.configured]),
+      );
+      set({ providers, credentials, active: settings.active, loaded: true, error: null });
+    } catch (e) {
+      set({ error: `Could not load settings. ${(e as Error).message}` });
+    }
   },
 
   saveCredential: async (providerId, apiKey) => {
-    await api.saveCredential(providerId, apiKey);
-    set((s) => ({ credentials: { ...s.credentials, [providerId]: true } }));
+    try {
+      await api.saveCredential(providerId, apiKey);
+      set((s) => ({ credentials: { ...s.credentials, [providerId]: true }, error: null }));
+    } catch (e) {
+      const msg = `Could not save key. ${(e as Error).message}`;
+      set({ error: msg });
+      throw new Error(msg);
+    }
   },
 
   removeCredential: async (providerId) => {
-    await api.deleteCredential(providerId);
-    set((s) => ({ credentials: { ...s.credentials, [providerId]: false } }));
+    try {
+      await api.deleteCredential(providerId);
+      set((s) => ({ credentials: { ...s.credentials, [providerId]: false }, error: null }));
+    } catch (e) {
+      const msg = `Could not remove key. ${(e as Error).message}`;
+      set({ error: msg });
+      throw new Error(msg);
+    }
   },
 
   setActive: async (kind, providerId, model) => {
-    await api.setActive({ [kind]: { providerId, model } });
-    set((s) => ({ active: { ...s.active, [kind]: { providerId, model } } }));
+    try {
+      await api.setActive({ [kind]: { providerId, model } });
+      set((s) => ({ active: { ...s.active, [kind]: { providerId, model } }, error: null }));
+    } catch (e) {
+      set({ error: `Could not update active provider. ${(e as Error).message}` });
+    }
   },
+
+  clearError: () => set({ error: null }),
 
   isReadyToGenerate: () => {
     const { active, credentials } = get();

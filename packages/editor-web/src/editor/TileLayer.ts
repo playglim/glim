@@ -39,7 +39,7 @@ export class TileLayer {
 
       const placeholder = new Graphics()
         .rect(tile.x, tile.y, tile.width, tile.height)
-        .stroke({ color: 0x06b6d4, width: 1, alpha: 0.3 });
+        .stroke({ color: 0x3a4554, width: 1, alpha: 0.6 });
       placeholder.label = `placeholder-${tile.id}`;
       this.container.addChild(placeholder);
 

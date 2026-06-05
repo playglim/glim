@@ -29,7 +29,7 @@ export function ProviderActiveSelect({ kind, providers, credentials, value, onCh
         value={value?.providerId ?? ''}
         onChange={(e) => pickProvider(e.target.value)}
       >
-        <option value="" disabled>— choose —</option>
+        <option value="" disabled>Choose a provider</option>
         {eligible.map((p) => (
           <option
             key={p.id}
@@ -48,7 +48,7 @@ export function ProviderActiveSelect({ kind, providers, credentials, value, onCh
         onChange={(e) => value && onChange(value.providerId, e.target.value)}
         disabled={!value}
       >
-        <option value="" disabled>— choose —</option>
+        <option value="" disabled>Choose a model</option>
         {eligibleModels.map((m) => (
           <option key={m.id} value={m.id}>{m.label}</option>
         ))}

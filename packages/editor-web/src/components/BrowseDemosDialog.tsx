@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
 import { useLevelStore } from '../stores/level.store.js';
+import { useUiStore } from '../stores/ui.store.js';
 
 const DEFAULT_INDEX_URL =
   (import.meta.env.VITE_DEMO_LEVELS_INDEX_URL as string | undefined)
@@ -20,6 +21,7 @@ export function BrowseDemosDialog({ onClose }: BrowseDemosDialogProps) {
   const [error, setError] = useState<string | null>(null);
   const [importingId, setImportingId] = useState<string | null>(null);
   const loadLevels = useLevelStore((s) => s.loadLevels);
+  const showToast = useUiStore((s) => s.showToast);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,6 +36,7 @@ export function BrowseDemosDialog({ onClose }: BrowseDemosDialogProps) {
     try {
       await api.importLevelFromUrl(demo.url);
       await loadLevels();
+      showToast(`Imported demo: ${demo.name}`);
       onClose();
     } catch (e) {
       setError(`Import failed: ${(e as Error).message}`);
@@ -43,21 +46,21 @@ export function BrowseDemosDialog({ onClose }: BrowseDemosDialogProps) {
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-      <div className="modal-panel" onClick={(e) => e.stopPropagation()}
-        style={{ background: '#1a1a2e', color: 'white', padding: '24px 32px',
-          borderRadius: 12, minWidth: 360, maxWidth: 560, maxHeight: '80vh', overflow: 'auto' }}>
-        <h2 style={{ marginTop: 0 }}>Browse demo levels</h2>
-        {error && <p style={{ color: '#ef4444' }}>{error}</p>}
-        {!demos && !error && <p>Loading...</p>}
-        {demos && demos.length === 0 && <p>No demos available.</p>}
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal modal--narrow" role="dialog" aria-modal="true" aria-labelledby="demos-modal-title"
+        onClick={(e) => e.stopPropagation()}>
+        <header className="modal-header">
+          <h2 id="demos-modal-title">Browse demo levels</h2>
+          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+        </header>
+        {error && <p className="modal-error" role="alert">{error}</p>}
+        {!demos && !error && <p className="modal-status">Loading...</p>}
+        {demos && demos.length === 0 && <p className="modal-status">No demos available.</p>}
         {demos && demos.map((d) => (
-          <div key={d.id} style={{ borderTop: '1px solid #333', padding: '12px 0' }}>
-            <h3 style={{ margin: '0 0 4px' }}>{d.name}</h3>
-            <p style={{ margin: '0 0 4px', opacity: 0.7, fontSize: 12 }}>by {d.author}</p>
-            <p style={{ margin: '0 0 8px' }}>{d.description}</p>
+          <div key={d.id} className="demo-row">
+            <h3 className="demo-name">{d.name}</h3>
+            <p className="demo-author">by {d.author}</p>
+            <p className="demo-description">{d.description}</p>
             <button
               className="toolbar-action"
               disabled={importingId !== null}
@@ -66,9 +69,9 @@ export function BrowseDemosDialog({ onClose }: BrowseDemosDialogProps) {
             </button>
           </div>
         ))}
-        <div style={{ marginTop: 16, textAlign: 'right' }}>
+        <footer className="modal-footer">
           <button className="toolbar-action" onClick={onClose}>Close</button>
-        </div>
+        </footer>
       </div>
     </div>
   );

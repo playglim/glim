@@ -19,6 +19,8 @@ export function ProviderCredentialField({ providerLabel, configured, onSave, onR
       await onSave(value.trim());
       setValue('');
       setEditing(false);
+    } catch {
+      // error is surfaced through the settings store; keep field state intact
     } finally {
       setBusy(false);
     }
@@ -29,6 +31,8 @@ export function ProviderCredentialField({ providerLabel, configured, onSave, onR
     try {
       await onRemove();
       setEditing(true);
+    } catch {
+      // error is surfaced through the settings store
     } finally {
       setBusy(false);
     }
