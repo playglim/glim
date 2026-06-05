@@ -6,3 +6,8 @@ dist/
 .superpowers/
 *.tsbuildinfo
 packages/server/src/generated/
+test-results/
+playwright-report/
+.playwright-mcp/
+.pnpm-store/
+/glim-*.png

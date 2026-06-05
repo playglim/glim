@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-04-26T00:00:00Z",
+  "title": "Design System: Glim",
+  "extensions": {
+    "colorMeta": {
+      "workshop-blue": {
+        "role": "primary",
+        "displayName": "Workshop Blue",
+        "canonical": "oklch(58% 0.18 245)",
+        "tonalRamp": [
+          "oklch(20% 0.06 245)",
+          "oklch(28% 0.10 245)",
+          "oklch(38% 0.14 245)",
+          "oklch(48% 0.16 245)",
+          "oklch(58% 0.18 245)",
+          "oklch(68% 0.16 245)",
+          "oklch(78% 0.10 245)",
+          "oklch(92% 0.04 245)"
+        ]
+      },
+      "workshop-blue-deep": {
+        "role": "primary",
+        "displayName": "Workshop Blue Deep",
+        "canonical": "oklch(48% 0.18 245)",
+        "tonalRamp": [
+          "oklch(18% 0.06 245)",
+          "oklch(26% 0.10 245)",
+          "oklch(34% 0.14 245)",
+          "oklch(42% 0.16 245)",
+          "oklch(48% 0.18 245)",
+          "oklch(58% 0.16 245)",
+          "oklch(70% 0.10 245)",
+          "oklch(90% 0.04 245)"
+        ]
+      },
+      "action-generate": {
+        "role": "secondary",
+        "displayName": "Generate Green",
+        "canonical": "oklch(72% 0.20 145)",
+        "tonalRamp": [
+          "oklch(22% 0.08 145)",
+          "oklch(32% 0.12 145)",
+          "oklch(42% 0.16 145)",
+          "oklch(55% 0.20 145)",
+          "oklch(72% 0.20 145)",
+          "oklch(82% 0.16 145)",
+          "oklch(90% 0.10 145)",
+          "oklch(96% 0.04 145)"
+        ]
+      },
+      "action-process": {
+        "role": "secondary",
+        "displayName": "Process Amber",
+        "canonical": "oklch(78% 0.16 70)",
+        "tonalRamp": [
+          "oklch(28% 0.06 70)",
+          "oklch(40% 0.10 70)",
+          "oklch(54% 0.14 70)",
+          "oklch(68% 0.16 70)",
+          "oklch(78% 0.16 70)",
+          "oklch(86% 0.12 70)",
+          "oklch(92% 0.08 70)",
+          "oklch(97% 0.03 70)"
+        ]
+      },
+      "action-preview": {
+        "role": "secondary",
+        "displayName": "Preview Violet",
+        "canonical": "oklch(62% 0.20 295)",
+        "tonalRamp": [
+          "oklch(22% 0.08 295)",
+          "oklch(32% 0.12 295)",
+          "oklch(44% 0.16 295)",
+          "oklch(54% 0.20 295)",
+          "oklch(62% 0.20 295)",
+          "oklch(72% 0.16 295)",
+          "oklch(84% 0.10 295)",
+          "oklch(94% 0.04 295)"
+        ]
+      },
+      "action-danger": {
+        "role": "secondary",
+        "displayName": "Danger Red",
+        "canonical": "oklch(58% 0.22 25)",
+        "tonalRamp": [
+          "oklch(20% 0.08 25)",
+          "oklch(30% 0.14 25)",
+          "oklch(42% 0.18 25)",
+          "oklch(50% 0.22 25)",
+          "oklch(58% 0.22 25)",
+          "oklch(70% 0.18 25)",
+          "oklch(82% 0.10 25)",
+          "oklch(94% 0.04 25)"
+        ]
+      },
+      "action-danger-deep": {
+        "role": "secondary",
+        "displayName": "Danger Red Deep",
+        "canonical": "oklch(48% 0.22 25)",
+        "tonalRamp": [
+          "oklch(18% 0.08 25)",
+          "oklch(28% 0.14 25)",
+          "oklch(38% 0.18 25)",
+          "oklch(48% 0.22 25)",
+          "oklch(58% 0.20 25)",
+          "oklch(70% 0.16 25)",
+          "oklch(82% 0.10 25)",
+          "oklch(94% 0.04 25)"
+        ]
+      },
+      "slate-canvas": {
+        "role": "neutral",
+        "displayName": "Slate Canvas",
+        "canonical": "oklch(20% 0.02 245)",
+        "tonalRamp": [
+          "oklch(15% 0.015 245)",
+          "oklch(20% 0.02 245)",
+          "oklch(25% 0.02 245)",
+          "oklch(32% 0.02 245)",
+          "oklch(42% 0.02 245)",
+          "oklch(58% 0.015 245)",
+          "oklch(78% 0.01 245)",
+          "oklch(92% 0.005 245)"
+        ]
+      },
+      "slate-surface": {
+        "role": "neutral",
+        "displayName": "Slate Surface",
+        "canonical": "oklch(25% 0.02 245)",
+        "tonalRamp": [
+          "oklch(15% 0.015 245)",
+          "oklch(20% 0.02 245)",
+          "oklch(25% 0.02 245)",
+          "oklch(32% 0.02 245)",
+          "oklch(42% 0.02 245)",
+          "oklch(58% 0.015 245)",
+          "oklch(78% 0.01 245)",
+          "oklch(92% 0.005 245)"
+        ]
+      },
+      "slate-elevated": {
+        "role": "neutral",
+        "displayName": "Slate Elevated",
+        "canonical": "oklch(30% 0.02 245)",
+        "tonalRamp": [
+          "oklch(15% 0.015 245)",
+          "oklch(20% 0.02 245)",
+          "oklch(25% 0.02 245)",
+          "oklch(30% 0.02 245)",
+          "oklch(42% 0.02 245)",
+          "oklch(58% 0.015 245)",
+          "oklch(78% 0.01 245)",
+          "oklch(92% 0.005 245)"
+        ]
+      },
+      "slate-border": {
+        "role": "neutral",
+        "displayName": "Slate Border",
+        "canonical": "oklch(35% 0.02 245)",
+        "tonalRamp": [
+          "oklch(15% 0.015 245)",
+          "oklch(22% 0.02 245)",
+          "oklch(28% 0.02 245)",
+          "oklch(35% 0.02 245)",
+          "oklch(45% 0.02 245)",
+          "oklch(60% 0.015 245)",
+          "oklch(78% 0.01 245)",
+          "oklch(92% 0.005 245)"
+        ]
+      },
+      "slate-border-strong": {
+        "role": "neutral",
+        "displayName": "Slate Border Strong",
+        "canonical": "oklch(40% 0.02 245)",
+        "tonalRamp": [
+          "oklch(15% 0.015 245)",
+          "oklch(22% 0.02 245)",
+          "oklch(30% 0.02 245)",
+          "oklch(40% 0.02 245)",
+          "oklch(50% 0.02 245)",
+          "oklch(62% 0.015 245)",
+          "oklch(80% 0.01 245)",
+          "oklch(92% 0.005 245)"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Text Primary",
+        "canonical": "oklch(92% 0.005 245)",
+        "tonalRamp": [
+          "oklch(20% 0.005 245)",
+          "oklch(35% 0.005 245)",
+          "oklch(50% 0.005 245)",
+          "oklch(65% 0.005 245)",
+          "oklch(78% 0.005 245)",
+          "oklch(86% 0.005 245)",
+          "oklch(92% 0.005 245)",
+          "oklch(98% 0.002 245)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "canonical": "oklch(70% 0.01 245)",
+        "tonalRamp": [
+          "oklch(20% 0.005 245)",
+          "oklch(35% 0.01 245)",
+          "oklch(50% 0.01 245)",
+          "oklch(60% 0.01 245)",
+          "oklch(70% 0.01 245)",
+          "oklch(80% 0.01 245)",
+          "oklch(90% 0.005 245)",
+          "oklch(98% 0.002 245)"
+        ]
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Text Tertiary",
+        "canonical": "oklch(75% 0.01 245)",
+        "tonalRamp": [
+          "oklch(20% 0.005 245)",
+          "oklch(35% 0.01 245)",
+          "oklch(50% 0.01 245)",
+          "oklch(62% 0.01 245)",
+          "oklch(75% 0.01 245)",
+          "oklch(84% 0.01 245)",
+          "oklch(92% 0.005 245)",
+          "oklch(98% 0.002 245)"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Text Muted",
+        "canonical": "oklch(55% 0.01 245)",
+        "tonalRamp": [
+          "oklch(20% 0.005 245)",
+          "oklch(32% 0.01 245)",
+          "oklch(42% 0.01 245)",
+          "oklch(55% 0.01 245)",
+          "oklch(68% 0.01 245)",
+          "oklch(80% 0.005 245)",
+          "oklch(90% 0.005 245)",
+          "oklch(98% 0.002 245)"
+        ]
+      },
+      "pure-white": {
+        "role": "neutral",
+        "displayName": "Pure White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": [
+          "oklch(50% 0 0)",
+          "oklch(60% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(80% 0 0)",
+          "oklch(88% 0 0)",
+          "oklch(94% 0 0)",
+          "oklch(98% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Modal titles, dialog headings. Used when the surface stops the editor flow." },
+      "title": { "displayName": "Title", "purpose": "Side-panel section anchors and tool-group headings." },
+      "body": { "displayName": "Body", "purpose": "Default chrome text: top toolbar, modal copy, prompt labels." },
+      "bodySmall": { "displayName": "Body Small", "purpose": "The most common size in the editor: panel content, tool labels, button copy." },
+      "label": { "displayName": "Label", "purpose": "Subsection categories and chip labels. Always uppercase, always tracked." },
+      "mono": { "displayName": "Mono", "purpose": "Hex codes, file paths, bundle keys. Never used for prose." }
+    },
+    "shadows": [
+      { "name": "modal-scrim", "value": "rgba(0, 0, 0, 0.5)", "purpose": "Full-viewport background behind any modal or confirm dialog. The only canonical elevation today." }
+    ],
+    "motion": [
+      { "name": "ease-state", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "ease-out-expo for hover/focus state changes. 150ms duration, color and background only." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Used at the moment a creator commits an irreversible decision (Create level).",
+      "html": "<button class=\"ds-btn-primary\">Create level</button>",
+      "css": ".ds-btn-primary { background: #3b7ddd; color: #ffffff; padding: 8px 12px; font-family: system-ui, sans-serif; font-size: 11px; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: #2d6bc4; } .ds-btn-primary:focus-visible { outline: 2px solid #3b7ddd; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }"
+    },
+    {
+      "name": "Tool Button",
+      "kind": "button",
+      "refersTo": "button-tool",
+      "description": "Left-toolbar mode switching (paint, select, place spawn). Active state uses Workshop Blue.",
+      "html": "<button class=\"ds-btn-tool ds-btn-tool--active\"><span class=\"ds-btn-tool__icon\">✎</span><span class=\"ds-btn-tool__label\">Paint</span></button>",
+      "css": ".ds-btn-tool { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: #222e3c; color: #8a96a3; font-family: system-ui, sans-serif; font-size: 11px; font-weight: 500; border: none; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-tool:hover { background: #2a3544; color: #e2e8f0; } .ds-btn-tool--active { background: #3b7ddd; color: #ffffff; } .ds-btn-tool__icon { font-size: 16px; width: 20px; text-align: center; } .ds-btn-tool__label { font-size: 11px; font-weight: 500; }"
+    },
+    {
+      "name": "Toolbar Action Button",
+      "kind": "button",
+      "refersTo": "button-toolbar-action",
+      "description": "Persistent top-bar actions: Play, Export, Import URL, Demos. Bordered to differentiate from contextual tool buttons.",
+      "html": "<button class=\"ds-btn-action\">Play</button>",
+      "css": ".ds-btn-action { height: 30px; padding: 0 12px; background: #2a3544; color: #e2e8f0; border: 1px solid #3a4554; border-radius: 4px; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-action:hover { background: #3a4554; color: #ffffff; } .ds-btn-action:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Layer Chip Group",
+      "kind": "chip",
+      "refersTo": "chip-layer",
+      "description": "BG / GAME / FG layer switcher. Segmented control: transparent at rest, Workshop Blue when active.",
+      "html": "<div class=\"ds-layer-switcher\"><button class=\"ds-layer-btn\">BG</button><button class=\"ds-layer-btn ds-layer-btn--active\">GAME</button><button class=\"ds-layer-btn\">FG</button></div>",
+      "css": ".ds-layer-switcher { display: inline-flex; gap: 2px; padding: 2px; background: #131a23; border-radius: 4px; } .ds-layer-btn { height: 28px; padding: 0 10px; background: transparent; color: #94a3b8; font-family: system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; border: none; border-radius: 3px; cursor: pointer; transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-layer-btn:hover { background: #2a3544; color: #e2e8f0; } .ds-layer-btn--active { background: #3b7ddd; color: #ffffff; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text inputs and textareas. Slate Canvas background (deeper than container), single-pixel border that swaps to Workshop Blue on focus, no glow halo.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Level name\" />",
+      "css": ".ds-input { width: 100%; padding: 8px 10px; background: #131a23; color: #e2e8f0; font-family: system-ui, sans-serif; font-size: 11px; line-height: 1.5; border: 1px solid #2a3544; border-radius: 6px; transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-input::placeholder { color: #5a6a7a; } .ds-input:focus { outline: none; border-color: #3b7ddd; }"
+    },
+    {
+      "name": "Modal Card",
+      "kind": "card",
+      "refersTo": "card-modal",
+      "description": "The canonical modal panel. Slate Surface background over a 50% black scrim. No box-shadow.",
+      "html": "<div class=\"ds-modal-scrim\"><div class=\"ds-modal\"><div class=\"ds-modal__header\"><h2 class=\"ds-modal__title\">Browse demo levels</h2><button class=\"ds-modal__close\" aria-label=\"Close\">×</button></div><p class=\"ds-modal__body\">Pick a demo to import into your editor.</p></div></div>",
+      "css": ".ds-modal-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; padding: 24px; } .ds-modal { background: #19222c; color: #e2e8f0; padding: 24px; border-radius: 8px; min-width: 480px; max-width: 640px; max-height: 80vh; overflow-y: auto; font-family: system-ui, sans-serif; } .ds-modal__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; } .ds-modal__title { font-size: 1.25rem; font-weight: 700; line-height: 1.2; margin: 0; color: #e2e8f0; } .ds-modal__close { background: transparent; color: #e2e8f0; font-size: 24px; line-height: 1; border: none; cursor: pointer; padding: 0 4px; } .ds-modal__body { font-size: 13px; line-height: 1.5; color: #e2e8f0; margin: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Open Workshop",
+    "overview": "Glim's chrome is a workshop, not a showroom. Tools sit honestly along the edges, surfaces are flat and matter-of-fact, and the protagonist is always the AI-generated world inside the canvas. The aesthetic is bedroom-creator energy: built by a person who cared, not styled by a brand team. When a creator opens the editor, the chrome should feel like reaching for a familiar pencil case, not booting a SaaS dashboard.\n\nThe visual register is restrained-by-default. The dark Cool Slate palette gives the workspace a quiet, focused atmosphere so the AI-generated tile art reads as the primary content rather than another decoration competing for attention. Where personality appears (empty states, demo browser, win screen, contextual copy) it lives in deliberate moments, not as ambient flourish. This system explicitly rejects the four registers PRODUCT.md names: generic SaaS dashboards, AI-startup chrome (sparkle gradients, \"powered by AI\" badging), web3/crypto neon-on-black, and corporate game studio launchers (faux-3D bevels, AAA splash chrome).",
+    "keyCharacteristics": [
+      "Flat surfaces, hairline borders, no decorative shadows",
+      "Cool slate neutrals with a single workshop-blue accent for action",
+      "Action role colors (generate, process, preview, danger) as semantic signals, never decoration",
+      "System type at small sizes (10-13px), label uppercase with mild tracking",
+      "Tactile components: small radii, color-swap on hover, no glow halos",
+      "The canvas is dimensionally larger than every other surface; everything else stays at the periphery"
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Workshop Blue is the only chromatic decision in chrome at rest. The action role colors (green/orange/purple/red) appear inside semantic affordances, not as decoration. If a surface has more than one chromatic accent visible at the same time, it is wrong.", "section": "colors" },
+      { "name": "The Tinted Black Rule", "body": "Every neutral carries a trace of the workshop-blue hue. Pure #000 and pure #1a1a1a are forbidden in chrome; they break the family. The dark inline-style values currently in BrowseDemosDialog and SettingsModal (#1a1a2e, #1e1e1e, #333, #444, #888, #eee, #ccc) are drift, not canon, and should be replaced with the Cool Slate ramp.", "section": "colors" },
+      { "name": "The Canvas Wins Rule", "body": "The AI-generated content inside the canvas container is dimensionally and visually the brightest, most chromatic region on the screen. Chrome does not compete: it stays in the dark cool-slate range so the tile art is the eye's destination.", "section": "colors" },
+      { "name": "The System-Font Rule", "body": "No web fonts in MVP. The first-paint cost of a custom font would compromise the five-minute-to-first-level promise. Web fonts are a Phase-2 decision tied to a real brand surface (landing page).", "section": "typography" },
+      { "name": "The Tracked-Label Rule", "body": "Labels are 10px uppercase with 0.05em letter-spacing. Tracking is non-optional; without it, 10px reads as a typo. Anything below 10px is forbidden.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest. Borders carry depth. A box-shadow added \"for visual interest\" is an instant rejection.", "section": "elevation" },
+      { "name": "The Lift-On-Action Rule", "body": "When a future hover or drag treatment needs lift, the shadow must be soft, low-chroma, and tinted toward Slate Canvas (not pure black). Keep the shadow vocabulary to no more than two steps when added.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do treat the canvas as the protagonist. Chrome stays cool-slate; the tile art carries chroma.",
+      "Do use Workshop Blue (#3b7ddd) as the only chrome accent. Reserve action role colors for their semantic affordances.",
+      "Do keep neutrals tinted toward workshop blue (every Cool Slate value carries a hint of the brand hue).",
+      "Do size body chrome at 11-13px. Editor density is intentional.",
+      "Do track labels at 10px uppercase, 0.05em letter-spacing.",
+      "Do swap colors on hover; transition background-color and color over 150ms.",
+      "Do rely on hairline 1px Slate Borders to separate regions. They are the system's depth.",
+      "Do name the registers in copy: \"Generate,\" \"Play,\" \"Export,\" \"Demos.\" Direct, active, no marketing words."
+    ],
+    "donts": [
+      "Don't build a generic SaaS dashboard. No hero-metric tiles, no big-number-small-label cards, no identical-card grids.",
+      "Don't style anything as AI-startup chrome. No iridescent gradients, no sparkle icons, no animated glow during AI generation, no \"powered by AI\" badging. The AI is plumbing.",
+      "Don't drift toward web3/crypto aesthetics. No neon-on-black, no terminal-green text, no glowing borders.",
+      "Don't copy corporate game studio chrome. No faux-3D bevels, no AAA-launcher splash, no marketing chrome inside the editor.",
+      "Don't use #000 or #fff as backgrounds or surfaces. Pure White is text-on-accent only; pure black is forbidden.",
+      "Don't introduce new dark neutrals (#1a1a2e, #1e1e1e, #333, #444). Use the Cool Slate ramp.",
+      "Don't use border-left or border-right >1px as a colored stripe. The single sanctioned exception is the layer panel, where the stripe carries information.",
+      "Don't use background-clip: text for gradient text. Emphasis is weight, size, or accent color, not decoration.",
+      "Don't add box-shadows for ambient depth. Lift is a response to action, not a default treatment.",
+      "Don't animate transform, width, height, padding, or margin. Animate background-color, color, opacity, border-color. Never ease-in-out for state; ease-out only.",
+      "Don't introduce a custom web font in MVP. System sans is canonical until a marketing surface forces the question.",
+      "Don't write em dashes or \"--\" anywhere in UI copy or documentation. Use commas, colons, semicolons, or periods.",
+      "Don't use emoji in chrome, copy, or documentation."
+    ]
+  }
+}
