@@ -4,32 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Glim — Play</title>
-    <style>
-      html, body { margin: 0; padding: 0; height: 100%; background: #000; overflow: hidden;
-                   font-family: system-ui; }
-      #app { width: 100vw; height: 100vh; }
-      #message { position: fixed; top: 20px; left: 20px; color: white;
-                 font-size: 14px; opacity: 0.7; pointer-events: none; }
-      #modal { position: fixed; inset: 0; display: none; align-items: center;
-               justify-content: center; background: rgba(0,0,0,0.6); z-index: 10; }
-      #modal.show { display: flex; }
-      #modal .panel { background: #1a1a2e; color: white; padding: 32px 48px;
-                       border-radius: 12px; text-align: center; min-width: 280px; }
-      #modal h2 { margin: 0 0 16px; font-size: 28px; }
-      #modal button { margin: 8px; padding: 10px 20px; font-size: 16px;
-                       border: 1px solid #444; background: #333; color: white;
-                       border-radius: 6px; cursor: pointer; }
-      #modal button:hover { background: #555; }
-    </style>
   </head>
   <body>
     <div id="app"></div>
     <div id="message"></div>
-    <div id="modal">
+    <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
       <div class="panel">
-        <h2 id="modal-title">You win!</h2>
-        <button id="btn-replay">Play again</button>
-        <button id="btn-edit">Edit level</button>
+        <h2 id="modal-title">You won!</h2>
+        <p id="modal-subtitle"></p>
+        <div class="actions">
+          <button id="btn-replay" class="primary" type="button">Play again</button>
+          <button id="btn-edit" class="ghost" type="button">Edit level</button>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

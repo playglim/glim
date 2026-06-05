@@ -3,6 +3,10 @@ import { tileImageUrl, type LevelWithRelations } from '../api.js';
 import { CharacterBinding } from './character-binding.js';
 import { MultiplayerBinding, type RemotePlayerSnapshot } from './multiplayer-binding.js';
 
+const GHOST_COLOR = 0x3b7ddd; // var(--workshop-blue)
+const GHOST_ALPHA = 0.35;
+const GHOST_LABEL_COLOR = '#e2e8f0'; // var(--text-primary)
+
 export class GameScene extends Phaser.Scene {
   private levelId: string;
   private level: LevelWithRelations;
@@ -26,6 +30,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
+    document.title = `${this.level.name} · Glim`;
+
     this.bgLayer = this.add.container(0, 0);
     this.gameLayer = this.add.container(0, 0);
     this.fgLayer = this.add.container(0, 0);
@@ -88,7 +94,7 @@ export class GameScene extends Phaser.Scene {
     });
 
     const msg = document.getElementById('message');
-    if (msg) msg.textContent = `${this.level.name} — Arrows/WASD to move, Space to jump, R to restart`;
+    if (msg) msg.textContent = 'Move: arrows or WASD. Jump: space. Restart: R.';
   }
 
   update(_t: number, dt: number) {
@@ -99,9 +105,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnGhost(snap: RemotePlayerSnapshot): void {
-    const rect = this.add.rectangle(snap.x, snap.y, 32, 64, 0xfacc15, 0.35);
+    const rect = this.add.rectangle(snap.x, snap.y, 32, 64, GHOST_COLOR, GHOST_ALPHA);
     const label = this.add.text(snap.x, snap.y - 50, snap.name, {
-      fontFamily: 'system-ui', fontSize: '12px', color: '#ffffff',
+      fontFamily: 'system-ui',
+      fontSize: '12px',
+      color: GHOST_LABEL_COLOR,
+      stroke: '#19222c',
+      strokeThickness: 3,
     }).setOrigin(0.5, 1);
     this.remoteGhosts.set(snap.sessionId, { rect, label });
   }
@@ -125,26 +135,45 @@ export class GameScene extends Phaser.Scene {
   private showWinModal() {
     const modal = document.getElementById('modal');
     const title = document.getElementById('modal-title');
+    const subtitle = document.getElementById('modal-subtitle');
     const replay = document.getElementById('btn-replay');
     const edit = document.getElementById('btn-edit');
-    if (!modal || !title || !replay || !edit) return;
+    if (!modal || !title || !subtitle || !replay || !edit) return;
 
-    title.textContent = 'You win!';
+    title.textContent = 'You won!';
+    const author = this.level.authorName?.trim();
+    subtitle.textContent = author && author !== 'anonymous'
+      ? `${this.level.name}, by ${author}.`
+      : this.level.name;
+
     modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
 
-    const onReplay = () => {
+    const close = () => {
       modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
       replay.removeEventListener('click', onReplay);
       edit.removeEventListener('click', onEdit);
+      document.removeEventListener('keydown', onKey);
+    };
+    const onReplay = () => {
+      close();
       this.character?.respawn();
     };
     const onEdit = () => {
-      modal.classList.remove('show');
-      replay.removeEventListener('click', onReplay);
-      edit.removeEventListener('click', onEdit);
+      close();
       window.location.reload();
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        onReplay();
+      }
+    };
+
     replay.addEventListener('click', onReplay);
     edit.addEventListener('click', onEdit);
+    document.addEventListener('keydown', onKey);
+    requestAnimationFrame(() => (replay as HTMLButtonElement).focus());
   }
 }

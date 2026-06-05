@@ -1,0 +1,216 @@
+/* ============================================================
+   Glim player — design tokens
+   Mirrors DESIGN.md frontmatter; editor-web/src/App.css is the
+   sister surface. Keep them in sync.
+   ============================================================ */
+:root {
+  /* Brand accent */
+  --workshop-blue: #3b7ddd;
+  --workshop-blue-deep: #2d6bc4;
+
+  /* Action role colors */
+  --action-generate: #22c55e;
+  --action-danger: #dc2626;
+
+  /* Cool Slate neutrals */
+  --slate-canvas: #131a23;
+  --slate-surface: #19222c;
+  --slate-elevated: #222e3c;
+  --slate-border: #2a3544;
+  --slate-border-strong: #3a4554;
+
+  /* Text */
+  --text-primary: #e2e8f0;
+  --text-secondary: #8a96a3;
+  --text-tertiary: #94a3b8;
+  --text-muted: #5a6a7a;
+
+  --pure-white: #ffffff;
+
+  /* Overlay scrim */
+  --modal-scrim: rgba(0, 0, 0, 0.5);
+
+  /* Type stack */
+  --font-system: system-ui, sans-serif;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  /* Spacing */
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+
+  /* Motion */
+  --ease-state: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-state: 150ms;
+  --duration-enter: 220ms;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--slate-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-system);
+  overflow: hidden;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ============================================================
+   HUD message (top-left controls hint)
+   ============================================================ */
+#message {
+  position: fixed;
+  top: var(--space-xl);
+  left: var(--space-xl);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  background: rgba(19, 26, 35, 0.7);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--slate-border);
+  max-width: 70vw;
+}
+
+#message:empty { display: none; }
+
+/* ============================================================
+   Loading + error centered card (when message lives center-screen)
+   ============================================================ */
+#message.center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 14px;
+  padding: 16px 24px;
+  background: var(--slate-surface);
+  border: 1px solid var(--slate-border);
+  color: var(--text-primary);
+  max-width: 480px;
+  text-align: center;
+}
+
+#message.error {
+  border-color: var(--action-danger);
+  color: var(--action-danger);
+}
+
+/* ============================================================
+   Win / death modal
+   ============================================================ */
+#modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--modal-scrim);
+  z-index: 10;
+  padding: var(--space-2xl);
+}
+
+#modal.show { display: flex; }
+
+#modal .panel {
+  background: var(--slate-surface);
+  color: var(--text-primary);
+  padding: 32px 40px 28px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--slate-border);
+  text-align: center;
+  min-width: 280px;
+  max-width: 420px;
+  font-family: var(--font-system);
+  opacity: 0;
+  transition: opacity var(--duration-enter) var(--ease-state);
+}
+
+#modal.show .panel { opacity: 1; }
+
+#modal h2 {
+  margin: 0 0 var(--space-md);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+#modal-subtitle {
+  margin: 0 0 var(--space-2xl);
+  font-size: 13px;
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+#modal-subtitle:empty { display: none; }
+
+#modal .actions {
+  display: flex;
+  gap: var(--space-md);
+  justify-content: center;
+}
+
+#modal button {
+  height: 36px;
+  padding: 0 var(--space-xl);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-state) var(--ease-state),
+    color var(--duration-state) var(--ease-state),
+    border-color var(--duration-state) var(--ease-state);
+}
+
+#modal button.primary {
+  background: var(--workshop-blue);
+  color: var(--pure-white);
+  border: 1px solid var(--workshop-blue);
+}
+#modal button.primary:hover {
+  background: var(--workshop-blue-deep);
+  border-color: var(--workshop-blue-deep);
+}
+
+#modal button.ghost {
+  background: var(--slate-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--slate-border-strong);
+}
+#modal button.ghost:hover {
+  background: var(--slate-border-strong);
+}
+
+/* ============================================================
+   Focus indicators
+   ============================================================ */
+button:focus-visible {
+  outline: 2px solid var(--workshop-blue);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

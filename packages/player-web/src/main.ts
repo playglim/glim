@@ -1,25 +1,39 @@
 import * as Phaser from 'phaser';
 import { GameScene } from './scenes/game-scene.js';
 import { fetchLevel } from './api.js';
+import './player.css';
 
 const params = new URLSearchParams(window.location.search);
 const levelId = params.get('levelId');
 
 const msg = document.getElementById('message');
 
+function showCenterMessage(text: string, isError = false) {
+  if (!msg) return;
+  msg.textContent = text;
+  msg.classList.add('center');
+  msg.classList.toggle('error', isError);
+}
+
+function clearCenterMessage() {
+  if (!msg) return;
+  msg.classList.remove('center', 'error');
+}
+
 async function start(id: string) {
-  if (msg) msg.textContent = `Loading level ${id}...`;
+  showCenterMessage(`Loading level...`);
   let level;
   try {
     level = await fetchLevel(id);
   } catch (e) {
-    if (msg) msg.textContent = `Failed to load level: ${(e as Error).message}`;
+    showCenterMessage(`Failed to load level. ${(e as Error).message}`, true);
     return;
   }
+  clearCenterMessage();
   new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'app',
-    backgroundColor: '#1a1a2e',
+    backgroundColor: '#131a23',
     scale: {
       mode: Phaser.Scale.RESIZE,
       width: '100%',
@@ -34,7 +48,7 @@ async function start(id: string) {
 }
 
 if (!levelId) {
-  if (msg) msg.textContent = 'Add ?levelId=<id> to the URL.';
+  showCenterMessage('Add ?levelId=<id> to the URL to start playing.', true);
 } else {
   start(levelId);
 }
