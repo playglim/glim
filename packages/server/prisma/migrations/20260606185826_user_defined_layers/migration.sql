@@ -15,6 +15,8 @@ CREATE TABLE "Layer" (
 ALTER TABLE "Layer" ADD CONSTRAINT "Layer_levelId_fkey"
     FOREIGN KEY ("levelId") REFERENCES "Level"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+CREATE INDEX "Layer_levelId_idx" ON "Layer"("levelId");
+
 ALTER TABLE "Level" ADD COLUMN "spawnLayerId" TEXT;
 ALTER TABLE "Tile" ADD COLUMN "layerId" TEXT;
 ALTER TABLE "CollisionShape" ADD COLUMN "layerId" TEXT;
@@ -32,21 +34,24 @@ INSERT INTO "Layer" ("id", "levelId", "name", "order")
 SELECT gen_random_uuid(), t."levelId", 'Foreground', 2
 FROM "Tile" t WHERE t."layer" = 'FOREGROUND' GROUP BY t."levelId";
 
--- Repoint tiles to their layer
+-- Repoint tiles to their layer (join on the stable order value, not the display name)
 UPDATE "Tile" t SET "layerId" = ly."id"
 FROM "Layer" ly
 WHERE ly."levelId" = t."levelId"
-  AND ly."name" = CASE t."layer"
-      WHEN 'BACKGROUND' THEN 'Background'
-      WHEN 'FOREGROUND' THEN 'Foreground'
-      ELSE 'Main' END;
+  AND ly."order" = CASE t."layer"
+      WHEN 'BACKGROUND' THEN 0
+      WHEN 'FOREGROUND' THEN 2
+      ELSE 1 END;
 
--- Collisions and spawn attach to Main
+-- Collisions and spawn attach to Main (order 1)
 UPDATE "CollisionShape" c SET "layerId" = ly."id"
-FROM "Layer" ly WHERE ly."levelId" = c."levelId" AND ly."name" = 'Main';
+FROM "Layer" ly WHERE ly."levelId" = c."levelId" AND ly."order" = 1;
 
 UPDATE "Level" l SET "spawnLayerId" = ly."id"
-FROM "Layer" ly WHERE ly."levelId" = l."id" AND ly."name" = 'Main';
+FROM "Layer" ly WHERE ly."levelId" = l."id" AND ly."order" = 1;
+
+ALTER TABLE "Level" ADD CONSTRAINT "Level_spawnLayerId_fkey"
+    FOREIGN KEY ("spawnLayerId") REFERENCES "Layer"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- Enforce and clean up
 ALTER TABLE "Tile" ALTER COLUMN "layerId" SET NOT NULL;

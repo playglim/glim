@@ -17,6 +17,7 @@ model Level {
   spawnX          Float            @default(0)
   spawnY          Float            @default(0)
   spawnLayerId    String?
+  spawnLayer      Layer?           @relation("LevelSpawnLayer", fields: [spawnLayerId], references: [id], onDelete: SetNull)
   publishedAt     DateTime?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
@@ -33,12 +34,16 @@ model Layer {
   opacity         Float            @default(1)
   parallax        Float            @default(1)
   level           Level            @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  spawnLevels     Level[]          @relation("LevelSpawnLayer")
   tiles           Tile[]
   collisionShapes CollisionShape[]
+
+  @@index([levelId])
 }
 
 model Tile {
   id        String   @id @default(uuid())
+  // levelId is denormalised for raw viewport queries -- must equal layer.levelId
   levelId   String
   layerId   String
   x         Float
