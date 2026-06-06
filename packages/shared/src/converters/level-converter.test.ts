@@ -41,6 +41,11 @@ describe('levelToFile', () => {
     expect(assetMap.get('assets/tile-001.webp')).toBe('minio-key-abc');
   });
 
+  it('sorts layers by order regardless of input order', () => {
+    const { file } = levelToFile({ level, layers: [...layers].reverse(), tiles, collisionShapes });
+    expect(file.layers.map((l) => l.order)).toEqual([0, 1]);
+  });
+
   it('throws when the level has no spawn layer', () => {
     expect(() => levelToFile({
       level: { ...level, spawnLayerId: null }, layers, tiles, collisionShapes,
@@ -58,6 +63,12 @@ describe('fileToLevel', () => {
     expect(inputs.tiles[0].layerId).toBe('layer-main');
     expect(inputs.tiles[0].imageKey).toBe('resolved-assets/tile-001.webp');
     expect(inputs.collisionShapes[0].layerId).toBe('layer-main');
+  });
+
+  it('uses imageRef as imageKey when no resolver is given', () => {
+    const { file } = levelToFile({ level, layers, tiles, collisionShapes });
+    const inputs = fileToLevel(file);
+    expect(inputs.tiles[0].imageKey).toBe('assets/tile-001.webp');
   });
 });
 

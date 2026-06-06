@@ -67,6 +67,7 @@ export interface LevelInputs {
     spawnY: number;
     spawnLayerId: string; // file-local layer id; importers must remap
   };
+  // layer ids are file-local; importers must remap them to fresh ids
   layers: Array<{ id: string; name: string; order: number; opacity: number; parallax: number }>;
   tiles: Array<{
     x: number;
