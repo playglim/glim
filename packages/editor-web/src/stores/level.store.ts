@@ -44,27 +44,41 @@ export const useLevelStore = create<LevelState>()((set, get) => ({
     const level = get().currentLevel;
     if (!level) return null;
     const layer = await api.createLayer(level.id, { name });
-    set({ currentLevel: { ...level, layers: [...level.layers, layer] } });
+    set((state) => ({
+      currentLevel: state.currentLevel
+        ? { ...state.currentLevel, layers: [...state.currentLevel.layers, layer] }
+        : null,
+    }));
     return layer;
   },
   renameLayer: async (id, name) => {
     const updated = await api.updateLayer(id, { name });
-    set((state) => ({ currentLevel: patchLayer(state.currentLevel, updated) }));
+    set((state) => ({
+      currentLevel: state.currentLevel ? patchLayer(state.currentLevel, updated) : null,
+    }));
   },
   updateLayerProps: async (id, data) => {
     const updated = await api.updateLayer(id, data);
-    set((state) => ({ currentLevel: patchLayer(state.currentLevel, updated) }));
+    set((state) => ({
+      currentLevel: state.currentLevel ? patchLayer(state.currentLevel, updated) : null,
+    }));
   },
   reorderLayers: async (layerIds) => {
     const level = get().currentLevel;
     if (!level) return;
     const layers = await api.reorderLayers(level.id, layerIds);
-    set({ currentLevel: { ...level, layers } });
+    set((state) => ({
+      currentLevel: state.currentLevel ? { ...state.currentLevel, layers } : null,
+    }));
   },
   deleteLayer: async (id) => {
     const level = get().currentLevel;
     if (!level) return;
     await api.deleteLayer(id);
-    set({ currentLevel: { ...level, layers: level.layers.filter((l: Layer) => l.id !== id) } });
+    set((state) => ({
+      currentLevel: state.currentLevel
+        ? { ...state.currentLevel, layers: state.currentLevel.layers.filter((l: Layer) => l.id !== id) }
+        : null,
+    }));
   },
 }));
