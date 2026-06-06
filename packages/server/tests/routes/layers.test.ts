@@ -176,4 +176,31 @@ describe('Layer routes', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json().opacity).toBe(0.8);
   });
+
+  it('GET /api/layers/:id/stats counts tiles and collisions of that layer only', async () => {
+    const created = await app.inject({
+      method: 'POST', url: `/api/levels/${levelId}/layers`, payload: { name: 'Stats' },
+    });
+    const statsLayerId = created.json().id;
+
+    await prisma.tile.createMany({
+      data: [
+        { levelId, layerId: statsLayerId, x: 0, y: 0, width: 64, height: 64, imageKey: 'stats-a', prompt: '', zIndex: 0 },
+        { levelId, layerId: statsLayerId, x: 64, y: 0, width: 64, height: 64, imageKey: 'stats-b', prompt: '', zIndex: 1 },
+        { levelId, layerId: mainLayerId, x: 0, y: 64, width: 64, height: 64, imageKey: 'stats-other', prompt: '', zIndex: 2 },
+      ],
+    });
+    await prisma.collisionShape.create({
+      data: { levelId, layerId: statsLayerId, type: 'WALL', vertices: [[0, 0], [64, 0], [64, 64]] },
+    });
+
+    const res = await app.inject({ method: 'GET', url: `/api/layers/${statsLayerId}/stats` });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ tiles: 2, collisions: 1 });
+  });
+
+  it('GET /api/layers/:id/stats returns 404 for an unknown layer', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/layers/nonexistent/stats' });
+    expect(res.statusCode).toBe(404);
+  });
 });

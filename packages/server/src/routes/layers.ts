@@ -101,4 +101,15 @@ export async function layerRoutes(app: FastifyInstance) {
     await prisma.layer.delete({ where: { id } });
     return reply.status(204).send();
   });
+
+  app.get('/api/layers/:id/stats', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const layer = await prisma.layer.findUnique({ where: { id }, select: { id: true } });
+    if (!layer) return reply.code(404).send({ error: 'Layer not found' });
+    const [tiles, collisions] = await Promise.all([
+      prisma.tile.count({ where: { layerId: id } }),
+      prisma.collisionShape.count({ where: { layerId: id } }),
+    ]);
+    return { tiles, collisions };
+  });
 }
