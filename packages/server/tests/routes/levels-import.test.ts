@@ -145,4 +145,36 @@ describe('POST /api/levels/import-url', () => {
       glimBundle.fetchFromUrl = originalFetch;
     }
   });
+
+  it('rejects a bundle whose spawn references an unknown layer', async () => {
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    zip.file('level.json', JSON.stringify({
+      version: 2,
+      name: 'Bad Spawn',
+      author: 'tester',
+      stylePrompt: '',
+      themePrompt: '',
+      layers: [{ id: 'layer-a', name: 'Main', order: 0, opacity: 1, parallax: 1 }],
+      spawn: { x: 0, y: 0, layerId: 'layer-missing' },
+      tiles: [],
+      collisionShapes: [],
+    }, null, 2));
+    const bundle = await zip.generateAsync({ type: 'nodebuffer' });
+
+    const originalFetch = glimBundle.fetchFromUrl.bind(glimBundle);
+    glimBundle.fetchFromUrl = async () => bundle;
+    try {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/levels/import-url',
+        payload: { url: 'https://example.com/bad-spawn.glim' },
+      });
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body).error).toContain('spawn.layerId');
+      expect(await prisma.level.count()).toBe(0);
+    } finally {
+      glimBundle.fetchFromUrl = originalFetch;
+    }
+  });
 });

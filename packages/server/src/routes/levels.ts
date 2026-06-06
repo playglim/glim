@@ -158,6 +158,9 @@ export async function levelRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: `CollisionShape references unknown layerId: ${cs.layerId}` });
       }
     }
+    if (!idMap.has(inputs.level.spawnLayerId)) {
+      return reply.code(400).send({ error: `spawn.layerId references unknown layerId: ${inputs.level.spawnLayerId}` });
+    }
 
     const created = await prisma.$transaction(async (tx) => {
       // Create level with layers first (no spawnLayerId yet to avoid FK ordering issues)
