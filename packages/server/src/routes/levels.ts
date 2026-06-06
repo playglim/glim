@@ -39,17 +39,19 @@ export async function levelRoutes(app: FastifyInstance) {
     },
   }, async (request, reply) => {
     const { name, stylePrompt, themePrompt } = request.body as { name: string; stylePrompt?: string; themePrompt?: string };
-    const created = await prisma.level.create({
-      data: {
-        name, stylePrompt: stylePrompt ?? '', themePrompt: themePrompt ?? '',
-        layers: { create: { name: 'Main', order: 0 } },
-      },
-      include: { layers: true },
-    });
-    const level = await prisma.level.update({
-      where: { id: created.id },
-      data: { spawnLayerId: created.layers[0].id },
-      include: { layers: { orderBy: { order: 'asc' } } },
+    const level = await prisma.$transaction(async (tx) => {
+      const created = await tx.level.create({
+        data: {
+          name, stylePrompt: stylePrompt ?? '', themePrompt: themePrompt ?? '',
+          layers: { create: { name: 'Main', order: 0 } },
+        },
+        include: { layers: true },
+      });
+      return tx.level.update({
+        where: { id: created.id },
+        data: { spawnLayerId: created.layers[0].id },
+        include: { layers: { orderBy: { order: 'asc' } } },
+      });
     });
     return reply.status(201).send(level);
   });

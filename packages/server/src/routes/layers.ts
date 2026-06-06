@@ -14,6 +14,8 @@ export async function layerRoutes(app: FastifyInstance) {
   }, async (request, reply) => {
     const { levelId } = request.params as { levelId: string };
     const { name } = request.body as { name: string };
+    const level = await prisma.level.findUnique({ where: { id: levelId }, select: { id: true } });
+    if (!level) return reply.code(404).send({ error: 'Level not found' });
     const max = await prisma.layer.aggregate({ where: { levelId }, _max: { order: true } });
     const layer = await prisma.layer.create({
       data: { levelId, name, order: (max._max.order ?? -1) + 1 },
