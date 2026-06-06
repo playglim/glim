@@ -88,6 +88,17 @@ describe('Layer routes', () => {
     expect(updated.map((l) => l.order)).toEqual(updated.map((_, i) => i));
   });
 
+  it('rejects reorder with duplicate ids', async () => {
+    const layers = (await app.inject({ method: 'GET', url: `/api/levels/${levelId}` }))
+      .json().layers as Array<{ id: string }>;
+    const withDuplicate = [layers[0].id, ...layers.slice(2).map((l) => l.id), layers[0].id];
+    const res = await app.inject({
+      method: 'POST', url: `/api/levels/${levelId}/layers/reorder`,
+      payload: { layerIds: withDuplicate },
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
   it('rejects reorder when the id list does not match', async () => {
     const res = await app.inject({
       method: 'POST', url: `/api/levels/${levelId}/layers/reorder`,

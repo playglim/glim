@@ -45,7 +45,7 @@ export async function layerRoutes(app: FastifyInstance) {
         type: 'object',
         required: ['layerIds'],
         properties: {
-          layerIds: { type: 'array', items: { type: 'string' }, minItems: 1 },
+          layerIds: { type: 'array', items: { type: 'string' }, minItems: 1, uniqueItems: true },
         },
       },
     },
@@ -55,7 +55,10 @@ export async function layerRoutes(app: FastifyInstance) {
 
     const existing = await prisma.layer.findMany({ where: { levelId }, select: { id: true } });
     const existingIds = new Set(existing.map((l) => l.id));
-    const sameSet = layerIds.length === existingIds.size && layerIds.every((id) => existingIds.has(id));
+    const uniqueIds = new Set(layerIds);
+    const sameSet = uniqueIds.size === layerIds.length
+      && uniqueIds.size === existingIds.size
+      && layerIds.every((id) => existingIds.has(id));
     if (!sameSet) {
       return reply.code(400).send({ error: 'layerIds must contain exactly the ids of all layers of the level' });
     }
