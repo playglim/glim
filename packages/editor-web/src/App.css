@@ -103,6 +103,7 @@
   gap: var(--space-sm);
   flex-shrink: 0;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 .left-toolbar.collapsed { width: 52px; align-items: center; }
 .left-toolbar.expanded { width: 160px; }
