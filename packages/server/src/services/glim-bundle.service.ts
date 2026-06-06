@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import { levelFileSchema, levelToFile, type LevelFile } from '@playglim/shared';
-import type { Level, Tile, CollisionShape } from '@playglim/shared';
+import type { Layer, Level, Tile, CollisionShape } from '@playglim/shared';
 import type { StorageService } from './storage.service.js';
 
 const MAX_BUNDLE_BYTES = 50 * 1024 * 1024;
@@ -11,11 +11,13 @@ export class GlimBundleService {
 
   async export(args: {
     level: Level;
+    layers: Layer[];
     tiles: Tile[];
     collisionShapes: CollisionShape[];
   }): Promise<Buffer> {
     const { file, assetMap } = levelToFile({
       level: args.level,
+      layers: args.layers,
       tiles: args.tiles,
       collisionShapes: args.collisionShapes,
     });

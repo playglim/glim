@@ -36,6 +36,7 @@ describe('POST /api/levels/import-url', () => {
     assetStore.clear();
     await prisma.tile.deleteMany();
     await prisma.collisionShape.deleteMany();
+    await prisma.layer.deleteMany();
     await prisma.level.deleteMany();
   });
 
@@ -59,32 +60,49 @@ describe('POST /api/levels/import-url', () => {
     expect(JSON.parse(res.body).error).toContain('https');
   });
 
-  it('round-trips an exported level', async () => {
-    const original = await prisma.level.create({
+  it('round-trips an exported level with fresh layer ids', async () => {
+    // Create a level via the API so it gets a Main layer and spawnLayerId
+    const levelRes = await app.inject({
+      method: 'POST', url: '/api/levels',
+      payload: { name: 'Round Trip', stylePrompt: 's', themePrompt: 't' },
+    });
+    expect(levelRes.statusCode).toBe(201);
+    const originalBody = levelRes.json();
+    const originalId = originalBody.id;
+    const originalLayerId = originalBody.spawnLayerId;
+
+    // Set author/spawn fields
+    await app.inject({
+      method: 'PATCH', url: `/api/levels/${originalId}`,
+      payload: { authorName: 'tester', spawnX: 1, spawnY: 2 },
+    });
+
+    const dummy = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+    const key = `roundtrip-${originalId}`;
+    assetStore.set(key, dummy);
+
+    await prisma.tile.create({
       data: {
-        name: 'Round Trip',
-        authorName: 'tester',
-        stylePrompt: 's',
-        themePrompt: 't',
-        spawnX: 1,
-        spawnY: 2,
+        levelId: originalId,
+        layerId: originalLayerId,
+        x: 0, y: 0, width: 100, height: 100,
+        imageKey: key, prompt: 'p', zIndex: 0,
       },
     });
-    const dummy = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
-    const key = `roundtrip-${original.id}`;
-    assetStore.set(key, dummy);
-    await prisma.tile.create({
-      data: { levelId: original.id, x: 0, y: 0, width: 100, height: 100,
-        imageKey: key, prompt: 'p', layer: 'GAME', zIndex: 0 },
-    });
     await prisma.collisionShape.create({
-      data: { levelId: original.id, type: 'WALL', vertices: [[0,0],[1,0],[1,1]] },
+      data: {
+        levelId: originalId,
+        layerId: originalLayerId,
+        type: 'WALL',
+        vertices: [[0, 0], [1, 0], [1, 1]],
+      },
     });
 
     const exportRes = await app.inject({
       method: 'GET',
-      url: `/api/levels/${original.id}/export`,
+      url: `/api/levels/${originalId}/export`,
     });
+    expect(exportRes.statusCode).toBe(200);
     const bundle = exportRes.rawPayload;
 
     const originalFetch = glimBundle.fetchFromUrl.bind(glimBundle);
@@ -101,17 +119,28 @@ describe('POST /api/levels/import-url', () => {
 
       const imported = await prisma.level.findUnique({
         where: { id: importedId },
-        include: { tiles: true, collisionShapes: true },
+        include: { layers: true, tiles: true, collisionShapes: true },
       });
 
       expect(imported).not.toBeNull();
       expect(imported!.name).toBe('Round Trip');
       expect(imported!.authorName).toBe('tester');
       expect(imported!.spawnX).toBe(1);
+
+      // Imported level must have its own layers (different ids than the original)
+      expect(imported!.layers).toHaveLength(1);
+      expect(imported!.layers[0].id).not.toBe(originalLayerId);
+
+      // spawnLayerId must point at the new layer
+      const newLayerId = imported!.layers[0].id;
+      expect(imported!.spawnLayerId).toBe(newLayerId);
+
+      // Tiles and collisions must reference the new layer id
       expect(imported!.tiles).toHaveLength(1);
-      expect(imported!.tiles[0].layer).toBe('GAME');
+      expect(imported!.tiles[0].layerId).toBe(newLayerId);
       expect(imported!.collisionShapes).toHaveLength(1);
       expect(imported!.collisionShapes[0].type).toBe('WALL');
+      expect(imported!.collisionShapes[0].layerId).toBe(newLayerId);
     } finally {
       glimBundle.fetchFromUrl = originalFetch;
     }

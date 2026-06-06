@@ -13,6 +13,7 @@ describe('Collision routes', () => {
   app.register(collisionRoutes);
 
   let levelId: string;
+  let layerId: string;
   let shapeId: string;
 
   beforeAll(async () => {
@@ -22,7 +23,9 @@ describe('Collision routes', () => {
       method: 'POST', url: '/api/levels',
       payload: { name: 'Collision Test Level', stylePrompt: 'test style' },
     });
-    levelId = levelRes.json().id;
+    const levelBody = levelRes.json();
+    levelId = levelBody.id;
+    layerId = levelBody.spawnLayerId;
   });
 
   afterAll(async () => {
@@ -31,12 +34,13 @@ describe('Collision routes', () => {
     await app.close();
   });
 
-  it('POST /api/levels/:levelId/collisions creates a collision shape', async () => {
+  it('POST /api/levels/:levelId/collisions creates a collision shape with layerId', async () => {
     const res = await app.inject({
       method: 'POST',
       url: `/api/levels/${levelId}/collisions`,
       payload: {
         type: 'WALL',
+        layerId,
         vertices: [[0, 0], [100, 0], [100, 100], [0, 100]],
         metadata: { friction: 0.5 },
       },
@@ -46,7 +50,20 @@ describe('Collision routes', () => {
     expect(body.id).toBeDefined();
     expect(body.type).toBe('WALL');
     expect(body.levelId).toBe(levelId);
+    expect(body.layerId).toBe(layerId);
     shapeId = body.id;
+  });
+
+  it('POST /api/levels/:levelId/collisions returns 400 without layerId', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/levels/${levelId}/collisions`,
+      payload: {
+        type: 'WALL',
+        vertices: [[0, 0], [100, 0], [100, 100], [0, 100]],
+      },
+    });
+    expect(res.statusCode).toBe(400);
   });
 
   it('GET /api/levels/:levelId/collisions lists collision shapes', async () => {

@@ -143,7 +143,7 @@ export async function generateRoutes(app: FastifyInstance) {
     schema: {
       body: {
         type: 'object',
-        required: ['levelId', 'x', 'y', 'width', 'height', 'prompt'],
+        required: ['levelId', 'x', 'y', 'width', 'height', 'prompt', 'layerId'],
         properties: {
           levelId: { type: 'string' },
           x: { type: 'number' }, y: { type: 'number' },
@@ -151,14 +151,15 @@ export async function generateRoutes(app: FastifyInstance) {
           prompt: { type: 'string' },
           sketchImage: { type: 'string' },
           outputSize: { type: 'string' },
+          layerId: { type: 'string', minLength: 1 },
         },
       },
     },
   }, async (request, reply) => {
-    const { levelId, x, y, width, height, prompt, sketchImage, outputSize, layer } = request.body as {
+    const { levelId, x, y, width, height, prompt, sketchImage, outputSize, layerId } = request.body as {
       levelId: string; x: number; y: number; width: number; height: number;
       prompt: string; sketchImage?: string; outputSize: string;
-      layer?: 'BACKGROUND' | 'GAME' | 'FOREGROUND';
+      layerId: string;
     };
 
     // 1. Find overlapping tiles
@@ -249,7 +250,7 @@ export async function generateRoutes(app: FastifyInstance) {
       data: {
         levelId, x, y, width, height, imageKey,
         prompt: finalPrompt,
-        layer: layer ?? 'GAME',
+        layerId,
         zIndex: (maxZIndex._max.zIndex ?? -1) + 1,
       },
     });

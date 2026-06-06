@@ -89,7 +89,11 @@ export async function levelRoutes(app: FastifyInstance) {
     const { id } = request.params as { id: string };
     const level = await prisma.level.findUnique({
       where: { id },
-      include: { tiles: { orderBy: { zIndex: 'asc' } }, collisionShapes: true },
+      include: {
+        layers: { orderBy: { order: 'asc' } },
+        tiles: { orderBy: { zIndex: 'asc' } },
+        collisionShapes: true,
+      },
     });
     if (!level) {
       return reply.code(404).send({ error: 'Level not found' });
@@ -97,6 +101,7 @@ export async function levelRoutes(app: FastifyInstance) {
 
     const bundle = await app.glimBundle.export({
       level,
+      layers: level.layers,
       tiles: level.tiles,
       collisionShapes: level.collisionShapes as unknown as Parameters<typeof app.glimBundle.export>[0]['collisionShapes'],
     });
@@ -138,16 +143,78 @@ export async function levelRoutes(app: FastifyInstance) {
 
     const inputs = fileToLevel(parsed.file, (ref) => keyMap.get(ref) ?? ref);
 
-    const created = await prisma.level.create({
-      data: {
-        ...inputs.level,
-        tiles: { create: inputs.tiles },
-        collisionShapes: { create: inputs.collisionShapes.map((c) => ({
-          type: c.type,
-          vertices: c.vertices as unknown as object,
-          metadata: c.metadata as unknown as object,
-        })) },
-      },
+    // Build a map from file-local layer ids to fresh ids
+    const idMap = new Map<string, string>();
+    for (const layer of inputs.layers) idMap.set(layer.id, randomUUID());
+
+    // Validate that all tile/collision layerIds exist in the file's layers
+    for (const tile of inputs.tiles) {
+      if (!idMap.has(tile.layerId)) {
+        return reply.code(400).send({ error: `Tile references unknown layerId: ${tile.layerId}` });
+      }
+    }
+    for (const cs of inputs.collisionShapes) {
+      if (!idMap.has(cs.layerId)) {
+        return reply.code(400).send({ error: `CollisionShape references unknown layerId: ${cs.layerId}` });
+      }
+    }
+
+    const created = await prisma.$transaction(async (tx) => {
+      // Create level with layers first (no spawnLayerId yet to avoid FK ordering issues)
+      const newLevel = await tx.level.create({
+        data: {
+          name: inputs.level.name,
+          authorName: inputs.level.authorName,
+          stylePrompt: inputs.level.stylePrompt,
+          themePrompt: inputs.level.themePrompt,
+          spawnX: inputs.level.spawnX,
+          spawnY: inputs.level.spawnY,
+          layers: {
+            create: inputs.layers.map((l) => ({
+              id: idMap.get(l.id)!,
+              name: l.name,
+              order: l.order,
+              opacity: l.opacity,
+              parallax: l.parallax,
+            })),
+          },
+        },
+      });
+
+      // Create tiles and collisions now that layers exist
+      if (inputs.tiles.length > 0) {
+        await tx.tile.createMany({
+          data: inputs.tiles.map((t) => ({
+            levelId: newLevel.id,
+            x: t.x,
+            y: t.y,
+            width: t.width,
+            height: t.height,
+            imageKey: t.imageKey,
+            prompt: t.prompt,
+            zIndex: t.zIndex,
+            layerId: idMap.get(t.layerId)!,
+          })),
+        });
+      }
+
+      if (inputs.collisionShapes.length > 0) {
+        await tx.collisionShape.createMany({
+          data: inputs.collisionShapes.map((c) => ({
+            levelId: newLevel.id,
+            type: c.type,
+            layerId: idMap.get(c.layerId)!,
+            vertices: c.vertices as unknown as object,
+            metadata: c.metadata as unknown as object,
+          })),
+        });
+      }
+
+      // Set spawnLayerId after layers exist
+      return tx.level.update({
+        where: { id: newLevel.id },
+        data: { spawnLayerId: idMap.get(inputs.level.spawnLayerId) },
+      });
     });
 
     return reply.code(201).send({ levelId: created.id });

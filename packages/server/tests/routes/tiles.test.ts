@@ -33,23 +33,25 @@ describe('Tile routes', () => {
       method: 'POST', url: '/api/levels',
       payload: { name: 'Tile Test Level', stylePrompt: 'test style' },
     });
-    levelId = levelRes.json().id;
+    const levelBody = levelRes.json();
+    levelId = levelBody.id;
+    const layerId = levelBody.spawnLayerId;
 
     // Create 3 tiles at known positions
     // Tile A: x=0, y=0, 100x100
     const tileA = await prisma.tile.create({
-      data: { levelId, x: 0, y: 0, width: 100, height: 100, imageKey: 'key-a', prompt: 'tile a', zIndex: 0 },
+      data: { levelId, layerId, x: 0, y: 0, width: 100, height: 100, imageKey: 'key-a', prompt: 'tile a', zIndex: 0 },
     });
     tileId = tileA.id;
 
     // Tile B: x=200, y=0, 100x100 (outside a viewport centred around 0,0)
     await prisma.tile.create({
-      data: { levelId, x: 200, y: 0, width: 100, height: 100, imageKey: 'key-b', prompt: 'tile b', zIndex: 0 },
+      data: { levelId, layerId, x: 200, y: 0, width: 100, height: 100, imageKey: 'key-b', prompt: 'tile b', zIndex: 0 },
     });
 
     // Tile C: x=50, y=50, 100x100 (overlaps tile A)
     await prisma.tile.create({
-      data: { levelId, x: 50, y: 50, width: 100, height: 100, imageKey: 'key-c', prompt: 'tile c', zIndex: 1 },
+      data: { levelId, layerId, x: 50, y: 50, width: 100, height: 100, imageKey: 'key-c', prompt: 'tile c', zIndex: 1 },
     });
   });
 
@@ -95,8 +97,10 @@ describe('Tile routes', () => {
   });
 
   it('DELETE /api/tiles/:id removes the tile', async () => {
+    const level = await prisma.level.findFirst({ where: { id: levelId }, include: { layers: true } });
+    const layerId = level!.layers[0].id;
     const tile = await prisma.tile.create({
-      data: { levelId, x: 300, y: 300, width: 50, height: 50, imageKey: 'key-del', prompt: 'delete me', zIndex: 0 },
+      data: { levelId, layerId, x: 300, y: 300, width: 50, height: 50, imageKey: 'key-del', prompt: 'delete me', zIndex: 0 },
     });
     const res = await app.inject({ method: 'DELETE', url: `/api/tiles/${tile.id}` });
     expect(res.statusCode).toBe(204);

@@ -27,9 +27,10 @@ export async function collisionRoutes(app: FastifyInstance) {
     schema: {
       body: {
         type: 'object',
-        required: ['type', 'vertices'],
+        required: ['type', 'vertices', 'layerId'],
         properties: {
           type: { type: 'string', enum: ['WALL', 'HAZARD', 'WATER', 'EXIT'] },
+          layerId: { type: 'string', minLength: 1 },
           vertices: { type: 'array', items: { type: 'array', items: { type: 'number' } } },
           metadata: { type: 'object' },
         },
@@ -37,13 +38,14 @@ export async function collisionRoutes(app: FastifyInstance) {
     },
   }, async (request, reply) => {
     const { levelId } = request.params as { levelId: string };
-    const { type, vertices, metadata } = request.body as {
+    const { type, layerId, vertices, metadata } = request.body as {
       type: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT';
+      layerId: string;
       vertices: [number, number][];
       metadata?: Record<string, unknown>;
     };
     const shape = await prisma.collisionShape.create({
-      data: { levelId, type, vertices, metadata: (metadata ?? {}) as any },
+      data: { levelId, layerId, type, vertices, metadata: (metadata ?? {}) as any },
     });
     return reply.status(201).send(shape);
   });
