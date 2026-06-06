@@ -740,6 +740,7 @@
   min-height: 420px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .settings-layout {
   display: grid;
