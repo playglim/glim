@@ -6,30 +6,31 @@ export interface CollisionShapeEntry {
   graphics: Graphics;
   closeBtn: Graphics;
   data: CollisionShape;
+  container: Container;
 }
 
 export class CollisionLayer {
-  readonly container: Container;
   private shapes = new Map<string, CollisionShapeEntry>();
   private _closeButtonsVisible = false;
 
   onShapeDelete?: (id: string) => void;
   onShapeUpdate?: (id: string, vertices: [number, number][]) => void;
 
-  constructor(parentContainer: Container) { this.container = parentContainer; }
+  constructor(private readonly getLayerContainer: (layerId: string) => Container) {}
 
   addShape(shape: CollisionShape): void {
+    const container = this.getLayerContainer(shape.layerId);
     const display = COLLISION_DISPLAY[shape.type];
     const graphics = new Graphics();
     this.drawPolygon(graphics, shape.vertices, display.color);
-    this.container.addChild(graphics);
+    container.addChild(graphics);
 
     const closeBtn = new Graphics();
     this.drawCloseButton(closeBtn, shape.vertices);
     closeBtn.visible = this._closeButtonsVisible;
-    this.container.addChild(closeBtn);
+    container.addChild(closeBtn);
 
-    this.shapes.set(shape.id, { graphics, closeBtn, data: shape });
+    this.shapes.set(shape.id, { graphics, closeBtn, data: shape, container });
   }
 
   updateShape(id: string, vertices: [number, number][]): void {
@@ -46,8 +47,8 @@ export class CollisionLayer {
   removeShape(id: string): void {
     const entry = this.shapes.get(id);
     if (!entry) return;
-    this.container.removeChild(entry.graphics);
-    this.container.removeChild(entry.closeBtn);
+    entry.container.removeChild(entry.graphics);
+    entry.container.removeChild(entry.closeBtn);
     entry.graphics.destroy();
     entry.closeBtn.destroy();
     this.shapes.delete(id);
@@ -64,7 +65,7 @@ export class CollisionLayer {
       entry.closeBtn.destroy();
     }
     this.shapes.clear();
-    this.container.removeChildren();
+    // Containers themselves are managed by EditorApp; do not removeChildren here.
   }
 
   /** Returns the shape entry whose polygon contains the given world point, or undefined. */

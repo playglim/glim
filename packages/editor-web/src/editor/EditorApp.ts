@@ -8,16 +8,19 @@ import { SketchBrushTool } from './tools/SketchBrushTool.js';
 import { CollisionPolygonTool } from './tools/CollisionPolygonTool.js';
 import { PlaceSpawnTool } from './tools/PlaceSpawnTool.js';
 import type { BaseTool } from './tools/BaseTool.js';
-import type { ToolType, CollisionShapeType } from '../stores/editor.store.js';
+import { layerVis, type ToolType, type CollisionShapeType, type LayerChannelVisibility } from '../stores/editor.store.js';
 import type { CollisionType, OutputSizeKey, RegionScaleKey } from '@playglim/shared';
 
 export class EditorApp {
   readonly app: Application;
   readonly viewport: Viewport;
 
-  readonly tileLayer: Container;
-  readonly collisionLayer: Container;
+  readonly tilesRoot: Container;
+  readonly collisionRoot: Container;
   readonly uiLayer: Container;
+
+  private layerTileContainers = new Map<string, Container>();
+  private layerCollisionContainers = new Map<string, Container>();
 
   private gridGraphics: Graphics;
 
@@ -33,10 +36,14 @@ export class EditorApp {
     this.app = new Application();
     this.viewport = new Viewport();
 
-    this.tileLayer = new Container();
-    this.tileLayer.zIndex = 0;
-    this.collisionLayer = new Container();
-    this.collisionLayer.zIndex = 1;
+    this.tilesRoot = new Container();
+    this.tilesRoot.zIndex = 0;
+    this.tilesRoot.sortableChildren = true;
+
+    this.collisionRoot = new Container();
+    this.collisionRoot.zIndex = 1;
+    this.collisionRoot.sortableChildren = true;
+
     this.uiLayer = new Container();
     this.uiLayer.zIndex = 2;
 
@@ -58,8 +65,8 @@ export class EditorApp {
 
     container.appendChild(this.app.canvas);
 
-    this.viewport.container.addChild(this.tileLayer);
-    this.viewport.container.addChild(this.collisionLayer);
+    this.viewport.container.addChild(this.tilesRoot);
+    this.viewport.container.addChild(this.collisionRoot);
     this.viewport.container.addChild(this.uiLayer);
     this.app.stage.addChild(this.viewport.container);
 
@@ -151,6 +158,26 @@ export class EditorApp {
 
   private selectAreaTool!: SelectAreaTool;
 
+  private getTileContainer = (layerId: string): Container => {
+    let c = this.layerTileContainers.get(layerId);
+    if (!c) {
+      c = new Container();
+      this.layerTileContainers.set(layerId, c);
+      this.tilesRoot.addChild(c);
+    }
+    return c;
+  };
+
+  private getCollisionContainer = (layerId: string): Container => {
+    let c = this.layerCollisionContainers.get(layerId);
+    if (!c) {
+      c = new Container();
+      this.layerCollisionContainers.set(layerId, c);
+      this.collisionRoot.addChild(c);
+    }
+    return c;
+  };
+
   initLayers(
     getSketchColor: () => string,
     getBrushSize: () => number,
@@ -164,8 +191,8 @@ export class EditorApp {
     onShapeDelete: (id: string) => void,
     onShapeUpdate: (id: string, vertices: [number, number][]) => void,
   ): void {
-    this.tileLayerManager = new TileLayer(this.tileLayer);
-    this.collisionLayerManager = new CollisionLayer(this.collisionLayer);
+    this.tileLayerManager = new TileLayer(this.getTileContainer);
+    this.collisionLayerManager = new CollisionLayer(this.getCollisionContainer);
     this.collisionLayerManager.onShapeDelete = onShapeDelete;
     this.collisionLayerManager.onShapeUpdate = onShapeUpdate;
 
@@ -286,10 +313,70 @@ export class EditorApp {
     this.refreshTimer = setTimeout(() => this.refreshTiles(), 150);
   }
 
+  /**
+   * Syncs per-layer container visibility, opacity, and z-ordering from the store state.
+   * If any layers have been removed from the DB, their containers are destroyed here.
+   * To keep TileLayer/CollisionLayer manager entries consistent when stale containers are
+   * destroyed, both managers are cleared and tiles are refreshed so they reload into
+   * fresh containers. Deleted-layer content is gone from the DB (cascade), so a
+   * refresh re-fetches truth.
+   */
+  syncLayers(
+    layers: Array<{ id: string; order: number; opacity: number }>,
+    visibility: Record<string, LayerChannelVisibility>,
+  ): void {
+    const liveIds = new Set(layers.map((l) => l.id));
+    let hadStale = false;
+
+    for (const [id, c] of this.layerTileContainers) {
+      if (!liveIds.has(id)) {
+        c.destroy({ children: true });
+        this.layerTileContainers.delete(id);
+        hadStale = true;
+      }
+    }
+    for (const [id, c] of this.layerCollisionContainers) {
+      if (!liveIds.has(id)) {
+        c.destroy({ children: true });
+        this.layerCollisionContainers.delete(id);
+        hadStale = true;
+      }
+    }
+
+    // Clear managers if stale containers were destroyed so their entries don't point
+    // to destroyed display objects.
+    if (hadStale) {
+      this.tileLayerManager?.clear();
+      this.collisionLayerManager?.clear();
+      this.refreshTiles();
+    }
+
+    for (const layer of layers) {
+      const v = layerVis(visibility, layer.id);
+      const tc = this.getTileContainer(layer.id);
+      tc.zIndex = layer.order;
+      tc.alpha = layer.opacity;
+      tc.visible = v.group && v.tiles;
+      const cc = this.getCollisionContainer(layer.id);
+      cc.zIndex = layer.order;
+      cc.visible = v.group && v.collision;
+    }
+  }
+
   setCurrentLevel(levelId: string | null): void {
     if (this.currentLevelId === levelId) return;
     this.currentLevelId = levelId;
-    this.tileLayerManager.clear();
+
+    // Clear managers before destroying containers to prevent dangling references.
+    this.tileLayerManager?.clear();
+    this.collisionLayerManager?.clear();
+
+    // Destroy all per-layer containers for clean slate per level.
+    for (const [, c] of this.layerTileContainers) c.destroy({ children: true });
+    this.layerTileContainers.clear();
+    for (const [, c] of this.layerCollisionContainers) c.destroy({ children: true });
+    this.layerCollisionContainers.clear();
+
     if (levelId) this.refreshTiles();
   }
 
