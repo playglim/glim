@@ -106,3 +106,19 @@ export function CircleIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function ChevronRightIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 3.5L10.5 8L6 12.5" />
+    </Svg>
+  );
+}
+
+export function ArrowLeftIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M13 8H3M3 8l4-4M3 8l4 4" />
+    </Svg>
+  );
+}
