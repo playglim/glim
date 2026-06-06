@@ -11,7 +11,7 @@ export class GameScene extends Phaser.Scene {
   private levelId: string;
   private level: LevelWithRelations;
   private layerContainers = new Map<string, Phaser.GameObjects.Container>();
-  private characterDepth = 5;
+  private characterDepth = 0; // set in create() from the spawn layer's order
   character?: CharacterBinding;
   private multiplayer?: MultiplayerBinding;
   private remoteGhosts = new Map<string, { rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }>();
@@ -41,12 +41,14 @@ export class GameScene extends Phaser.Scene {
     }
 
     for (const tile of this.level.tiles) {
+      const container = this.layerContainers.get(tile.layerId);
+      if (!container) continue; // dangling layerId: skip instead of leaking onto the scene root
       const img = this.add.image(
         tile.x + tile.width / 2,
         tile.y + tile.height / 2,
         `tile-${tile.id}`,
       ).setDisplaySize(tile.width, tile.height);
-      this.layerContainers.get(tile.layerId)?.add(img);
+      container.add(img);
     }
 
     const walls = this.physics.add.staticGroup();
