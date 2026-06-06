@@ -44,6 +44,10 @@ export async function collisionRoutes(app: FastifyInstance) {
       vertices: [number, number][];
       metadata?: Record<string, unknown>;
     };
+    const layer = await prisma.layer.findUnique({ where: { id: layerId }, select: { levelId: true } });
+    if (!layer || layer.levelId !== levelId) {
+      return reply.code(400).send({ error: 'layerId does not belong to this level' });
+    }
     const shape = await prisma.collisionShape.create({
       data: { levelId, layerId, type, vertices, metadata: (metadata ?? {}) as any },
     });

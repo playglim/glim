@@ -19,6 +19,7 @@ describe('Tile routes', () => {
   app.register(tileRoutes);
 
   let levelId: string;
+  let layerId: string;
   let tileId: string;
   let stubPngLocal: Buffer;
 
@@ -35,7 +36,7 @@ describe('Tile routes', () => {
     });
     const levelBody = levelRes.json();
     levelId = levelBody.id;
-    const layerId = levelBody.spawnLayerId;
+    layerId = levelBody.spawnLayerId;
 
     // Create 3 tiles at known positions
     // Tile A: x=0, y=0, 100x100
@@ -97,9 +98,7 @@ describe('Tile routes', () => {
   });
 
   it('DELETE /api/tiles/:id removes the tile', async () => {
-    const level = await prisma.level.findFirst({ where: { id: levelId }, include: { layers: true } });
-    const layerId = level!.layers[0].id;
-    const tile = await prisma.tile.create({
+const tile = await prisma.tile.create({
       data: { levelId, layerId, x: 300, y: 300, width: 50, height: 50, imageKey: 'key-del', prompt: 'delete me', zIndex: 0 },
     });
     const res = await app.inject({ method: 'DELETE', url: `/api/tiles/${tile.id}` });

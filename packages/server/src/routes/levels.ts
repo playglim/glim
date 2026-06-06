@@ -98,6 +98,9 @@ export async function levelRoutes(app: FastifyInstance) {
     if (!level) {
       return reply.code(404).send({ error: 'Level not found' });
     }
+    if (!level.spawnLayerId) {
+      return reply.code(409).send({ error: 'Level has no spawn layer; place a spawn point before exporting' });
+    }
 
     const bundle = await app.glimBundle.export({
       level,
@@ -134,6 +137,23 @@ export async function levelRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: (e as Error).message });
     }
 
+    // Validate layer cross-references before uploading assets, so a corrupt
+    // bundle cannot leave orphaned objects in storage.
+    const fileLayerIds = new Set(parsed.file.layers.map((l) => l.id));
+    for (const tile of parsed.file.tiles) {
+      if (!fileLayerIds.has(tile.layerId)) {
+        return reply.code(400).send({ error: `Tile references unknown layerId: ${tile.layerId}` });
+      }
+    }
+    for (const cs of parsed.file.collisionShapes) {
+      if (!fileLayerIds.has(cs.layerId)) {
+        return reply.code(400).send({ error: `CollisionShape references unknown layerId: ${cs.layerId}` });
+      }
+    }
+    if (!fileLayerIds.has(parsed.file.spawn.layerId)) {
+      return reply.code(400).send({ error: `spawn.layerId references unknown layerId: ${parsed.file.spawn.layerId}` });
+    }
+
     const keyMap = new Map<string, string>();
     for (const [imageRef, bytes] of parsed.assets.entries()) {
       const newKey = `imported-${randomUUID()}-${imageRef.replace(/[^a-z0-9]/gi, '-')}`;
@@ -143,24 +163,9 @@ export async function levelRoutes(app: FastifyInstance) {
 
     const inputs = fileToLevel(parsed.file, (ref) => keyMap.get(ref) ?? ref);
 
-    // Build a map from file-local layer ids to fresh ids
+    // Map file-local layer ids to fresh ids
     const idMap = new Map<string, string>();
     for (const layer of inputs.layers) idMap.set(layer.id, randomUUID());
-
-    // Validate that all tile/collision layerIds exist in the file's layers
-    for (const tile of inputs.tiles) {
-      if (!idMap.has(tile.layerId)) {
-        return reply.code(400).send({ error: `Tile references unknown layerId: ${tile.layerId}` });
-      }
-    }
-    for (const cs of inputs.collisionShapes) {
-      if (!idMap.has(cs.layerId)) {
-        return reply.code(400).send({ error: `CollisionShape references unknown layerId: ${cs.layerId}` });
-      }
-    }
-    if (!idMap.has(inputs.level.spawnLayerId)) {
-      return reply.code(400).send({ error: `spawn.layerId references unknown layerId: ${inputs.level.spawnLayerId}` });
-    }
 
     const created = await prisma.$transaction(async (tx) => {
       // Create level with layers first (no spawnLayerId yet to avoid FK ordering issues)

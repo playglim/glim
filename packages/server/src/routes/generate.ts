@@ -162,6 +162,11 @@ export async function generateRoutes(app: FastifyInstance) {
       layerId: string;
     };
 
+    const targetLayer = await prisma.layer.findUnique({ where: { id: layerId }, select: { levelId: true } });
+    if (!targetLayer || targetLayer.levelId !== levelId) {
+      return reply.code(400).send({ error: 'layerId does not belong to this level' });
+    }
+
     // 1. Find overlapping tiles
     const overlappingTiles = await prisma.$queryRaw<Array<{
       id: string; x: number; y: number; width: number; height: number; imageKey: string;
