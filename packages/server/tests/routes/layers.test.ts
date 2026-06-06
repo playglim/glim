@@ -136,9 +136,10 @@ describe('Layer routes', () => {
     });
     const newLayerId = created.json().id;
     // Non-spawn layer: parallax change is allowed
-    await app.inject({
+    const setParallax = await app.inject({
       method: 'PATCH', url: `/api/layers/${newLayerId}`, payload: { parallax: 0.5 },
     });
+    expect(setParallax.statusCode).toBe(200);
 
     const res = await app.inject({
       method: 'PATCH', url: `/api/levels/${levelId}`,
