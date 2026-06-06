@@ -1,8 +1,14 @@
 import { create } from 'zustand';
-import type { TileLayer } from '@playglim/shared';
 
 export type ToolType = 'pan' | 'select-area' | 'sketch-brush' | 'collision-polygon' | 'place-spawn';
 export type CollisionShapeType = 'polygon' | 'rectangle' | 'circle';
+
+export interface LayerChannelVisibility { group: boolean; tiles: boolean; collision: boolean }
+
+export const layerVis = (
+  map: Record<string, LayerChannelVisibility>,
+  layerId: string,
+): LayerChannelVisibility => map[layerId] ?? { group: true, tiles: true, collision: true };
 
 interface EditorState {
   activeTool: ToolType;
@@ -15,9 +21,9 @@ interface EditorState {
   activeSketchColor: string;
   activeCollisionType: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT';
   collisionShapeType: CollisionShapeType;
-  layerVisibility: Record<string, boolean>;
+  layerVisibility: Record<string, LayerChannelVisibility>;
   brushSize: number;
-  activeTileLayer: TileLayer;
+  activeLayerId: string | null;
 
   setTool: (tool: ToolType) => void;
   setZoom: (zoom: number) => void;
@@ -27,9 +33,10 @@ interface EditorState {
   setActiveSketchColor: (color: string) => void;
   setActiveCollisionType: (type: 'WALL' | 'HAZARD' | 'WATER' | 'EXIT') => void;
   setCollisionShapeType: (type: CollisionShapeType) => void;
-  toggleLayerVisibility: (layer: string) => void;
+  setActiveLayerId: (id: string | null) => void;
+  toggleLayerGroupVisible: (layerId: string) => void;
+  toggleLayerChannelVisible: (layerId: string, channel: 'tiles' | 'collision') => void;
   setBrushSize: (size: number) => void;
-  setActiveTileLayer: (layer: TileLayer) => void;
   refreshTiles: () => void;
   setRefreshTiles: (fn: () => void) => void;
   exportSketch: () => Promise<string | undefined>;
@@ -49,9 +56,9 @@ export const useEditorStore = create<EditorState>()((set) => ({
   activeSketchColor: '#22c55e',
   activeCollisionType: 'WALL',
   collisionShapeType: 'polygon',
-  layerVisibility: { tiles: true, collision: true },
+  layerVisibility: {},
   brushSize: 8,
-  activeTileLayer: 'GAME' as TileLayer,
+  activeLayerId: null,
 
   setTool: (tool) => set({ activeTool: tool }),
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(5, zoom)) }),
@@ -61,12 +68,18 @@ export const useEditorStore = create<EditorState>()((set) => ({
   setActiveSketchColor: (activeSketchColor) => set({ activeSketchColor }),
   setActiveCollisionType: (activeCollisionType) => set({ activeCollisionType }),
   setCollisionShapeType: (collisionShapeType) => set({ collisionShapeType }),
-  toggleLayerVisibility: (layer) =>
-    set((state) => ({
-      layerVisibility: { ...state.layerVisibility, [layer]: !state.layerVisibility[layer] },
-    })),
+  setActiveLayerId: (activeLayerId) => set({ activeLayerId }),
+  toggleLayerGroupVisible: (layerId) =>
+    set((state) => {
+      const vis = layerVis(state.layerVisibility, layerId);
+      return { layerVisibility: { ...state.layerVisibility, [layerId]: { ...vis, group: !vis.group } } };
+    }),
+  toggleLayerChannelVisible: (layerId, channel) =>
+    set((state) => {
+      const vis = layerVis(state.layerVisibility, layerId);
+      return { layerVisibility: { ...state.layerVisibility, [layerId]: { ...vis, [channel]: !vis[channel] } } };
+    }),
   setBrushSize: (brushSize) => set({ brushSize }),
-  setActiveTileLayer: (activeTileLayer) => set({ activeTileLayer }),
   refreshTiles: () => {},
   setRefreshTiles: (fn) => set({ refreshTiles: fn }),
   exportSketch: async () => undefined,

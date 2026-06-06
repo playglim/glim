@@ -52,7 +52,8 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
       // Phase 2: Generate image
       set({ phase: 'generating-image' });
       const { useEditorStore } = await import('./editor.store.js');
-      const layer = useEditorStore.getState().activeTileLayer;
+      const layerId = useEditorStore.getState().activeLayerId;
+      if (!layerId) throw new Error('No active layer selected');
       const result = await api.generateImage({
         levelId: params.levelId,
         x: params.x, y: params.y,
@@ -60,7 +61,7 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
         sketchImage: params.sketchImage,
         prompt: processedPrompt,
         outputSize,
-        layer,
+        layerId,
       });
       return result;
     } finally {

@@ -18,14 +18,24 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 export const api = {
   // Levels
   listLevels: () => request<any[]>('/levels'),
+  getLevel: (id: string) => request<any>(`/levels/${id}`),
   createLevel: (data: { name: string; stylePrompt?: string; themePrompt?: string }) =>
     request<any>('/levels', { method: 'POST', body: JSON.stringify(data) }),
   updateLevel: (id: string, data: {
     name?: string; stylePrompt?: string; themePrompt?: string;
-    authorName?: string; spawnX?: number; spawnY?: number;
+    authorName?: string; spawnX?: number; spawnY?: number; spawnLayerId?: string;
   }) =>
     request<any>(`/levels/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
   exportLevelUrl: (id: string) => `${BASE}/levels/${id}/export`,
+
+  // Layers
+  createLayer: (levelId: string, data: { name: string }) =>
+    request<any>(`/levels/${levelId}/layers`, { method: 'POST', body: JSON.stringify(data) }),
+  updateLayer: (id: string, data: { name?: string; opacity?: number; parallax?: number }) =>
+    request<any>(`/layers/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
+  reorderLayers: (levelId: string, layerIds: string[]) =>
+    request<any[]>(`/levels/${levelId}/layers/reorder`, { method: 'POST', body: JSON.stringify({ layerIds }) }),
+  deleteLayer: (id: string) => request<void>(`/layers/${id}`, { method: 'DELETE' }),
   importLevelFromUrl: (url: string) =>
     request<{ levelId: string }>('/levels/import-url', {
       method: 'POST', body: JSON.stringify({ url }),
@@ -56,7 +66,7 @@ export const api = {
     const qs = viewport ? `?viewport=${viewport.x1},${viewport.y1},${viewport.x2},${viewport.y2}` : '';
     return request<any[]>(`/levels/${levelId}/collisions${qs}`);
   },
-  createCollision: (levelId: string, data: { type: string; vertices: [number, number][] }) =>
+  createCollision: (levelId: string, data: { type: string; vertices: [number, number][]; layerId: string }) =>
     request<any>(`/levels/${levelId}/collisions`, { method: 'POST', body: JSON.stringify(data) }),
   updateCollision: (id: string, data: { type?: string; vertices?: [number, number][] }) =>
     request<any>(`/collisions/${id}`, { method: 'PATCH', body: JSON.stringify(data) }),
@@ -68,7 +78,7 @@ export const api = {
   generateImage: (data: {
     levelId: string; x: number; y: number; width: number; height: number;
     prompt: string; sketchImage?: string; outputSize: string;
-    layer?: 'BACKGROUND' | 'GAME' | 'FOREGROUND';
+    layerId: string;
   }) =>
     request<{ tileId: string; imageUrl: string }>('/generate/image', { method: 'POST', body: JSON.stringify(data) }),
   previewFinalPrompt: (data: {
