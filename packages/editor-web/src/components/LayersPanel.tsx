@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEditorStore, layerVis } from '../stores/editor.store.js';
 import { useLevelStore } from '../stores/level.store.js';
 import { api } from '../api/client.js';
+import { ConfirmDeleteDialog } from './ConfirmDeleteDialog.js';
 import type { Layer } from '@playglim/shared';
+
+const PROPS_PATCH_DELAY = 400;
 
 export function LayersPanel() {
   const level = useLevelStore((s) => s.currentLevel);
@@ -22,6 +25,23 @@ export function LayersPanel() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [dragId, setDragId] = useState<string | null>(null);
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null);
+  const committingRename = useRef(false);
+
+  // Slider values are displayed from a local draft and persisted debounced,
+  // so dragging does not fire a PATCH per tick.
+  const [draftProps, setDraftProps] = useState<{ opacity?: number; parallax?: number }>({});
+  const draftRef = useRef<{ opacity?: number; parallax?: number }>({});
+  const patchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (patchTimer.current) clearTimeout(patchTimer.current);
+  }, []);
+
+  useEffect(() => {
+    draftRef.current = {};
+    setDraftProps({});
+  }, [activeLayerId]);
 
   if (!level?.layers) return null;
 
@@ -30,8 +50,28 @@ export function LayersPanel() {
   const selected: Layer | undefined = level.layers.find((l: Layer) => l.id === activeLayerId);
 
   const commitRename = async () => {
-    if (editingId && editName.trim()) await renameLayer(editingId, editName.trim());
-    setEditingId(null);
+    if (committingRename.current) return;
+    committingRename.current = true;
+    try {
+      if (editingId && editName.trim()) await renameLayer(editingId, editName.trim());
+      setEditingId(null);
+    } finally {
+      committingRename.current = false;
+    }
+  };
+
+  const changeProp = (data: { opacity?: number } | { parallax?: number }) => {
+    if (!selected) return;
+    draftRef.current = { ...draftRef.current, ...data };
+    setDraftProps(draftRef.current);
+    if (patchTimer.current) clearTimeout(patchTimer.current);
+    const id = selected.id;
+    patchTimer.current = setTimeout(() => {
+      const payload = draftRef.current;
+      draftRef.current = {};
+      setDraftProps({});
+      void updateLayerProps(id, payload);
+    }, PROPS_PATCH_DELAY);
   };
 
   const handleAdd = async () => {
@@ -39,20 +79,25 @@ export function LayersPanel() {
     if (layer) setActiveLayerId(layer.id);
   };
 
-  const handleDelete = async () => {
-    if (!selected) return;
-    if (selected.id === level.spawnLayerId) return;
+  const requestDelete = async () => {
+    if (!selected || selected.id === level.spawnLayerId) return;
     const [tiles, collisions] = await Promise.all([
       api.listTiles(level.id), api.listCollisions(level.id),
     ]);
     const tileCount = tiles.filter((t: any) => t.layerId === selected.id).length;
     const colCount = collisions.filter((c: any) => c.layerId === selected.id).length;
-    const ok = window.confirm(
+    setConfirmMessage(
       `Delete layer "${selected.name}"? This removes ${tileCount} tiles and ${colCount} collision shapes.`,
     );
-    if (!ok) return;
-    await deleteLayer(selected.id);
-    setActiveLayerId(level.spawnLayerId ?? null);
+  };
+
+  const confirmDelete = async () => {
+    setConfirmMessage(null);
+    if (!selected) return;
+    const deletedId = selected.id;
+    await deleteLayer(deletedId);
+    const remaining = level.layers.filter((l: Layer) => l.id !== deletedId);
+    setActiveLayerId(level.spawnLayerId ?? remaining[0]?.id ?? null);
   };
 
   const handleDrop = (targetId: string) => {
@@ -73,7 +118,7 @@ export function LayersPanel() {
         <label className="prompt-label">Layers</label>
         <button className="layers-add-btn" onClick={() => void handleAdd()} title="Add layer">+ Add</button>
       </div>
-      <ul className="layers-list" role="listbox" aria-label="Layers">
+      <ul className="layers-list" aria-label="Layers">
         {sorted.map((layer) => {
           const vis = layerVis(visibility, layer.id);
           const isActive = layer.id === activeLayerId;
@@ -82,12 +127,13 @@ export function LayersPanel() {
           return (
             <li key={layer.id}
               className={`layer-row ${isActive ? 'active' : ''} ${vis.group ? '' : 'is-hidden'}`}
-              draggable
+              draggable={editingId !== layer.id}
               onDragStart={() => setDragId(layer.id)}
+              onDragEnd={() => setDragId(null)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDrop(layer.id)}
               onClick={() => setActiveLayerId(layer.id)}
-              role="option" aria-selected={isActive}>
+              aria-current={isActive || undefined}>
               <div className="layer-row-main">
                 <button className="layer-expand" aria-label={isExpanded ? 'Collapse channels' : 'Expand channels'}
                   aria-expanded={isExpanded}
@@ -136,23 +182,30 @@ export function LayersPanel() {
           <div className="layer-prop">
             <label htmlFor="layer-opacity">Opacity</label>
             <input id="layer-opacity" type="range" min={0} max={1} step={0.05}
-              value={selected.opacity}
-              onChange={(e) => void updateLayerProps(selected.id, { opacity: Number(e.target.value) })} />
-            <span className="layer-prop-value">{Math.round(selected.opacity * 100)}%</span>
+              value={draftProps.opacity ?? selected.opacity}
+              onChange={(e) => changeProp({ opacity: Number(e.target.value) })} />
+            <span className="layer-prop-value">{Math.round((draftProps.opacity ?? selected.opacity) * 100)}%</span>
           </div>
           <div className="layer-prop">
             <label htmlFor="layer-parallax">Parallax</label>
             <input id="layer-parallax" type="range" min={0} max={2} step={0.05}
-              value={selected.parallax}
-              onChange={(e) => void updateLayerProps(selected.id, { parallax: Number(e.target.value) })} />
-            <span className="layer-prop-value">{selected.parallax.toFixed(2)}</span>
+              value={draftProps.parallax ?? selected.parallax}
+              onChange={(e) => changeProp({ parallax: Number(e.target.value) })} />
+            <span className="layer-prop-value">{(draftProps.parallax ?? selected.parallax).toFixed(2)}</span>
           </div>
-          <button className="layer-delete-btn" onClick={() => void handleDelete()}
+          <button className="layer-delete-btn" onClick={() => void requestDelete()}
             disabled={selected.id === level.spawnLayerId || level.layers.length <= 1}
             title={selected.id === level.spawnLayerId ? 'Move the spawn point first' : 'Delete layer'}>
             Delete layer
           </button>
         </div>
+      )}
+      {confirmMessage && (
+        <ConfirmDeleteDialog
+          message={confirmMessage}
+          onConfirm={() => void confirmDelete()}
+          onCancel={() => setConfirmMessage(null)}
+        />
       )}
     </div>
   );

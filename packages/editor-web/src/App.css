@@ -539,7 +539,7 @@
   background: transparent; border: 1px solid var(--slate-border); color: var(--text-secondary);
   border-radius: var(--radius-sm); padding: 4px 8px; font-size: 11px; cursor: pointer;
 }
-.layer-delete-btn:hover:not(:disabled) { color: #dc2626; border-color: #dc2626; }
+.layer-delete-btn:hover:not(:disabled) { color: var(--action-danger); border-color: var(--action-danger); }
 .layer-delete-btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ============================================================
