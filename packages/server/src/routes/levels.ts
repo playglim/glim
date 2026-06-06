@@ -14,7 +14,8 @@ export async function levelRoutes(app: FastifyInstance) {
     const level = await prisma.level.findUnique({
       where: { id },
       include: {
-        tiles: { orderBy: [{ layer: 'asc' }, { zIndex: 'asc' }] },
+        layers: { orderBy: { order: 'asc' } },
+        tiles: { orderBy: { zIndex: 'asc' } },
         collisionShapes: true,
       },
     });
@@ -38,8 +39,17 @@ export async function levelRoutes(app: FastifyInstance) {
     },
   }, async (request, reply) => {
     const { name, stylePrompt, themePrompt } = request.body as { name: string; stylePrompt?: string; themePrompt?: string };
-    const level = await prisma.level.create({
-      data: { name, stylePrompt: stylePrompt ?? '', themePrompt: themePrompt ?? '' },
+    const created = await prisma.level.create({
+      data: {
+        name, stylePrompt: stylePrompt ?? '', themePrompt: themePrompt ?? '',
+        layers: { create: { name: 'Main', order: 0 } },
+      },
+      include: { layers: true },
+    });
+    const level = await prisma.level.update({
+      where: { id: created.id },
+      data: { spawnLayerId: created.layers[0].id },
+      include: { layers: { orderBy: { order: 'asc' } } },
     });
     return reply.status(201).send(level);
   });
@@ -53,6 +63,7 @@ export async function levelRoutes(app: FastifyInstance) {
       authorName?: string;
       spawnX?: number;
       spawnY?: number;
+      spawnLayerId?: string;
       publishedAt?: string | null;
     };
     const level = await prisma.level.update({

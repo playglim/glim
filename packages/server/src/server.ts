@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { levelRoutes } from './routes/levels.js';
 import { tileRoutes } from './routes/tiles.js';
 import { collisionRoutes } from './routes/collisions.js';
+import { layerRoutes } from './routes/layers.js';
 import { StorageService } from './services/storage.service.js';
 import { AiFactory } from './ai/factory.js';
 import { ImageComposerService } from './services/image-composer.service.js';
@@ -39,6 +40,7 @@ app.decorate('glimBundle', glimBundle);
 await app.register(levelRoutes);
 await app.register(tileRoutes);
 await app.register(collisionRoutes);
+await app.register(layerRoutes);
 await app.register(generateRoutes);
 await app.register(settingsRoutes);
 
