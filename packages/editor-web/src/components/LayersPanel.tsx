@@ -39,6 +39,7 @@ export function LayersPanel() {
   }, []);
 
   useEffect(() => {
+    if (patchTimer.current) clearTimeout(patchTimer.current);
     draftRef.current = {};
     setDraftProps({});
   }, [activeLayerId]);
@@ -188,11 +189,12 @@ export function LayersPanel() {
             <input id="layer-parallax" type="range" min={0} max={2} step={0.05}
               value={draftProps.parallax ?? selected.parallax}
               disabled={isSelectedSpawn}
+              aria-describedby={isSelectedSpawn ? 'layer-parallax-hint' : undefined}
               onChange={(e) => changeProp({ parallax: Number(e.target.value) })} />
             <span className="layer-prop-value">{(draftProps.parallax ?? selected.parallax).toFixed(2)}</span>
           </div>
           {isSelectedSpawn && (
-            <p className="layer-prop-hint">Spawn layer is locked to parallax 1</p>
+            <p id="layer-parallax-hint" className="layer-prop-hint">Spawn layer is locked to parallax 1</p>
           )}
           <button className="layer-delete-btn" onClick={() => void requestDelete()}
             disabled={selected.id === level.spawnLayerId || level.layers.length <= 1}
