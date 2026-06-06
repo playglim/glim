@@ -1,7 +1,7 @@
 import { LevelManager } from './LevelManager.js';
 import { PromptEditor } from './PromptEditor.js';
 import { AspectRatioSelector } from './AspectRatioSelector.js';
-import { LayerPanel } from './LayerPanel.js';
+import { LayersPanel } from './LayersPanel.js';
 import { useLevelStore } from '../stores/level.store.js';
 
 export function SidePanel() {
@@ -14,7 +14,7 @@ export function SidePanel() {
         <PromptEditor />
         <AspectRatioSelector />
         <hr className="panel-divider" />
-        <LayerPanel />
+        <LayersPanel />
       </div>
     </aside>
   );

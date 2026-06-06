@@ -1,19 +1,13 @@
 import type { ComponentType, SVGProps } from 'react';
 import { useEditorStore, type ToolType, type CollisionShapeType } from '../stores/editor.store.js';
 import { useLevelStore } from '../stores/level.store.js';
-import { SKETCH_COLORS, type TileLayer } from '@playglim/shared';
+import { SKETCH_COLORS } from '@playglim/shared';
 import {
   PanIcon, SelectAreaIcon, SketchBrushIcon, CollisionIcon, PlaceSpawnIcon, ClearIcon,
   PolygonIcon, RectangleIcon, CircleIcon,
 } from './icons.js';
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
-
-const LAYERS: { id: TileLayer; label: string }[] = [
-  { id: 'BACKGROUND', label: 'BG' },
-  { id: 'GAME', label: 'Game' },
-  { id: 'FOREGROUND', label: 'FG' },
-];
 
 const TOOLS: { id: ToolType; Icon: IconComponent; label: string }[] = [
   { id: 'pan', Icon: PanIcon, label: 'Pan' },
@@ -53,8 +47,6 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
   const setCollisionShapeType = useEditorStore((s) => s.setCollisionShapeType);
   const expanded = useEditorStore((s) => s.leftToolbarExpanded);
   const toggleExpanded = useEditorStore((s) => s.toggleLeftToolbar);
-  const activeTileLayer = useEditorStore((s) => s.activeTileLayer);
-  const setActiveTileLayer = useEditorStore((s) => s.setActiveTileLayer);
   const hasLevel = useLevelStore((s) => Boolean(s.currentLevel));
 
   return (
@@ -67,19 +59,6 @@ export function LeftToolbar({ onClearSketch }: LeftToolbarProps) {
         aria-expanded={expanded}>
         {expanded ? '«' : '»'}
       </button>
-
-      <div className="layer-switcher" role="group" aria-label="Tile layer">
-        {LAYERS.map((l) => (
-          <button key={l.id}
-            className={`layer-btn ${activeTileLayer === l.id ? "active" : ""}`}
-            onClick={() => setActiveTileLayer(l.id)}
-            aria-pressed={activeTileLayer === l.id}
-            title={`New tiles will go to layer: ${l.id}`}>
-            {l.label}
-          </button>
-        ))}
-      </div>
-      <div className="tool-divider" />
 
       {TOOLS.map((tool, idx) => (
         <button key={tool.id} className={`tool-btn ${activeTool === tool.id ? 'active' : ''}`}
