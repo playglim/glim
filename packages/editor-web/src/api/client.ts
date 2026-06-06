@@ -36,6 +36,8 @@ export const api = {
   reorderLayers: (levelId: string, layerIds: string[]) =>
     request<any[]>(`/levels/${levelId}/layers/reorder`, { method: 'POST', body: JSON.stringify({ layerIds }) }),
   deleteLayer: (id: string) => request<void>(`/layers/${id}`, { method: 'DELETE' }),
+  getLayerStats: (id: string) =>
+    request<{ tiles: number; collisions: number }>(`/layers/${id}/stats`),
   importLevelFromUrl: (url: string) =>
     request<{ levelId: string }>('/levels/import-url', {
       method: 'POST', body: JSON.stringify({ url }),

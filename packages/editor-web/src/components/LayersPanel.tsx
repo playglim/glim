@@ -48,6 +48,7 @@ export function LayersPanel() {
   // Top of the list = closest to camera = highest order.
   const sorted: Layer[] = [...level.layers].sort((a: Layer, b: Layer) => b.order - a.order);
   const selected: Layer | undefined = level.layers.find((l: Layer) => l.id === activeLayerId);
+  const isSelectedSpawn = !!selected && selected.id === level.spawnLayerId;
 
   const commitRename = async () => {
     if (committingRename.current) return;
@@ -81,13 +82,9 @@ export function LayersPanel() {
 
   const requestDelete = async () => {
     if (!selected || selected.id === level.spawnLayerId) return;
-    const [tiles, collisions] = await Promise.all([
-      api.listTiles(level.id), api.listCollisions(level.id),
-    ]);
-    const tileCount = tiles.filter((t: any) => t.layerId === selected.id).length;
-    const colCount = collisions.filter((c: any) => c.layerId === selected.id).length;
+    const stats = await api.getLayerStats(selected.id);
     setConfirmMessage(
-      `Delete layer "${selected.name}"? This removes ${tileCount} tiles and ${colCount} collision shapes.`,
+      `Delete layer "${selected.name}"? This removes ${stats.tiles} tiles and ${stats.collisions} collision shapes.`,
     );
   };
 
@@ -190,9 +187,13 @@ export function LayersPanel() {
             <label htmlFor="layer-parallax">Parallax</label>
             <input id="layer-parallax" type="range" min={0} max={2} step={0.05}
               value={draftProps.parallax ?? selected.parallax}
+              disabled={isSelectedSpawn}
               onChange={(e) => changeProp({ parallax: Number(e.target.value) })} />
             <span className="layer-prop-value">{(draftProps.parallax ?? selected.parallax).toFixed(2)}</span>
           </div>
+          {isSelectedSpawn && (
+            <p className="layer-prop-hint">Spawn layer is locked to parallax 1</p>
+          )}
           <button className="layer-delete-btn" onClick={() => void requestDelete()}
             disabled={selected.id === level.spawnLayerId || level.layers.length <= 1}
             title={selected.id === level.spawnLayerId ? 'Move the spawn point first' : 'Delete layer'}>

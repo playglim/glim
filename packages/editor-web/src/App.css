@@ -535,6 +535,7 @@
 .layer-prop label { font-size: 11px; color: var(--text-secondary); width: 56px; }
 .layer-prop input[type='range'] { flex: 1; }
 .layer-prop-value { font-size: 11px; color: var(--text-muted); min-width: 36px; text-align: right; }
+.layer-prop-hint { font-size: 11px; color: var(--text-muted); margin: 0; }
 .layer-delete-btn {
   background: transparent; border: 1px solid var(--slate-border); color: var(--text-secondary);
   border-radius: var(--radius-sm); padding: 4px 8px; font-size: 11px; cursor: pointer;
