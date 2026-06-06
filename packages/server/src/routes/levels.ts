@@ -226,10 +226,14 @@ export async function levelRoutes(app: FastifyInstance) {
         });
       }
 
-      // Set spawnLayerId after layers exist
+      // Set spawnLayerId after layers exist. Spawn layer invariant: the spawn
+      // layer always renders at parallax 1, otherwise tiles drift away from
+      // their collision shapes.
+      const spawnLayerId = idMap.get(inputs.level.spawnLayerId)!;
+      await tx.layer.update({ where: { id: spawnLayerId }, data: { parallax: 1 } });
       return tx.level.update({
         where: { id: newLevel.id },
-        data: { spawnLayerId: idMap.get(inputs.level.spawnLayerId) },
+        data: { spawnLayerId },
       });
     });
 

@@ -146,6 +146,48 @@ describe('POST /api/levels/import-url', () => {
     }
   });
 
+  it('resets spawn layer parallax to 1 when bundle has a non-1 value', async () => {
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    zip.file('level.json', JSON.stringify({
+      version: 2,
+      name: 'Bad Parallax',
+      author: 'tester',
+      stylePrompt: '',
+      themePrompt: '',
+      layers: [{ id: 'layer-a', name: 'Main', order: 0, opacity: 1, parallax: 0.4 }],
+      spawn: { x: 0, y: 0, layerId: 'layer-a' },
+      tiles: [],
+      collisionShapes: [],
+    }, null, 2));
+    const bundle = await zip.generateAsync({ type: 'nodebuffer' });
+
+    const originalFetch = glimBundle.fetchFromUrl.bind(glimBundle);
+    glimBundle.fetchFromUrl = async () => bundle;
+    try {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/levels/import-url',
+        payload: { url: 'https://example.com/bad-parallax.glim' },
+      });
+      expect(res.statusCode).toBe(201);
+      const { levelId } = JSON.parse(res.body);
+
+      const imported = await prisma.level.findUnique({
+        where: { id: levelId },
+        include: { layers: true },
+      });
+
+      expect(imported).not.toBeNull();
+      expect(imported!.spawnLayerId).not.toBeNull();
+      const spawnLayer = imported!.layers.find((l) => l.id === imported!.spawnLayerId);
+      expect(spawnLayer).not.toBeUndefined();
+      expect(spawnLayer!.parallax).toBe(1);
+    } finally {
+      glimBundle.fetchFromUrl = originalFetch;
+    }
+  });
+
   it('rejects a bundle whose spawn references an unknown layer', async () => {
     const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
