@@ -102,6 +102,7 @@ function ProviderDetail({ provider, connected, onBack }: DetailProps) {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="Paste API key"
+            aria-label={`API key for ${provider.label}`}
             disabled={busy}
           />
           <button onClick={connect} disabled={busy || !value.trim()}>Connect</button>
