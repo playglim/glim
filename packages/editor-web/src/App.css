@@ -241,33 +241,6 @@
 }
 .brush-size-label { font-size: 9px; color: var(--text-muted); text-align: center; }
 
-/* Layer switcher (BG / Game / FG) at the top of the left toolbar */
-.layer-switcher {
-  display: flex;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
-  background: var(--slate-canvas);
-  border-radius: var(--radius-sm);
-}
-.collapsed .layer-switcher { flex-direction: column; align-self: center; }
-.layer-btn {
-  flex: 1;
-  height: 28px;
-  border: none;
-  background: transparent;
-  color: var(--text-tertiary);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  border-radius: var(--radius-xs);
-  cursor: pointer;
-  padding: 0 6px;
-  transition: background-color var(--duration-state) var(--ease-state), color var(--duration-state) var(--ease-state);
-}
-.collapsed .layer-btn { width: 28px; padding: 0; }
-.layer-btn:hover { background: var(--slate-border); color: var(--text-primary); }
-.layer-btn.active { background: var(--workshop-blue); color: var(--pure-white); }
-
 /* ============================================================
    Side panel — prompt editor
    ============================================================ */
@@ -515,47 +488,59 @@
 .pm-create-btn:hover:not(:disabled) { background: var(--workshop-blue-deep); }
 .pm-create-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* Layer panel (visibility toggles) */
 .panel-divider { border: none; border-top: 1px solid var(--slate-border); margin: var(--space-xl) 0; }
-.layer-panel { margin-top: var(--space-md); }
-.layer-list { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-sm); }
-.layer-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  padding: 6px var(--space-md);
-  background: var(--slate-elevated);
-  border: none;
-  border-left: 3px solid;
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 11px;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color var(--duration-state) var(--ease-state), color var(--duration-state) var(--ease-state);
-}
-.layer-item.visible { color: var(--text-primary); }
-.layer-item.hidden { opacity: 0.5; }
-.layer-item--tiles { border-left-color: var(--workshop-blue); }
-.layer-item--collision { border-left-color: var(--text-tertiary); }
 
-.layer-status {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  border: 1px solid currentColor;
-  flex-shrink: 0;
+/* Layers panel (side panel) */
+.layers-panel { display: flex; flex-direction: column; gap: var(--space-sm); }
+.layers-header { display: flex; align-items: center; justify-content: space-between; }
+.layers-add-btn {
+  background: transparent; border: 1px solid var(--slate-border); color: var(--text-secondary);
+  border-radius: var(--radius-sm); padding: 2px 8px; font-size: 11px; cursor: pointer;
 }
-.layer-item.visible .layer-status { background: currentColor; }
-.layer-name { flex: 1; }
-.layer-state {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+.layers-add-btn:hover { color: var(--text-primary); border-color: var(--text-muted); }
+.layers-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.layer-row {
+  background: var(--slate-canvas); border: 1px solid transparent; border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-sm); cursor: pointer;
 }
-.layer-item.visible .layer-state { color: var(--text-tertiary); }
+.layer-row.active { border-color: var(--workshop-blue); }
+.layer-row.is-hidden .layer-name { opacity: 0.45; }
+.layer-row-main { display: flex; align-items: center; gap: var(--space-sm); }
+.layer-expand {
+  background: transparent; border: none; color: var(--text-muted); cursor: pointer;
+  width: 16px; padding: 0; font-size: 10px;
+}
+.layer-name { flex: 1; font-size: 12px; color: var(--text-primary); user-select: none; }
+.layer-name-input {
+  flex: 1; font-size: 12px; background: var(--slate-surface); color: var(--text-primary);
+  border: 1px solid var(--workshop-blue); border-radius: var(--radius-xs); padding: 1px 4px; min-width: 0;
+}
+.layer-spawn-marker {
+  color: var(--workshop-blue); font-size: 10px; font-weight: 700;
+  border: 1px solid var(--workshop-blue); border-radius: var(--radius-xs); padding: 0 4px;
+}
+.layer-eye {
+  background: transparent; border: none; cursor: pointer; font-size: 10px;
+  color: var(--text-secondary); width: 28px; text-align: right;
+}
+.layer-eye.off { color: var(--text-muted); }
+.layer-channels { display: flex; flex-direction: column; gap: 2px; padding: var(--space-xs) 0 0 22px; }
+.layer-channel { display: flex; align-items: center; justify-content: space-between; }
+.layer-channel-name { font-size: 11px; color: var(--text-secondary); }
+.layer-props {
+  display: flex; flex-direction: column; gap: var(--space-sm);
+  padding-top: var(--space-sm); border-top: 1px solid var(--slate-border);
+}
+.layer-prop { display: flex; align-items: center; gap: var(--space-sm); }
+.layer-prop label { font-size: 11px; color: var(--text-secondary); width: 56px; }
+.layer-prop input[type='range'] { flex: 1; }
+.layer-prop-value { font-size: 11px; color: var(--text-muted); min-width: 36px; text-align: right; }
+.layer-delete-btn {
+  background: transparent; border: 1px solid var(--slate-border); color: var(--text-secondary);
+  border-radius: var(--radius-sm); padding: 4px 8px; font-size: 11px; cursor: pointer;
+}
+.layer-delete-btn:hover:not(:disabled) { color: #dc2626; border-color: #dc2626; }
+.layer-delete-btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ============================================================
    Confirm delete dialog
