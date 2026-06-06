@@ -10,9 +10,8 @@ const GHOST_LABEL_COLOR = '#e2e8f0'; // var(--text-primary)
 export class GameScene extends Phaser.Scene {
   private levelId: string;
   private level: LevelWithRelations;
-  private bgLayer?: Phaser.GameObjects.Container;
-  private gameLayer?: Phaser.GameObjects.Container;
-  private fgLayer?: Phaser.GameObjects.Container;
+  private layerContainers = new Map<string, Phaser.GameObjects.Container>();
+  private characterDepth = 5;
   character?: CharacterBinding;
   private multiplayer?: MultiplayerBinding;
   private remoteGhosts = new Map<string, { rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }>();
@@ -32,9 +31,14 @@ export class GameScene extends Phaser.Scene {
   create() {
     document.title = `${this.level.name} · Glim`;
 
-    this.bgLayer = this.add.container(0, 0);
-    this.gameLayer = this.add.container(0, 0);
-    this.fgLayer = this.add.container(0, 0);
+    const sortedLayers = [...this.level.layers].sort((a, b) => a.order - b.order);
+    for (const layer of sortedLayers) {
+      const container = this.add.container(0, 0);
+      container.setDepth(layer.order * 10);
+      container.setAlpha(layer.opacity);
+      container.setScrollFactor(layer.parallax);
+      this.layerContainers.set(layer.id, container);
+    }
 
     for (const tile of this.level.tiles) {
       const img = this.add.image(
@@ -42,17 +46,16 @@ export class GameScene extends Phaser.Scene {
         tile.y + tile.height / 2,
         `tile-${tile.id}`,
       ).setDisplaySize(tile.width, tile.height);
-
-      const layer = tile.layer === 'BACKGROUND' ? this.bgLayer
-        : tile.layer === 'FOREGROUND' ? this.fgLayer
-        : this.gameLayer;
-      layer.add(img);
+      this.layerContainers.get(tile.layerId)?.add(img);
     }
 
     const walls = this.physics.add.staticGroup();
     const hazards = this.physics.add.staticGroup();
     const exits = this.physics.add.staticGroup();
-    for (const cs of this.level.collisionShapes) {
+    const activeShapes = this.level.collisionShapes.filter(
+      (cs) => cs.layerId === this.level.spawnLayerId,
+    );
+    for (const cs of activeShapes) {
       const verts = cs.vertices as [number, number][];
       const xs = verts.map((v) => v[0]);
       const ys = verts.map((v) => v[1]);
@@ -68,6 +71,10 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.character = new CharacterBinding(this, this.level.spawnX, this.level.spawnY);
+
+    const spawnLayer = this.level.layers.find((l) => l.id === this.level.spawnLayerId);
+    this.characterDepth = (spawnLayer ? spawnLayer.order : 0) * 10 + 5;
+    this.character.body.setDepth(this.characterDepth);
 
     this.physics.add.collider(this.character.body, walls);
     this.physics.add.overlap(this.character.body, hazards, () => {
@@ -113,6 +120,8 @@ export class GameScene extends Phaser.Scene {
       stroke: '#19222c',
       strokeThickness: 3,
     }).setOrigin(0.5, 1);
+    rect.setDepth(this.characterDepth);
+    label.setDepth(this.characterDepth);
     this.remoteGhosts.set(snap.sessionId, { rect, label });
   }
 

@@ -1,6 +1,7 @@
-import type { Level, Tile, CollisionShape } from '@playglim/shared';
+import type { Layer, Level, Tile, CollisionShape } from '@playglim/shared';
 
 export interface LevelWithRelations extends Level {
+  layers: Layer[];
   tiles: Tile[];
   collisionShapes: CollisionShape[];
 }
