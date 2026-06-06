@@ -92,6 +92,17 @@ export class TileLayer {
     this.loadedTiles.set(tile.id, { sprite, data: tile, container });
   }
 
+  /** Drop entries whose container was destroyed (their layer was removed).
+   *  Children were already destroyed together with the container. */
+  pruneDestroyed(): void {
+    for (const [id, entry] of this.placeholders) {
+      if (entry.container.destroyed) this.placeholders.delete(id);
+    }
+    for (const [id, entry] of this.loadedTiles) {
+      if (entry.container.destroyed) this.loadedTiles.delete(id);
+    }
+  }
+
   clear(): void {
     for (const [, entry] of this.placeholders) {
       entry.container.removeChild(entry.graphics);

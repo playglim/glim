@@ -315,11 +315,8 @@ export class EditorApp {
 
   /**
    * Syncs per-layer container visibility, opacity, and z-ordering from the store state.
-   * If any layers have been removed from the DB, their containers are destroyed here.
-   * To keep TileLayer/CollisionLayer manager entries consistent when stale containers are
-   * destroyed, both managers are cleared and tiles are refreshed so they reload into
-   * fresh containers. Deleted-layer content is gone from the DB (cascade), so a
-   * refresh re-fetches truth.
+   * If any layers have been removed from the DB, their containers are destroyed here
+   * (children included) and the managers prune the entries that pointed into them.
    */
   syncLayers(
     layers: Array<{ id: string; order: number; opacity: number }>,
@@ -343,12 +340,11 @@ export class EditorApp {
       }
     }
 
-    // Clear managers if stale containers were destroyed so their entries don't point
-    // to destroyed display objects.
+    // Prune manager entries that pointed into the destroyed containers; content on
+    // live layers stays loaded. Deleted-layer content is gone from the DB (cascade).
     if (hadStale) {
-      this.tileLayerManager?.clear();
-      this.collisionLayerManager?.clear();
-      this.refreshTiles();
+      this.tileLayerManager?.pruneDestroyed();
+      this.collisionLayerManager?.pruneDestroyed();
     }
 
     for (const layer of layers) {

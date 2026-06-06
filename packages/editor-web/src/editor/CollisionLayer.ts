@@ -59,6 +59,14 @@ export class CollisionLayer {
     for (const shape of shapes) this.addShape(shape);
   }
 
+  /** Drop entries whose container was destroyed (their layer was removed).
+   *  Children were already destroyed together with the container. */
+  pruneDestroyed(): void {
+    for (const [id, entry] of this.shapes) {
+      if (entry.container.destroyed) this.shapes.delete(id);
+    }
+  }
+
   clear(): void {
     for (const [, entry] of this.shapes) {
       entry.graphics.destroy();
