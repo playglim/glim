@@ -16,9 +16,13 @@ export class CollisionLayer {
   onShapeDelete?: (id: string) => void;
   onShapeUpdate?: (id: string, vertices: [number, number][]) => void;
 
-  constructor(private readonly getLayerContainer: (layerId: string) => Container) {}
+  constructor(
+    private readonly getLayerContainer: (layerId: string) => Container,
+    private readonly isLayerLive: (layerId: string) => boolean,
+  ) {}
 
   addShape(shape: CollisionShape): void {
+    if (!this.isLayerLive(shape.layerId)) return;
     const container = this.getLayerContainer(shape.layerId);
     const display = COLLISION_DISPLAY[shape.type];
     const graphics = new Graphics();

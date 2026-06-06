@@ -19,7 +19,10 @@ export class TileLayer {
   private placeholders = new Map<string, PlaceholderEntry>();
   private margin = 500;
 
-  constructor(private readonly getLayerContainer: (layerId: string) => Container) {}
+  constructor(
+    private readonly getLayerContainer: (layerId: string) => Container,
+    private readonly isLayerLive: (layerId: string) => boolean,
+  ) {}
 
   async updateVisibleTiles(levelId: string, viewportBounds: { x1: number; y1: number; x2: number; y2: number }): Promise<void> {
     const expanded = {
@@ -39,6 +42,7 @@ export class TileLayer {
 
     for (const tile of tiles) {
       if (this.loadedTiles.has(tile.id) || this.loadingTiles.has(tile.id)) continue;
+      if (!this.isLayerLive(tile.layerId)) continue;
       this.loadingTiles.add(tile.id);
 
       const container = this.getLayerContainer(tile.layerId);
@@ -54,10 +58,13 @@ export class TileLayer {
         const texture = await Assets.load(imageUrl);
         const phEntry = this.placeholders.get(tile.id);
         if (phEntry) {
-          phEntry.container.removeChild(phEntry.graphics);
-          phEntry.graphics.destroy();
+          if (!phEntry.container.destroyed) phEntry.container.removeChild(phEntry.graphics);
+          if (!phEntry.graphics.destroyed) phEntry.graphics.destroy();
           this.placeholders.delete(tile.id);
         }
+        // The layer may have been deleted (or the level switched) while the texture
+        // loaded; adding the sprite would resurrect a container for a dead layer.
+        if (!this.isLayerLive(tile.layerId)) continue;
         const tileContainer = this.getLayerContainer(tile.layerId);
         const sprite = new Sprite(texture);
         sprite.position.set(tile.x, tile.y);
@@ -81,6 +88,7 @@ export class TileLayer {
   }
 
   addTileSprite(tile: Tile, texture: Texture): void {
+    if (!this.isLayerLive(tile.layerId)) return;
     const container = this.getLayerContainer(tile.layerId);
     const sprite = new Sprite(texture);
     sprite.position.set(tile.x, tile.y);

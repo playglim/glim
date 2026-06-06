@@ -106,6 +106,9 @@ export function App() {
       if (!activeLayerId || !ids.includes(activeLayerId)) {
         setActiveLayerId(currentLevel.spawnLayerId ?? ids[0] ?? null);
       }
+      // setCurrentLevel destroyed all per-layer containers; re-establish them with
+      // the right order/opacity/visibility before tiles and collisions load in.
+      editor.syncLayers(currentLevel.layers ?? [], useEditorStore.getState().layerVisibility);
       api.listCollisions(currentLevel.id).then((shapes) => {
         editor.collisionLayerManager.loadShapes(shapes);
       });

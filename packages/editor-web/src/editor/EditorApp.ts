@@ -158,6 +158,12 @@ export class EditorApp {
 
   private selectAreaTool!: SelectAreaTool;
 
+  /** Ids of the current level's layers, maintained by syncLayers. Used to refuse
+   *  late async work (tile loads, shape adds) targeting deleted or stale layers. */
+  private liveLayerIds = new Set<string>();
+
+  private isLayerLive = (layerId: string): boolean => this.liveLayerIds.has(layerId);
+
   private getTileContainer = (layerId: string): Container => {
     let c = this.layerTileContainers.get(layerId);
     if (!c) {
@@ -191,8 +197,8 @@ export class EditorApp {
     onShapeDelete: (id: string) => void,
     onShapeUpdate: (id: string, vertices: [number, number][]) => void,
   ): void {
-    this.tileLayerManager = new TileLayer(this.getTileContainer);
-    this.collisionLayerManager = new CollisionLayer(this.getCollisionContainer);
+    this.tileLayerManager = new TileLayer(this.getTileContainer, this.isLayerLive);
+    this.collisionLayerManager = new CollisionLayer(this.getCollisionContainer, this.isLayerLive);
     this.collisionLayerManager.onShapeDelete = onShapeDelete;
     this.collisionLayerManager.onShapeUpdate = onShapeUpdate;
 
@@ -323,6 +329,7 @@ export class EditorApp {
     visibility: Record<string, LayerChannelVisibility>,
   ): void {
     const liveIds = new Set(layers.map((l) => l.id));
+    this.liveLayerIds = liveIds;
     let hadStale = false;
 
     for (const [id, c] of this.layerTileContainers) {
@@ -362,6 +369,7 @@ export class EditorApp {
   setCurrentLevel(levelId: string | null): void {
     if (this.currentLevelId === levelId) return;
     this.currentLevelId = levelId;
+    this.liveLayerIds = new Set();
 
     // Clear managers before destroying containers to prevent dangling references.
     this.tileLayerManager?.clear();
