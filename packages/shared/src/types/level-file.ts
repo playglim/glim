@@ -1,13 +1,21 @@
 import { z } from 'zod';
 
-export const LEVEL_FILE_VERSION = 1 as const;
+export const LEVEL_FILE_VERSION = 2 as const;
+
+const layerFileSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  order: z.number().int(),
+  opacity: z.number().min(0).max(1),
+  parallax: z.number().min(0),
+});
 
 const tileFileSchema = z.object({
   x: z.number(),
   y: z.number(),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
-  layer: z.enum(['BACKGROUND', 'GAME', 'FOREGROUND']),
+  layerId: z.string().min(1),
   imageRef: z.string().min(1),
   prompt: z.string(),
   zIndex: z.number().int(),
@@ -15,6 +23,7 @@ const tileFileSchema = z.object({
 
 const collisionShapeFileSchema = z.object({
   type: z.enum(['WALL', 'HAZARD', 'WATER', 'EXIT']),
+  layerId: z.string().min(1),
   vertices: z.array(z.tuple([z.number(), z.number()])).min(3),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
@@ -25,11 +34,13 @@ export const levelFileSchema = z.object({
   author: z.string(),
   stylePrompt: z.string(),
   themePrompt: z.string(),
-  spawn: z.object({ x: z.number(), y: z.number() }),
+  layers: z.array(layerFileSchema).min(1),
+  spawn: z.object({ x: z.number(), y: z.number(), layerId: z.string().min(1) }),
   tiles: z.array(tileFileSchema),
   collisionShapes: z.array(collisionShapeFileSchema),
 });
 
 export type LevelFile = z.infer<typeof levelFileSchema>;
+export type LayerFile = z.infer<typeof layerFileSchema>;
 export type TileFile = z.infer<typeof tileFileSchema>;
 export type CollisionShapeFile = z.infer<typeof collisionShapeFileSchema>;

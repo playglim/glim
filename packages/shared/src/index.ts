@@ -1,7 +1,8 @@
 export type { Level } from './types/level.js';
-export type { Tile, TileLayer } from './types/tile.js';
+export type { Tile } from './types/tile.js';
+export type { Layer } from './types/layer.js';
 export type { CollisionShape, CollisionType } from './types/collision-shape.js';
-export type { LevelFile, TileFile, CollisionShapeFile } from './types/level-file.js';
+export type { LevelFile, LayerFile, TileFile, CollisionShapeFile } from './types/level-file.js';
 export { levelFileSchema, LEVEL_FILE_VERSION } from './types/level-file.js';
 export { levelToFile, fileToLevel } from './converters/level-converter.js';
 export type { LevelInputs } from './converters/level-converter.js';
