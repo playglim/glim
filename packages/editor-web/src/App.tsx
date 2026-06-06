@@ -32,6 +32,7 @@ export function App() {
     const editor = new EditorApp();
     editorRef.current = editor;
     let unsubTool: (() => void) | undefined;
+    let unsubLevel: (() => void) | undefined;
     editor.init(canvasRef.current).then(() => {
       editor.onViewportChange = () => {
         setZoom(editor.viewport.zoom);
@@ -56,8 +57,9 @@ export function App() {
         () => useEditorStore.getState().setSelectedArea(null),
         async (type, vertices) => {
           const level = useLevelStore.getState().currentLevel;
-          if (!level) return;
-          const shape = await api.createCollision(level.id, { type, vertices });
+          const layerId = useEditorStore.getState().activeLayerId;
+          if (!level || !layerId) return;
+          const shape = await api.createCollision(level.id, { type, vertices, layerId });
           editor.collisionLayerManager.addShape(shape);
         },
         async (id) => {
@@ -70,18 +72,24 @@ export function App() {
 
       editor.setActiveTool(useEditorStore.getState().activeTool);
 
+      const syncLayers = () => {
+        const level = useLevelStore.getState().currentLevel;
+        if (!level?.layers) return;
+        editor.syncLayers(level.layers, useEditorStore.getState().layerVisibility);
+      };
+
       unsubTool = useEditorStore.subscribe((state, prevState) => {
-        if (state.activeTool !== prevState.activeTool) {
-          editor.setActiveTool(state.activeTool);
-        }
-        if (state.layerVisibility !== prevState.layerVisibility) {
-          editor.tileLayer.visible = state.layerVisibility.tiles;
-          editor.collisionLayer.visible = state.layerVisibility.collision;
-        }
+        if (state.activeTool !== prevState.activeTool) editor.setActiveTool(state.activeTool);
+        if (state.layerVisibility !== prevState.layerVisibility) syncLayers();
+      });
+
+      unsubLevel = useLevelStore.subscribe((state, prevState) => {
+        if (state.currentLevel !== prevState.currentLevel) syncLayers();
       });
     });
     return () => {
       unsubTool?.();
+      unsubLevel?.();
       editor.destroy();
       editorRef.current = null;
     };
@@ -93,6 +101,11 @@ export function App() {
     if (!editor) return;
     editor.setCurrentLevel(currentLevel?.id ?? null);
     if (currentLevel) {
+      const { activeLayerId, setActiveLayerId } = useEditorStore.getState();
+      const ids = (currentLevel.layers ?? []).map((l: any) => l.id);
+      if (!activeLayerId || !ids.includes(activeLayerId)) {
+        setActiveLayerId(currentLevel.spawnLayerId ?? ids[0] ?? null);
+      }
       api.listCollisions(currentLevel.id).then((shapes) => {
         editor.collisionLayerManager.loadShapes(shapes);
       });
