@@ -7,6 +7,7 @@ interface LevelState {
   currentLevel: any | null;
   loadLevels: () => Promise<void>;
   selectLevel: (level: any) => Promise<void>;
+  refreshCurrentLevel: () => Promise<void>;
   createLevel: (name: string, stylePrompt?: string) => Promise<void>;
   updateCurrentLevel: (data: { name?: string; stylePrompt?: string; themePrompt?: string }) => void;
   addLayer: (name: string) => Promise<Layer | null>;
@@ -29,6 +30,12 @@ export const useLevelStore = create<LevelState>()((set, get) => ({
     set({ levels });
   },
   selectLevel: async (level) => {
+    const full = await api.getLevel(level.id);
+    set({ currentLevel: full });
+  },
+  refreshCurrentLevel: async () => {
+    const level = get().currentLevel;
+    if (!level) return;
     const full = await api.getLevel(level.id);
     set({ currentLevel: full });
   },

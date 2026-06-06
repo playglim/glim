@@ -13,7 +13,9 @@ export class PlaceSpawnTool extends BaseTool {
       spawnY: e.worldY,
       ...(activeLayerId ? { spawnLayerId: activeLayerId } : {}),
     });
-    useLevelStore.setState({ currentLevel: updated });
+    // Refetch the full level: the server resets the spawn layer's parallax
+    // to 1, and the PATCH response carries no layers.
+    await useLevelStore.getState().refreshCurrentLevel();
     this.editor.renderSpawnMarker?.(updated.spawnX, updated.spawnY);
   }
   onActivate(): void { this.editor.app.canvas.style.cursor = 'crosshair'; }
