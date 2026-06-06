@@ -35,9 +35,22 @@ export async function layerRoutes(app: FastifyInstance) {
         additionalProperties: false,
       },
     },
-  }, async (request) => {
+  }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const data = request.body as { name?: string; opacity?: number; parallax?: number };
+    // Spawn layer invariant: parallax is locked to 1 (tiles would drift away
+    // from their collision shapes otherwise).
+    if (data.parallax !== undefined && data.parallax !== 1) {
+      const layer = await prisma.layer.findUnique({ where: { id }, select: { levelId: true } });
+      if (layer) {
+        const level = await prisma.level.findUnique({
+          where: { id: layer.levelId }, select: { spawnLayerId: true },
+        });
+        if (level?.spawnLayerId === id) {
+          return reply.code(409).send({ error: 'Spawn layer is locked to parallax 1' });
+        }
+      }
+    }
     return prisma.layer.update({ where: { id }, data });
   });
 

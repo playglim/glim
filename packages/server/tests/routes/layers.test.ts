@@ -157,4 +157,23 @@ describe('Layer routes', () => {
       payload: { spawnLayerId: mainLayerId },
     });
   });
+
+  it('PATCH /api/layers/:id refuses parallax changes on the spawn layer', async () => {
+    const res = await app.inject({
+      method: 'PATCH', url: `/api/layers/${mainLayerId}`, payload: { parallax: 0.5 },
+    });
+    expect(res.statusCode).toBe(409);
+
+    const layer = await prisma.layer.findUnique({ where: { id: mainLayerId } });
+    expect(layer?.parallax).toBe(1);
+  });
+
+  it('PATCH /api/layers/:id allows parallax: 1 and other props on the spawn layer', async () => {
+    const res = await app.inject({
+      method: 'PATCH', url: `/api/layers/${mainLayerId}`,
+      payload: { parallax: 1, opacity: 0.8 },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().opacity).toBe(0.8);
+  });
 });
