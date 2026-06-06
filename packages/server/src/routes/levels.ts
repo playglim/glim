@@ -68,13 +68,21 @@ export async function levelRoutes(app: FastifyInstance) {
       spawnLayerId?: string;
       publishedAt?: string | null;
     };
-    const level = await prisma.level.update({
-      where: { id },
-      data: {
-        ...data,
-        publishedAt: data.publishedAt === null ? null
-          : data.publishedAt ? new Date(data.publishedAt) : undefined,
-      },
+    const level = await prisma.$transaction(async (tx) => {
+      const updated = await tx.level.update({
+        where: { id },
+        data: {
+          ...data,
+          publishedAt: data.publishedAt === null ? null
+            : data.publishedAt ? new Date(data.publishedAt) : undefined,
+        },
+      });
+      // Spawn layer invariant: the spawn layer always renders at parallax 1,
+      // otherwise tiles drift away from their collision shapes.
+      if (data.spawnLayerId) {
+        await tx.layer.update({ where: { id: data.spawnLayerId }, data: { parallax: 1 } });
+      }
+      return updated;
     });
     return level;
   });

@@ -129,4 +129,31 @@ describe('Layer routes', () => {
     expect(res.statusCode).toBe(409);
     await prisma.level.delete({ where: { id: level.id } });
   });
+
+  it('PATCH /api/levels/:id with spawnLayerId resets that layer parallax to 1', async () => {
+    const created = await app.inject({
+      method: 'POST', url: `/api/levels/${levelId}/layers`, payload: { name: 'New Spawn Home' },
+    });
+    const newLayerId = created.json().id;
+    // Non-spawn layer: parallax change is allowed
+    await app.inject({
+      method: 'PATCH', url: `/api/layers/${newLayerId}`, payload: { parallax: 0.5 },
+    });
+
+    const res = await app.inject({
+      method: 'PATCH', url: `/api/levels/${levelId}`,
+      payload: { spawnLayerId: newLayerId },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().spawnLayerId).toBe(newLayerId);
+
+    const layer = await prisma.layer.findUnique({ where: { id: newLayerId } });
+    expect(layer?.parallax).toBe(1);
+
+    // Restore the original spawn layer so later tests keep their assumptions
+    await app.inject({
+      method: 'PATCH', url: `/api/levels/${levelId}`,
+      payload: { spawnLayerId: mainLayerId },
+    });
+  });
 });
