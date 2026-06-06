@@ -20,7 +20,8 @@ test.describe('Glim happy path', () => {
 
     await page.waitForSelector('canvas', { timeout: 10_000 });
 
-    await expect(page.locator('#message')).toContainText('E2E Smoke', { timeout: 10_000 });
+    // The level name moved from #message to the document title in 7db0717.
+    await expect(page).toHaveTitle(/E2E Smoke/, { timeout: 10_000 });
 
     await page.locator('canvas').click();
 
@@ -32,7 +33,7 @@ test.describe('Glim happy path', () => {
     await page.keyboard.up('ArrowRight');
 
     await expect(page.locator('#modal.show')).toBeVisible({ timeout: 8_000 });
-    await expect(page.locator('#modal-title')).toHaveText('You win!');
+    await expect(page.locator('#modal-title')).toHaveText('You won!');
 
     const unexpectedErrors = consoleErrors.filter((e) =>
       !e.includes('Multiplayer')

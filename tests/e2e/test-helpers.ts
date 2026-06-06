@@ -8,6 +8,7 @@ export async function createSmokeLevel(): Promise<string> {
   });
   if (!res.ok) throw new Error(`Level create failed: ${res.status}`);
   const level = await res.json();
+  const layerId: string = level.spawnLayerId;
 
   await fetch(`${API_BASE}/api/levels/${level.id}`, {
     method: 'PATCH',
@@ -20,6 +21,7 @@ export async function createSmokeLevel(): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       type: 'WALL',
+      layerId,
       vertices: [[-300, 100], [400, 100], [400, 160], [-300, 160]],
     }),
   });
@@ -29,6 +31,7 @@ export async function createSmokeLevel(): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       type: 'EXIT',
+      layerId,
       vertices: [[200, 50], [320, 50], [320, 100], [200, 100]],
     }),
   });
