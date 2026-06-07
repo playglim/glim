@@ -1,8 +1,11 @@
+import type { SceneMode } from '../constants/scene-modes.js';
+
 export interface ProcessPromptDto {
   userDescription: string;
   colorMap: Record<string, string>;
   stylePrompt: string;
   themePrompt: string;
+  sceneMode: SceneMode;
 }
 
 export interface ProcessPromptResponse {

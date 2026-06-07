@@ -22,3 +22,5 @@ export { SKETCH_COLORS } from './constants/sketch-colors.js';
 export { COLLISION_DISPLAY } from './constants/collision-types.js';
 export { PROMPT_PRESETS } from './constants/prompt-presets.js';
 export type { PromptPreset } from './constants/prompt-presets.js';
+export { SCENE_MODES } from './constants/scene-modes.js';
+export type { SceneMode } from './constants/scene-modes.js';
