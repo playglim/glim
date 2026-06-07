@@ -12,7 +12,7 @@ export function PresetGalleryDialog({ onSelect, onClose }: PresetGalleryDialogPr
         aria-labelledby="presets-modal-title" onClick={(e) => e.stopPropagation()}>
         <header className="modal-header">
           <h2 id="presets-modal-title">Browse examples</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close">&times;</button>
+          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
         </header>
         <p className="modal-status">Pick a starting style and theme. You can edit both afterwards.</p>
         <div className="preset-grid">
