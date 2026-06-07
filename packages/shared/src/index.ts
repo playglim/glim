@@ -20,3 +20,5 @@ export { OUTPUT_SIZES, ASPECT_RATIOS, IMAGE_SIZES, REGION_SCALES, getRegionDimen
 export type { OutputSizeKey, AspectRatioKey, ImageSizeKey, RegionScaleKey } from './constants/aspect-ratios.js';
 export { SKETCH_COLORS } from './constants/sketch-colors.js';
 export { COLLISION_DISPLAY } from './constants/collision-types.js';
+export { PROMPT_PRESETS } from './constants/prompt-presets.js';
+export type { PromptPreset } from './constants/prompt-presets.js';
