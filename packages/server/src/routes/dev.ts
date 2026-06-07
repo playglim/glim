@@ -38,6 +38,7 @@ export async function devRoutes(app: FastifyInstance, opts: DevRoutesOptions = {
       colorMap: {},
       stylePrompt: preset.stylePrompt,
       themePrompt: preset.themePrompt,
+      // preset previews always depict traversable platformer scenes
       sceneMode: 'playable',
     });
     const finalPrompt = ai.buildFinalPrompt({ prompt: processedPrompt });

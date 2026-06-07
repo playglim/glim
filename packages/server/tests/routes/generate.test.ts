@@ -124,6 +124,10 @@ describe('generate prompt — sceneMode', () => {
     await prisma.$disconnect();
   });
 
+  beforeEach(() => {
+    received = null;
+  });
+
   it('returns 400 when sceneMode is missing', async () => {
     const res = await app.inject({
       method: 'POST',

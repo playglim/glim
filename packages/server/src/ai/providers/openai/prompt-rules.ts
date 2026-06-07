@@ -26,6 +26,7 @@ const PLAYABLE_RULE =
 
 export function buildPromptRules(sceneMode: SceneMode): string {
   const rules = [...RULES];
+  // insert after the visual-anchors rule (index 3), before the language rule (index 4)
   if (sceneMode === 'playable') rules.splice(4, 0, PLAYABLE_RULE);
   return `${HEADER}\n\nOUTPUT RULES:\n${rules.map((rule, i) => `${i + 1}. ${rule}`).join('\n')}`;
 }
