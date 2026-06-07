@@ -1,10 +1,11 @@
-import type { OutputSizeKey } from '@playglim/shared';
+import type { OutputSizeKey, SceneMode } from '@playglim/shared';
 
 export interface ProcessPromptParams {
   userDescription: string;
   colorMap: Record<string, string>;
   stylePrompt: string;
   themePrompt: string;
+  sceneMode: SceneMode;
 }
 
 export interface GenerateImageParams {
@@ -19,7 +20,7 @@ export interface TextProvider {
 
 export interface ImageProvider {
   generateImage(params: GenerateImageParams): Promise<Buffer>;
-  getPromptEngineeringRules(): string;
+  getPromptEngineeringRules(sceneMode: SceneMode): string;
 }
 
 export type ProviderKind = 'text' | 'image';

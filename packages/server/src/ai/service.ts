@@ -29,7 +29,7 @@ export class AIService {
 
   async processPrompt(params: ProcessPromptParams): Promise<string> {
     return this.textProvider.generateText({
-      system: this.imageProvider.getPromptEngineeringRules(),
+      system: this.imageProvider.getPromptEngineeringRules(params.sceneMode),
       user: buildUserMessage(params),
     });
   }

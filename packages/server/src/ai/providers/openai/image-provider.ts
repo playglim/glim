@@ -1,8 +1,8 @@
 import { generateImage } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import type { ImageProvider, GenerateImageParams } from '../../types.js';
-import type { OutputSizeKey } from '@playglim/shared';
-import { OPENAI_PROMPT_ENGINEERING_RULES } from './prompt-rules.js';
+import type { OutputSizeKey, SceneMode } from '@playglim/shared';
+import { buildPromptRules } from './prompt-rules.js';
 
 export const OPENAI_SIZE_MAP = {
   '1:1': '1024x1024',
@@ -29,8 +29,8 @@ export class OpenAiImageProvider implements ImageProvider {
     this.model = config.model;
   }
 
-  getPromptEngineeringRules(): string {
-    return OPENAI_PROMPT_ENGINEERING_RULES;
+  getPromptEngineeringRules(sceneMode: SceneMode): string {
+    return buildPromptRules(sceneMode);
   }
 
   async generateImage(params: GenerateImageParams): Promise<Buffer> {

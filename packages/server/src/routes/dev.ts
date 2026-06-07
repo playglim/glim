@@ -38,6 +38,7 @@ export async function devRoutes(app: FastifyInstance, opts: DevRoutesOptions = {
       colorMap: {},
       stylePrompt: preset.stylePrompt,
       themePrompt: preset.themePrompt,
+      sceneMode: 'playable',
     });
     const finalPrompt = ai.buildFinalPrompt({ prompt: processedPrompt });
     const image = await ai.generateImage({ prompt: finalPrompt, outputSize: '16:9' });

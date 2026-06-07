@@ -1,7 +1,8 @@
 import { generateText } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import type { ImageProvider, GenerateImageParams } from '../../types.js';
-import { GEMINI_PROMPT_ENGINEERING_RULES } from './prompt-rules.js';
+import type { SceneMode } from '@playglim/shared';
+import { buildPromptRules } from './prompt-rules.js';
 
 export class GeminiImageProvider implements ImageProvider {
   private readonly model: string;
@@ -12,8 +13,8 @@ export class GeminiImageProvider implements ImageProvider {
     this.model = config.model;
   }
 
-  getPromptEngineeringRules(): string {
-    return GEMINI_PROMPT_ENGINEERING_RULES;
+  getPromptEngineeringRules(sceneMode: SceneMode): string {
+    return buildPromptRules(sceneMode);
   }
 
   async generateImage(params: GenerateImageParams): Promise<Buffer> {
