@@ -8,7 +8,7 @@ export const openaiProvider: ProviderModule = {
   label: 'OpenAI',
   kinds: ['text', 'image'],
   models: [
-    { id: 'gpt-5.4', label: 'GPT-5.4', kind: 'text', isDefault: true },
+    { id: 'gpt-5.5', label: 'GPT-5.5', kind: 'text', isDefault: true },
     { id: 'gpt-image-2', label: 'GPT Image 2', kind: 'image', isDefault: true },
   ],
   supportedOutputSizes: Object.keys(OPENAI_SIZE_MAP) as OutputSizeKey[],

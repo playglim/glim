@@ -30,9 +30,9 @@ describe('AiFactory', () => {
       data: {
         id: 1,
         textProviderId: 'gemini',
-        textModel: 'gemini-2.5-flash',
+        textModel: 'gemini-3.5-flash',
         imageProviderId: 'gemini',
-        imageModel: 'gemini-3.1-flash-image-preview',
+        imageModel: 'gemini-3.1-flash-image',
       },
     });
     const factory = new AiFactory(prisma);
@@ -53,9 +53,9 @@ describe('AiFactory', () => {
       data: {
         id: 1,
         textProviderId: 'gemini',
-        textModel: 'gemini-2.5-flash',
+        textModel: 'gemini-3.5-flash',
         imageProviderId: 'gemini',
-        imageModel: 'gemini-3.1-flash-image-preview',
+        imageModel: 'gemini-3.1-flash-image',
       },
     });
 
@@ -80,9 +80,9 @@ describe('AiFactory', () => {
       data: {
         id: 1,
         textProviderId: 'gemini',
-        textModel: 'gemini-2.5-flash',
+        textModel: 'gemini-3.5-flash',
         imageProviderId: 'gemini',
-        imageModel: 'gemini-3.1-flash-image-preview',
+        imageModel: 'gemini-3.1-flash-image',
       },
     });
 

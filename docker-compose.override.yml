@@ -1,10 +1,12 @@
 services:
   server:
-    image: node:22-slim
+    build:
+      context: .
+      dockerfile: packages/server/Dockerfile
+      target: base
     working_dir: /app
     command: >
-      sh -c "corepack enable &&
-             pnpm install &&
+      sh -c "pnpm install &&
              pnpm --filter @playglim/shared build &&
              pnpm --filter @playglim/server exec prisma generate &&
              pnpm --filter @playglim/server exec prisma migrate deploy &&

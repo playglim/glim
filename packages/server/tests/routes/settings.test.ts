@@ -100,14 +100,14 @@ describe('settings routes', () => {
       method: 'PUT',
       url: '/api/settings/ai/active',
       payload: {
-        text: { providerId: 'gemini', model: 'gemini-2.5-flash' },
+        text: { providerId: 'gemini', model: 'gemini-3.5-flash' },
         image: { providerId: 'openai', model: 'gpt-image-2' },
       },
     });
     expect(res.statusCode).toBe(204);
     const getRes = await app.inject({ method: 'GET', url: '/api/settings/ai' });
     const body = getRes.json();
-    expect(body.active.text).toEqual({ providerId: 'gemini', model: 'gemini-2.5-flash' });
+    expect(body.active.text).toEqual({ providerId: 'gemini', model: 'gemini-3.5-flash' });
     expect(body.active.image).toEqual({ providerId: 'openai', model: 'gpt-image-2' });
   });
 });
