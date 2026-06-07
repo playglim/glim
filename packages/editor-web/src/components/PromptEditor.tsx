@@ -101,20 +101,13 @@ export function PromptEditor() {
 
   if (!currentLevel) return null;
 
-  const blocker = !ready ? 'no-key' : !selectedArea ? 'no-area' : null;
-
   return (
     <div className="prompt-editor">
-      {blocker === 'no-key' && (
+      {!ready && (
         <p className="workflow-hint">
           Add an AI provider key in{' '}
           <button type="button" className="workflow-hint-link" onClick={openSettings}>Settings</button>
           {' '}to enable Generate. Demos work without a key.
-        </p>
-      )}
-      {blocker === 'no-area' && (
-        <p className="workflow-hint">
-          Pick the Select Area tool (press 2) and drag a region on the canvas to start.
         </p>
       )}
 

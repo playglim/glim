@@ -13,6 +13,7 @@ import { LeftToolbar } from './components/LeftToolbar.js';
 import { SidePanel } from './components/SidePanel.js';
 import { SettingsModal } from './components/SettingsModal.js';
 import { BrowseDemosDialog } from './components/BrowseDemosDialog.js';
+import { EmptyState } from './components/EmptyState.js';
 import { ImportUrlDialog } from './components/ImportUrlDialog.js';
 import type { OutputSizeKey, RegionScaleKey } from '@playglim/shared';
 import './App.css';
@@ -125,8 +126,6 @@ export function App() {
 
   const settingsOpen = useSettingsStore((s) => s.modalOpen);
   const closeSettings = useSettingsStore((s) => s.closeModal);
-  const openSettings = useSettingsStore((s) => s.openModal);
-  const ready = useSettingsStore((s) => s.isReadyToGenerate());
 
   const showDemos = useUiStore((s) => s.showDemos);
   const setShowDemos = useUiStore((s) => s.setShowDemos);
@@ -168,7 +167,7 @@ export function App() {
         element: '[data-tour="level-name-input"]',
         popover: {
           title: 'Name your level',
-          description: 'Type a short name and press Enter, or click Create level.',
+          description: 'Type a short name and press Enter.',
           side: 'left',
           align: 'start',
         },
@@ -225,35 +224,10 @@ export function App() {
         <LeftToolbar onClearSketch={handleClearSketch} />
         <main className="canvas-container" ref={canvasRef} aria-label="Level canvas">
           {!currentLevel && !showNewLevel && (
-            <div className="canvas-empty-state" role="region" aria-labelledby="empty-title">
-              <div className="canvas-empty-card">
-                <span className="canvas-empty-eyebrow">Glim editor</span>
-                <h2 className="canvas-empty-title" id="empty-title">Make a level</h2>
-                <p className="canvas-empty-copy">
-                  Browse a curated demo to play one in seconds, or start a blank canvas
-                  and write your first prompts.
-                </p>
-                <div className="canvas-empty-actions">
-                  <button className="canvas-empty-action canvas-empty-action--primary"
-                    onClick={() => setShowDemos(true)}>
-                    Browse demos
-                  </button>
-                  <button className="canvas-empty-action canvas-empty-action--ghost"
-                    onClick={startNewLevelFlow}>
-                    Create new level
-                  </button>
-                </div>
-                {!ready && (
-                  <p className="canvas-empty-hint">
-                    Custom levels need an AI provider key.{' '}
-                    <button type="button" className="canvas-empty-link" onClick={openSettings}>
-                      Open Settings
-                    </button>
-                    {' '}to add one. Demos work without keys.
-                  </p>
-                )}
-              </div>
-            </div>
+            <EmptyState
+              onBrowseDemos={() => setShowDemos(true)}
+              onCreateNew={startNewLevelFlow}
+            />
           )}
         </main>
         <SidePanel />

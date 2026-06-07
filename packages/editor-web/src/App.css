@@ -135,6 +135,16 @@
   font-size: 11px;
   margin-left: var(--space-lg);
 }
+.toolbar-info--zoom {
+  display: inline-block;
+  min-width: 76px;
+  font-variant-numeric: tabular-nums;
+}
+.toolbar-info--coords {
+  display: inline-block;
+  min-width: 140px;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ============================================================
    Left toolbar
@@ -869,6 +879,14 @@ p.provider-status { margin: 0 0 var(--space-lg); }
 .toolbar-action--primary:hover { background: var(--workshop-blue-deep); border-color: var(--workshop-blue-deep); color: var(--pure-white); }
 .toolbar-action--primary:disabled { background: var(--workshop-blue); border-color: var(--workshop-blue); }
 
+/* Settings button: warning triangle shown when settings have loaded and
+   no AI provider key is configured. */
+.settings-warning-icon {
+  color: var(--action-danger);
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
 /* ============================================================
    Canvas empty state (first-load welcome)
    ============================================================ */
@@ -884,7 +902,7 @@ p.provider-status { margin: 0 0 var(--space-lg); }
   pointer-events: all;
 }
 .canvas-empty-card {
-  width: min(440px, 100%);
+  width: min(600px, 100%);
   background: var(--slate-surface);
   border: 1px solid var(--slate-border);
   border-radius: var(--radius-xl);
@@ -916,6 +934,7 @@ p.provider-status { margin: 0 0 var(--space-lg); }
 }
 .canvas-empty-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-md);
   margin-bottom: 14px;
 }
@@ -941,25 +960,61 @@ p.provider-status { margin: 0 0 var(--space-lg); }
   border: 1px solid var(--slate-border-strong);
 }
 .canvas-empty-action--ghost:hover { background: var(--slate-border-strong); color: var(--pure-white); }
-.canvas-empty-hint {
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text-muted);
+.canvas-empty-dropdown {
+  position: relative;
+}
+.canvas-empty-levels {
+  list-style: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  max-width: 280px;
+  max-height: 200px;
+  overflow-y: auto;
   margin: 0;
+  padding: var(--space-sm);
+  background: var(--slate-elevated);
+  border: 1px solid var(--slate-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }
-.canvas-empty-link {
-  background: transparent;
+.canvas-empty-level {
+  display: block;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
   border: none;
-  padding: 0;
-  font: inherit;
-  font-weight: 600;
-  color: var(--text-tertiary);
+  border-radius: var(--radius-md);
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color var(--duration-state) var(--ease-state);
+  transition: background-color var(--duration-state) var(--ease-state);
 }
-.canvas-empty-link:hover { color: var(--text-primary); }
+.canvas-empty-level:hover { background: var(--slate-border-strong); }
+.canvas-empty-no-levels {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--slate-elevated);
+  border: 1px solid var(--slate-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  font-size: 13px;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
 
 /* ============================================================
    Toast — non-blocking status confirmation
@@ -1010,12 +1065,6 @@ select:focus-visible {
   outline-offset: 1px;
 }
 
-/* Canvas-empty link: underlined inline button — outline-offset 4px keeps
-   the focus ring from sitting on the underline. */
-.canvas-empty-link:focus-visible {
-  outline-offset: 4px;
-  border-radius: 2px;
-}
 
 /* ============================================================
    driver.js tour popover — match Glim dark theme

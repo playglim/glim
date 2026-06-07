@@ -56,7 +56,7 @@ export function ProviderActiveSelect({ kind, providers, credentials, value, onCh
 
       {kind === 'image' && activeProvider && (
         <small className="supported-sizes">
-          Supports: {activeProvider.supportedOutputSizes.join(', ')}
+          Available aspect ratios: {activeProvider.supportedOutputSizes.join(', ')}
         </small>
       )}
     </div>

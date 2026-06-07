@@ -12,6 +12,11 @@ export function Toolbar() {
   const cursorWorldY = useEditorStore((s) => s.cursorWorldY);
   const currentLevel = useLevelStore((s) => s.currentLevel);
   const openSettings = useSettingsStore((s) => s.openModal);
+  const settingsLoaded = useSettingsStore((s) => s.loaded);
+  const ready = useSettingsStore((s) => s.isReadyToGenerate());
+  // Only warn once settings have actually been fetched — never on the
+  // initial empty state, which would flash a false alarm.
+  const showSettingsWarning = settingsLoaded && !ready;
   const setShowDemos = useUiStore((s) => s.setShowDemos);
   const setShowImportUrl = useUiStore((s) => s.setShowImportUrl);
   const showToast = useUiStore((s) => s.showToast);
@@ -40,9 +45,35 @@ export function Toolbar() {
       )}
       <button className="toolbar-action" onClick={() => setShowImportUrl(true)} title="Import a .glim from URL">Import URL</button>
       <button className="toolbar-action" onClick={() => setShowDemos(true)} title="Browse curated demo levels">Demos</button>
-      <span className="toolbar-info">Zoom: {Math.round(zoom * 100)}%</span>
-      <span className="toolbar-info">x: {cursorWorldX}, y: {cursorWorldY}</span>
-      <button className="toolbar-action" onClick={openSettings} title="Open settings">Settings</button>
+      <span className="toolbar-info toolbar-info--zoom">Zoom: {Math.round(zoom * 100)}%</span>
+      <span className="toolbar-info toolbar-info--coords">x: {cursorWorldX}, y: {cursorWorldY}</span>
+      <button
+        className="toolbar-action"
+        onClick={openSettings}
+        title={showSettingsWarning
+          ? 'AI provider key missing — custom levels need one. Demos work without keys.'
+          : 'Open settings'}
+      >
+        {showSettingsWarning && (
+          <svg
+            className="settings-warning-icon"
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            aria-label="Configuration needed"
+            role="img"
+          >
+            <path
+              d="M8 1.5 L15 14 L1 14 Z"
+              fill="currentColor"
+              stroke="none"
+            />
+            <rect x="7.3" y="6" width="1.4" height="4" rx="0.7" fill="var(--slate-surface)" />
+            <circle cx="8" cy="12" r="0.9" fill="var(--slate-surface)" />
+          </svg>
+        )}
+        Settings
+      </button>
     </header>
   );
 }
