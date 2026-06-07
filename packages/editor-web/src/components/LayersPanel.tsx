@@ -150,7 +150,7 @@ export function LayersPanel() {
                     {layer.name}
                   </span>
                 )}
-                {isSpawn && <span className="layer-spawn-marker" title="Spawn layer">S</span>}
+                {isSpawn && <span className="layer-spawn-marker" title="Spawn layer">spawn</span>}
                 <button className={`layer-eye ${vis.group ? 'on' : 'off'}`}
                   aria-label={vis.group ? 'Hide layer' : 'Show layer'} aria-pressed={vis.group}
                   onClick={(e) => { e.stopPropagation(); toggleGroup(layer.id); }}>
