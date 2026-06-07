@@ -18,6 +18,7 @@ services:
       MINIO_BUCKET: glim-tiles
       SETTINGS_ENCRYPTION_KEY: "${SETTINGS_ENCRYPTION_KEY:?SETTINGS_ENCRYPTION_KEY is required - generate with openssl rand -base64 32}"
       PORT: "3001"
+      DEV_ROUTES: "1"
       npm_config_store_dir: /app/node_modules/.pnpm-store
     ports:
       - "3001:3001"

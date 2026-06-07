@@ -15,6 +15,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { GameRoom } from './multiplayer/game-room.js';
 import { generateRoutes } from './routes/generate.js';
 import { settingsRoutes } from './routes/settings.js';
+import { devRoutes } from './routes/dev.js';
 
 const prisma = new PrismaClient();
 const app = Fastify({ logger: true });
@@ -43,6 +44,7 @@ await app.register(collisionRoutes);
 await app.register(layerRoutes);
 await app.register(generateRoutes);
 await app.register(settingsRoutes);
+await app.register(devRoutes); // self-guarded: no-op unless DEV_ROUTES=1
 
 // Health check
 app.get('/api/health', async () => ({ status: 'ok' }));
