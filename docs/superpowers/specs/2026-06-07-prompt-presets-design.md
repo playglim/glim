@@ -84,8 +84,10 @@ shows a neutral background with the preset name; no broken-image state.
 ## Developer Preview-Generation Endpoint
 
 Guard: new env flag `DEV_ROUTES=1`, set only in `docker-compose.override.yml`.
-`server.ts` registers the dev routes only when the flag is active. In production
-(compose without the override) the endpoints do not exist (404).
+The dev routes plugin self-guards on the flag (registering it is a no-op when the
+flag is off), which keeps the guard unit-testable; `server.ts` registers it
+unconditionally. In production (compose without the override) the endpoints do
+not exist (404).
 
 Endpoints in new `packages/server/src/routes/dev.ts`:
 
