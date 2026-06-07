@@ -4,7 +4,8 @@ import { useLevelStore } from '../stores/level.store.js';
 import { useEditorStore } from '../stores/editor.store.js';
 import { useSettingsStore } from '../stores/settings.store.js';
 import { api } from '../api/client.js';
-import { SKETCH_COLORS } from '@playglim/shared';
+import { SKETCH_COLORS, type PromptPreset } from '@playglim/shared';
+import { PresetGalleryDialog } from './PresetGalleryDialog.js';
 
 export function PromptEditor() {
   const ready = useSettingsStore((s) => s.isReadyToGenerate());
@@ -41,6 +42,22 @@ export function PromptEditor() {
     }, 1000);
   };
 
+  const applyPreset = (preset: PromptPreset) => {
+    if (!currentLevel) return;
+    const hasContent =
+      Boolean((currentLevel.stylePrompt ?? '').trim()) ||
+      Boolean((currentLevel.themePrompt ?? '').trim());
+    if (hasContent && !window.confirm('Replace current Style and Theme prompts?')) return;
+    if (styleDebounceRef.current) clearTimeout(styleDebounceRef.current);
+    if (themeDebounceRef.current) clearTimeout(themeDebounceRef.current);
+    updateCurrentLevel({ stylePrompt: preset.stylePrompt, themePrompt: preset.themePrompt });
+    api.updateLevel(currentLevel.id, {
+      stylePrompt: preset.stylePrompt,
+      themePrompt: preset.themePrompt,
+    });
+    setShowPresets(false);
+  };
+
   const refreshTiles = useEditorStore((s) => s.refreshTiles);
   const exportSketch = useEditorStore((s) => s.exportSketch);
   const clearSketch = useEditorStore((s) => s.clearSketch);
@@ -48,6 +65,7 @@ export function PromptEditor() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isLoadingPreview, setIsLoadingPreview] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPresets, setShowPresets] = useState(false);
 
   const handlePreview = async () => {
     if (!selectedArea || !currentLevel) return;
@@ -112,7 +130,12 @@ export function PromptEditor() {
       )}
 
       <div className="prompt-section">
-        <label className="prompt-label">Style</label>
+        <div className="prompt-label-row">
+          <label className="prompt-label">Style</label>
+          <button type="button" className="workflow-hint-link" onClick={() => setShowPresets(true)}>
+            Browse examples
+          </button>
+        </div>
         <textarea className="prompt-textarea" value={currentLevel.stylePrompt ?? ''}
           onChange={(e) => handleStyleChange(e.target.value)}
           placeholder="Describe the visual style..." rows={3} />
@@ -172,6 +195,9 @@ export function PromptEditor() {
         </div>
       )}
 
+      {showPresets && (
+        <PresetGalleryDialog onSelect={applyPreset} onClose={() => setShowPresets(false)} />
+      )}
     </div>
   );
 }
