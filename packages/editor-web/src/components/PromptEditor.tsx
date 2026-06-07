@@ -20,6 +20,8 @@ export function PromptEditor() {
   const selectedArea = useEditorStore((s) => s.selectedArea);
   const colorMap = useGenerationStore((s) => s.colorMap);
   const setColorDescription = useGenerationStore((s) => s.setColorDescription);
+  const sceneMode = useGenerationStore((s) => s.sceneMode);
+  const setSceneMode = useGenerationStore((s) => s.setSceneMode);
 
   const styleDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const themeDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -149,7 +151,24 @@ export function PromptEditor() {
       </div>
 
       <div className="prompt-section">
-        <label className="prompt-label">Scene</label>
+        <div className="prompt-label-row">
+          <label className="prompt-label">Scene</label>
+          <div className="scene-mode-buttons">
+            <button type="button"
+              className={`ratio-btn ${sceneMode === 'playable' ? 'active' : ''}`}
+              onClick={() => setSceneMode('playable')}>
+              Playable scene
+            </button>
+            <button type="button"
+              className={`ratio-btn ${sceneMode === 'decoration' ? 'active' : ''}`}
+              onClick={() => setSceneMode('decoration')}>
+              Decoration
+            </button>
+          </div>
+        </div>
+        {sceneMode === 'decoration' && (
+          <p className="scene-mode-hint">Generates visual content without enforcing walkable surfaces.</p>
+        )}
         <textarea className="prompt-textarea" value={userDescription}
           onChange={(e) => setUserDescription(e.target.value)}
           placeholder="Describe the specific scene to generate..." rows={4} />

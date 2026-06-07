@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { api } from '../api/client.js';
-import type { OutputSizeKey, RegionScaleKey } from '@playglim/shared';
+import type { OutputSizeKey, RegionScaleKey, SceneMode } from '@playglim/shared';
 
 type GenerationPhase = 'idle' | 'processing-prompt' | 'generating-image';
 
@@ -11,11 +11,13 @@ interface GenerationState {
   outputSize: OutputSizeKey;
   regionScale: RegionScaleKey;
   colorMap: Record<string, string>;
+  sceneMode: SceneMode;
 
   setUserDescription: (desc: string) => void;
   setOutputSize: (size: OutputSizeKey) => void;
   setRegionScale: (scale: RegionScaleKey) => void;
   setColorDescription: (hex: string, description: string) => void;
+  setSceneMode: (mode: SceneMode) => void;
   generateImage: (params: {
     levelId: string; x: number; y: number; width: number; height: number;
     sketchImage?: string; stylePrompt: string; themePrompt: string;
@@ -28,6 +30,7 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
   outputSize: '16:9' as OutputSizeKey,
   regionScale: 'M' as RegionScaleKey,
   colorMap: {} as Record<string, string>,
+  sceneMode: 'playable' as SceneMode,
 
   setUserDescription: (userDescription) => set({ userDescription }),
   setOutputSize: (outputSize) => set({ outputSize }),
@@ -35,17 +38,19 @@ export const useGenerationStore = create<GenerationState>()((set, get) => ({
   setColorDescription: (hex, description) => set((state) => ({
     colorMap: { ...state.colorMap, [hex]: description },
   })),
+  setSceneMode: (sceneMode) => set({ sceneMode }),
 
   generateImage: async (params) => {
     try {
       // Phase 1: Process prompt via AI
       set({ phase: 'processing-prompt' });
-      const { userDescription, colorMap, outputSize } = get();
+      const { userDescription, colorMap, outputSize, sceneMode } = get();
       const { processedPrompt } = await api.processPrompt({
         userDescription,
         colorMap,
         stylePrompt: params.stylePrompt,
         themePrompt: params.themePrompt,
+        sceneMode,
       });
       set({ processedPrompt });
 

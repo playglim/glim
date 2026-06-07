@@ -1,3 +1,5 @@
+import type { SceneMode } from '@playglim/shared';
+
 const BASE = '/api';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -75,7 +77,10 @@ export const api = {
   deleteCollision: (id: string) => request<void>(`/collisions/${id}`, { method: 'DELETE' }),
 
   // AI Generation
-  processPrompt: (data: { userDescription: string; colorMap: Record<string, string>; stylePrompt: string; themePrompt: string }) =>
+  processPrompt: (data: {
+    userDescription: string; colorMap: Record<string, string>;
+    stylePrompt: string; themePrompt: string; sceneMode: SceneMode;
+  }) =>
     request<{ processedPrompt: string }>('/generate/prompt', { method: 'POST', body: JSON.stringify(data) }),
   generateImage: (data: {
     levelId: string; x: number; y: number; width: number; height: number;

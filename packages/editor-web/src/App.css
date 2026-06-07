@@ -403,6 +403,8 @@
 }
 .ratio-btn:hover { background: var(--slate-border); }
 .ratio-btn.active { background: var(--workshop-blue); color: var(--pure-white); }
+.scene-mode-buttons { display: flex; gap: var(--space-sm); }
+.scene-mode-hint { font-size: 11px; color: var(--text-tertiary); margin: 0 0 var(--space-sm); }
 
 /* Project manager (level select + new) */
 .project-manager {
