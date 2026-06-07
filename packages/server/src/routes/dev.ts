@@ -61,22 +61,26 @@ export async function devRoutes(app: FastifyInstance, opts: DevRoutesOptions = {
     }
   }
 
+  async function runPreset(ai: AIService, preset: PromptPreset): Promise<PresetResult> {
+    try {
+      await generatePreview(ai, preset);
+      return { id: preset.id, status: 'ok' };
+    } catch (err) {
+      return {
+        id: preset.id,
+        status: 'error',
+        message: err instanceof Error ? err.message : String(err),
+      };
+    }
+  }
+
   app.post('/api/dev/preset-previews', async (_request, reply) => {
     const ai = await createServiceOr409(reply);
     if (!ai) return reply;
 
     const results: PresetResult[] = [];
     for (const preset of PROMPT_PRESETS) {
-      try {
-        await generatePreview(ai, preset);
-        results.push({ id: preset.id, status: 'ok' });
-      } catch (err) {
-        results.push({
-          id: preset.id,
-          status: 'error',
-          message: err instanceof Error ? err.message : String(err),
-        });
-      }
+      results.push(await runPreset(ai, preset));
     }
     return { results };
   });
@@ -89,7 +93,6 @@ export async function devRoutes(app: FastifyInstance, opts: DevRoutesOptions = {
     const ai = await createServiceOr409(reply);
     if (!ai) return reply;
 
-    await generatePreview(ai, preset);
-    return { results: [{ id: preset.id, status: 'ok' }] };
+    return { results: [await runPreset(ai, preset)] };
   });
 }

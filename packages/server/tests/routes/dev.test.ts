@@ -124,6 +124,22 @@ describe('dev routes', () => {
     expect(res.statusCode).toBe(404);
   });
 
+  it('reports a structured error when single preset generation fails', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'previews-'));
+    const failing = fakeAiFactory({
+      generateImage: async () => {
+        throw new Error('provider exploded');
+      },
+    });
+    app = await buildApp({ devRoutesFlag: '1', aiFactory: failing, previewsDir: dir });
+    const preset = PROMPT_PRESETS[0];
+    const res = await app.inject({ method: 'POST', url: `/api/dev/preset-previews/${preset.id}` });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({
+      results: [{ id: preset.id, status: 'error', message: 'provider exploded' }],
+    });
+  });
+
   it('returns 409 when providers are not configured', async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'previews-'));
     const factory = {
