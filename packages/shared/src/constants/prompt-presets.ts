@@ -7,7 +7,7 @@ export interface PromptPreset {
   previewScene: string;
 }
 
-export const PROMPT_PRESETS: PromptPreset[] = [
+export const PROMPT_PRESETS: readonly PromptPreset[] = [
   {
     id: 'dark-forest',
     name: 'Pixel Dark Forest',
