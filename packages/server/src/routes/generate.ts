@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { OutputSizeKey } from '@playglim/shared';
+import type { OutputSizeKey, SceneMode } from '@playglim/shared';
 import { ProvidersNotConfiguredError } from '../ai/types.js';
 
 export async function generateRoutes(app: FastifyInstance) {
@@ -18,21 +18,23 @@ export async function generateRoutes(app: FastifyInstance) {
     schema: {
       body: {
         type: 'object',
-        required: ['userDescription', 'stylePrompt', 'themePrompt'],
+        required: ['userDescription', 'stylePrompt', 'themePrompt', 'sceneMode'],
         properties: {
           userDescription: { type: 'string' },
           colorMap: { type: 'object' },
           stylePrompt: { type: 'string' },
           themePrompt: { type: 'string' },
+          sceneMode: { type: 'string', enum: ['playable', 'decoration'] },
         },
       },
     },
   }, async (request) => {
-    const { userDescription, colorMap, stylePrompt, themePrompt } = request.body as {
-      userDescription: string; colorMap: Record<string, string>; stylePrompt: string; themePrompt: string;
+    const { userDescription, colorMap, stylePrompt, themePrompt, sceneMode } = request.body as {
+      userDescription: string; colorMap: Record<string, string>;
+      stylePrompt: string; themePrompt: string; sceneMode: SceneMode;
     };
     const ai = await app.aiFactory.create();
-    const processedPrompt = await ai.processPrompt({ userDescription, colorMap: colorMap ?? {}, stylePrompt, themePrompt });
+    const processedPrompt = await ai.processPrompt({ userDescription, colorMap: colorMap ?? {}, stylePrompt, themePrompt, sceneMode });
     return { processedPrompt };
   });
 

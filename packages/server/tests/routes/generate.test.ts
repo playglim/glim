@@ -52,6 +52,7 @@ describe('generate routes — configuration errors', () => {
         colorMap: {},
         stylePrompt: 'pixel art',
         themePrompt: 'dungeon',
+        sceneMode: 'playable',
       },
     });
     expect(res.statusCode).toBe(400);
@@ -78,9 +79,83 @@ describe('generate routes — configuration errors', () => {
         colorMap: {},
         stylePrompt: 'pixel art',
         themePrompt: 'dungeon',
+        sceneMode: 'playable',
       },
     });
     expect(res.statusCode).toBe(400);
     expect(res.json().missing).toContain('credential:gemini');
+  });
+});
+
+describe('generate prompt — sceneMode', () => {
+  let app: FastifyInstance;
+  let prisma: PrismaClient;
+  let received: Record<string, unknown> | null;
+
+  beforeAll(async () => {
+    process.env.SETTINGS_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString('base64');
+    prisma = new PrismaClient();
+    const { generateRoutes } = await import('../../src/routes/generate.js');
+    const { StorageService } = await import('../../src/services/storage.service.js');
+    const { ImageComposerService } = await import('../../src/services/image-composer.service.js');
+
+    received = null;
+    app = Fastify();
+    app.decorate('prisma', prisma);
+    app.decorate('aiFactory', {
+      create: async () => ({
+        processPrompt: async (params: Record<string, unknown>) => {
+          received = params;
+          return 'processed';
+        },
+      }),
+    } as never);
+    app.decorate('storage', new StorageService({
+      endPoint: 'localhost', port: 9000,
+      accessKey: 'minioadmin', secretKey: 'minioadmin', bucket: 'test-bucket',
+    }));
+    app.decorate('imageComposer', new ImageComposerService());
+    await app.register(generateRoutes);
+    await app.ready();
+  });
+
+  afterAll(async () => {
+    await app.close();
+    await prisma.$disconnect();
+  });
+
+  it('returns 400 when sceneMode is missing', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/generate/prompt',
+      payload: { userDescription: 'a cave', colorMap: {}, stylePrompt: 'p', themePrompt: 't' },
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('returns 400 when sceneMode is invalid', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/generate/prompt',
+      payload: {
+        userDescription: 'a cave', colorMap: {},
+        stylePrompt: 'p', themePrompt: 't', sceneMode: 'cinematic',
+      },
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('forwards sceneMode to the AI service', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/generate/prompt',
+      payload: {
+        userDescription: 'a cave', colorMap: {},
+        stylePrompt: 'p', themePrompt: 't', sceneMode: 'decoration',
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ processedPrompt: 'processed' });
+    expect(received).toMatchObject({ sceneMode: 'decoration' });
   });
 });
