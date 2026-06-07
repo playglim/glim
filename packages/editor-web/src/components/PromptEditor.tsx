@@ -156,12 +156,14 @@ export function PromptEditor() {
           <div className="scene-mode-buttons">
             <button type="button"
               className={`ratio-btn ${sceneMode === 'playable' ? 'active' : ''}`}
-              onClick={() => setSceneMode('playable')}>
+              onClick={() => setSceneMode('playable')}
+              aria-pressed={sceneMode === 'playable'}>
               Playable scene
             </button>
             <button type="button"
               className={`ratio-btn ${sceneMode === 'decoration' ? 'active' : ''}`}
-              onClick={() => setSceneMode('decoration')}>
+              onClick={() => setSceneMode('decoration')}
+              aria-pressed={sceneMode === 'decoration'}>
               Decoration
             </button>
           </div>
